@@ -1,0 +1,51 @@
+sequenceDiagram
+  autonumber
+  actor M as Müşteri
+  participant B as Tarayıcı (W1, W2)
+  participant R as Router
+  participant S as Filtre servisi
+  participant DB as PostgreSQL (SQLAlchemy)
+
+  Note over M,DB: A. Alerjen arama (isteğe bağlı, FR-1.4, 1.5)
+  M->>B: Arama kutusuna terim yazar (en az 2 karakter)
+  B->>R: POST /api/allergens/search {query}
+  R->>S: Arama isteği iletilir
+  S->>DB: Aktif alerjenler (ad, eş anlamlılar)
+  DB-->>S: Alerjen satırları
+  S->>S: Sorgu ve adlar normalize edilir, kelime başı eşleşmesi
+  S-->>R: eşleşmeler
+  R-->>B: 200 {matches}
+  alt matches boş (tanımsız alerjen, BR-11)
+    B->>B: Terim sm_unmatched_terms'e yazılır (sunucuda kaydedilmez)
+    B-->>M: "Bu alerjen sistemde tanımlı değildir. Lütfen personele danışın."
+  else eşleşme var
+    B-->>M: Eşleşen alerjenler, dokununca seçilir
+  end
+
+  Note over M,DB: B. Filtreleme (FR-1.6 - 1.10)
+  M->>B: Alerjenleri seçer, eser switch'ini ayarlar (varsayılan açık)
+  B->>B: Seçim sessionStorage'a yazılır (sm_selected_allergens, sm_hide_trace)
+  alt Seçili alerjen yok (n = 0)
+    B-->>M: "Menüyü Filtrele" pasif, "En az bir alerjen seçin" (istek gitmez)
+  else n ≥ 1
+    M->>B: "Menüyü Filtrele (n)"
+    B->>R: POST /api/meals/filter {allergen_ids, hide_trace}
+    R->>S: Filtre isteği iletilir
+    alt Boş liste, bilinmeyen ya da pasif alerjen kimliği
+      R-->>B: 422 VALIDATION_ERROR (istek gövdesi yansıtılmaz)
+    else geçerli istek
+      S->>DB: Yayın koşullarını sağlayan yemekler (BR-3)<br/>seçilen alerjeni İÇERENLER elenir<br/>switch açıksa ESER kayıtlılar da elenir
+      DB-->>S: Kalan yemekler, malzemeleri, seçilenler için eser kayıtları
+      opt Switch kapalı (hide_trace = false)
+        S->>S: Eser kaydı olan yemeklere trace_allergens eklenir (yalnızca seçilenler)
+      end
+      S->>S: is_safe hesaplanır (BR-8): eser kaydı yok ve yemek stokta
+      S-->>R: yemek listesi
+      R-->>B: 200 {generated_at, meals[]} (Cache-Control: no-store)
+      alt meals boş
+        B-->>M: "Seçimlerinize uygun yemek bulunamadı." + Filtreyi değiştir
+      else
+        B-->>M: Menü: ✓ Güvenli (is_safe = true), eser etiketi, Tükendi gri
+      end
+    end
+  end

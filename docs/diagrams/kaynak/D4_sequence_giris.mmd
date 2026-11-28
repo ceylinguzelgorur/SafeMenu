@@ -1,0 +1,46 @@
+sequenceDiagram
+  autonumber
+  actor A as Admin
+  participant B as Tarayıcı (W3)
+  participant R as Router (/api/auth)
+  participant S as Auth servisi
+  participant DB as PostgreSQL
+  participant BC as bcrypt
+  participant J as PyJWT (HS256)
+
+  Note over A,J: A. Giriş (UC-3, FR-2.1)
+  A->>B: E-posta ve şifre girer, "Giriş yap"
+  B->>R: POST /api/auth/login {email, password}
+  R->>R: Hız sınırı kontrolü (slowapi)
+  alt Sınır aşıldı
+    R-->>B: 429 TOO_MANY_REQUESTS
+    B-->>A: "Çok fazla deneme, biraz bekleyin."
+  else sınır içinde
+    R->>S: Giriş doğrulaması istenir
+    S->>DB: E-posta (küçük harf) ile Admins kaydı
+    DB-->>S: Admin kaydı ya da yok
+    S->>BC: Şifre, password_hash ile doğrulanır
+    BC-->>S: eşleşti / eşleşmedi
+    alt Admin yok, pasif ya da şifre yanlış
+      S-->>R: başarısız
+      R-->>B: 401 UNAUTHENTICATED (tek mesaj)
+      B-->>A: "E-posta veya şifre hatalı."
+    else doğru
+      S->>J: Token üretilir (SECRET_KEY, süre = 4 saat)
+      J-->>S: JWT
+      S-->>R: JWT
+      R-->>B: 200 {email} + Set-Cookie: HttpOnly, SameSite=Strict (Secure: COOKIE_SECURE)
+      B-->>A: Panel açılır (W4)
+    end
+  end
+
+  Note over A,J: B. Sonraki her yönetim sayfası ve istek (FR-2.2)
+  B->>R: GET /api/auth/me (çerez tarayıcıdan otomatik gider)
+  R->>J: Çerezdeki JWT doğrulanır (imza, süre)
+  alt Çerez yok ya da süre doldu
+    R-->>B: 401 UNAUTHENTICATED
+    B-->>A: W3'e yönlenir: "Oturum süresi doldu, lütfen tekrar giriş yapın."
+  else geçerli
+    R-->>B: 200 {email}
+    B-->>A: Sayfa içeriği yüklenir
+  end

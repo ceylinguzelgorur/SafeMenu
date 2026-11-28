@@ -1,0 +1,49 @@
+digraph D1 {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=15, labelloc=t, label="", nodesep=0.35, ranksep=0.9, pad=0.3, splines=true, bgcolor=white];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=ellipse, style=filled, fillcolor="#F3F7FC", color="#4A6FA5", margin="0.18,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#3a3a3a", arrowsize=0.8];
+
+  C [shape=none, style="", image="actor.png", label="Müşteri", labelloc=b, width=0.9, height=1.5, fixedsize=true, imagescale=true, fontsize=13];
+  A [shape=none, style="", image="actor.png", label="Admin", labelloc=b, width=0.9, height=1.5, fixedsize=true, imagescale=true, fontsize=13];
+
+  subgraph cluster_sys {
+    label="SafeMenu (sistem sınırı)"; fontsize=14; style="rounded"; color="#4A6FA5"; fillcolor="#FFFFFF"; margin=18;
+
+    UQR [label="QR ile SafeMenu'yü aç\n(FR-1.1)"];
+    UF  [label="Alerjene göre\nmenü filtrele\n(UC-1)"];
+    UAll[label="Tüm menüyü görüntüle\n(“Alerjim YOK”)"];
+    US  [label="Alerjen ara\n(UC-2)"];
+    UT  [label="Eser miktar filtresini\nayarla (BR-9)"];
+    UW  [label="Tanımsız alerjen\nuyarısını göster\n(BR-11)"];
+
+    ULogin [label="Giriş yap\n(UC-3)", fillcolor="#FFF4D6"];
+    UM  [label="Yemekleri yönet\n(UC-4)"];
+    UI  [label="Malzemeleri yönet\n(UC-5)"];
+    UA  [label="Alerjenleri yönet"];
+    UK  [label="Kategorileri yönet"];
+    UH  [label="Değişiklik geçmişini\ngörüntüle\n(isteğe bağlı)"];
+  }
+
+  C -> UQR [arrowhead=none];
+  C -> UF  [arrowhead=none];
+  C -> UAll[arrowhead=none];
+
+  // extend: genişleten kullanım senaryosundan ana senaryoya ok
+  UF -> UT [dir=back, style=dashed, label="«extend»"];
+  UF -> US [dir=back, style=dashed, label="«extend»"];
+  US -> UW [dir=back, style=dashed, label="«extend»"];
+
+  // include: ana senaryodan eklenen senaryoya ok
+  ULogin -> UM [dir=back, style=dashed, label="«include»"];
+  ULogin -> UI [dir=back, style=dashed, label="«include»"];
+  ULogin -> UA [dir=back, style=dashed, label="«include»"];
+  ULogin -> UK [dir=back, style=dashed, label="«include»"];
+  ULogin -> UH [dir=back, style=dashed, label="«include»"];
+
+  UM -> A [arrowhead=none];
+  UI -> A [arrowhead=none];
+  UA -> A [arrowhead=none];
+  UK -> A [arrowhead=none];
+  UH -> A [arrowhead=none];
+  ULogin -> A [arrowhead=none, constraint=false];
+}

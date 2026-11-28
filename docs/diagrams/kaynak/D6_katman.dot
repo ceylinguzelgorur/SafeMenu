@@ -1,0 +1,58 @@
+digraph D6 {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=14, nodesep=0.35, ranksep=0.75, pad=0.3, bgcolor=white, newrank=true, compound=true];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=component, style=filled, fillcolor="#F3F7FC", color="#4A6FA5", margin="0.2,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#3a3a3a", arrowsize=0.8];
+
+  subgraph cluster_ui {
+    label="1. Sunum (tarayıcı)   app/static"; labeljust=l; style="rounded,filled"; fillcolor="#FBFCFE"; color="#4A6FA5";
+    ui1 [label="W1-W8 sayfaları\nHTML / CSS / JS (CDN yok)"];
+    ui2 [label="İstemci durumu\nsessionStorage:\nsm_selected_allergens, sm_hide_trace,\nsm_unmatched_terms"];
+    ui3 [label="fetch çağrıları\n(JSON, POST ile filtre ve arama)"];
+  }
+  subgraph cluster_rt {
+    label="2. API (Router)   app/routers + app/schemas"; labeljust=l; style="rounded,filled"; fillcolor="#FBFCFE"; color="#4A6FA5";
+    r1 [label="Herkese açık router'lar\n/api/allergens, /categories, /meals"];
+    r2 [label="Auth router\n/api/auth/login, logout, me"];
+    r3 [label="Yönetim router'ları\n/api/admin/* (çerez zorunlu)"];
+    r4 [label="Pydantic şemaları (DTO)\nistek doğrulama, yanıt alan listesi"];
+    r5 [label="Kimlik ve Origin kontrolü\n(Depends: geçerli admin)"];
+  }
+  subgraph cluster_sv {
+    label="3. Servis   app/services (iş kuralları burada)"; labeljust=l; style="rounded,filled"; fillcolor="#FBFCFE"; color="#4A6FA5";
+    s1 [label="Filtre ve alerjen arama\n(normalizasyon, is_safe)"];
+    s2 [label="Alerjen türetme\n(contains / trace)"];
+    s3 [label="Yayın koşulları (BR-3) ve\npasife alma / aktifleştirme kontrolleri"];
+    s4 [label="Denetim (audit.record)\naynı transaction"];
+    s5 [label="Auth servisi\nbcrypt, JWT"];
+  }
+  subgraph cluster_da {
+    label="4. Veri erişimi   app/models"; labeljust=l; style="rounded,filled"; fillcolor="#FBFCFE"; color="#4A6FA5";
+    d1 [label="SQLAlchemy 2.0 modelleri ve oturum\n(ham SQL yok, ayrı Repository sınıfı yok)"];
+    d2 [label="psycopg v3 sürücüsü"];
+  }
+  db [shape=cylinder, label="PostgreSQL 16\n8 tablo, Alembic migration", fillcolor="#FDF3E3", color="#B07A2A"];
+
+  subgraph cluster_core {
+    label="Çapraz   app/core"; labeljust=l; style="rounded,dashed"; color="#888888"; fillcolor="#F8F8F8";
+    c1 [label="Yapılandırma (.env)", fillcolor="#F6F6F6", color="#888888"];
+    c2 [label="Güvenlik başlıkları (CSP)", fillcolor="#F6F6F6", color="#888888"];
+    c3 [label="Hız sınırı (slowapi)\nLoglama", fillcolor="#F6F6F6", color="#888888"];
+  }
+
+  ui3 -> r1 [label="HTTP / JSON"];
+  ui3 -> r2;
+  ui3 -> r3;
+  ui1 -> ui2 [arrowhead=none, style=dotted];
+  ui1 -> ui3 [arrowhead=none, style=dotted];
+
+  r1 -> s1;
+  r2 -> s5;
+  r3 -> s3; r3 -> s2; r3 -> s4;
+
+  s1 -> d1; s2 -> d1; s3 -> d1; s4 -> d1; s5 -> d1;
+  d1 -> d2 [arrowhead=none, style=dotted];
+  d2 -> db [label="SQL (parametreli)"];
+
+  c1 -> c2 -> c3 [style=invis];
+  {rank=same; r4; c1}
+}

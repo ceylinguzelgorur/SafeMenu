@@ -1,0 +1,70 @@
+erDiagram
+  Categories ||--o{ Meals : "category_id"
+  Meals ||--o{ Meal_Ingredients : "meal_id"
+  Ingredients ||--o{ Meal_Ingredients : "ingredient_id"
+  Ingredients ||--o{ Ingredient_Allergens : "ingredient_id"
+  Allergens ||--o{ Ingredient_Allergens : "allergen_id"
+  Admins |o--o{ Audit_Logs : "admin_id (seed/cli: boş)"
+
+  Categories {
+    int id PK
+    varchar60 name
+    varchar normalized_name UK
+    int sort_order "0 veya büyük"
+    bool is_active
+  }
+  Meals {
+    int id PK
+    varchar100 name
+    varchar normalized_name UK
+    varchar500 description "boş olabilir"
+    numeric price "10,2 ve 0 veya büyük"
+    varchar500 image_url "boş olabilir, yalnız https"
+    int category_id FK
+    bool is_available "stok"
+    bool is_active
+  }
+  Meal_Ingredients {
+    int meal_id PK,FK
+    int ingredient_id PK,FK
+  }
+  Ingredients {
+    int id PK
+    varchar80 name
+    varchar normalized_name UK
+    bool no_allergen_declared "varsayılan false"
+    bool is_active
+  }
+  Ingredient_Allergens {
+    int ingredient_id PK,FK
+    int allergen_id PK,FK
+    enum risk_level "contains veya trace"
+  }
+  Allergens {
+    int id PK
+    varchar60 name
+    varchar normalized_name UK
+    varchar300 official_name "boş olabilir"
+    text_array aliases
+    bool is_regulated
+    bool is_active
+  }
+  Admins {
+    int id PK
+    varchar254 email UK
+    varchar password_hash "bcrypt"
+    bool is_active
+  }
+  Audit_Logs {
+    int id PK
+    int admin_id FK "boş olabilir"
+    enum source "admin, seed, cli"
+    enum action "create, update, deactivate, activate, availability"
+    enum entity_type "meal, ingredient, allergen, category"
+    int entity_id "FK değil"
+    varchar entity_name
+    jsonb before "boş olabilir"
+    jsonb after "boş olabilir"
+    int_array affected_meal_ids "boş olabilir"
+    timestamptz created_at
+  }
