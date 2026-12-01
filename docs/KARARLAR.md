@@ -1,6 +1,6 @@
 # SafeMenu: Karar Özeti (KARARLAR.md)
 
-**Sürüm:** v0.3 (taslak, ekip onayı bekliyor) · **Tarih:** 2026-11-25 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
+**Sürüm:** v0.5 (§5 iş kuralları onaylandı, §7 API sözleşmesi donduruldu; §14 takım ve plan güncellendi, ekibe duyurulacak) · **Tarih:** 2026-12-01 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
 
 Bu dosya projedeki **tüm kararların tek kaynağıdır**. SRS, SDD, `CLAUDE.md`, API ve test senaryoları buradan türetilir.
 Bir karar değişecekse **önce bu dosya** güncellenir (değişiklik günlüğüne yazılır), sonra doküman ve kod.
@@ -69,7 +69,7 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 - **Yemek sırası:** kategori `sort_order`, sonra `id` (ekleme sırası). Ada göre sıralama kullanılmaz, çünkü Türkçe sıralama (collation) veritabanı imajında garanti değildir. Alerjen sırası: `id` (yönetmelik sırası, sonra ek alerjenler).
 - Denetim kaydında malzeme alerjeni değişirse `affected_meal_ids` etkilenen aktif yemeklerin kimliklerini taşır (tek satır).
 
-## 5. İş kuralları
+## 5. İş kuralları (onaylandı, 2026-12-01)
 
 | Kod | Kural |
 |---|---|
@@ -108,7 +108,9 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 - **Alerjen etiketi (W1):** `name` + parantez içinde ilk 4 eş anlamlı, ör. "Süt (laktoz, kazein, süt ürünleri, peynir)".
 - **Bağımsız referans:** `scripts/reference_filter.py` aynı kuralları düz Python'la uygular. Testler uygulamanın sonucunu `tests/expected/*.json` ile karşılaştırır. **Uygulamadaki filtre kodu bu betikten kopyalanmaz.**
 
-## 7. API sözleşmesi (taslak, Hafta 0'da dondurulur)
+## 7. API sözleşmesi (donduruldu, 2026-12-01)
+
+Üç takım üyesinin onayıyla 1 Aralık 2026'da donduruldu. Bundan sonra uç nokta veya alan değişikliği önce bu bölümde ve SDD §5'te yapılır, ekibe haber verilir, kod en son güncellenir.
 
 **Hata biçimi (hepsi):** `{ "code": "...", "message": "..." }`, 409 için ek olarak `details` (etkilenen kayıtlar). 422 yanıtı ve loglar istek gövdesini **içermez**.
 
@@ -246,7 +248,7 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 | Kabul (UAT) | Gerçek telefonlar/tarayıcılar | Telefon matrisi, 2 sn performans (seed veri, yerel ağ, 20 istek, %95), regresyon, `pip-audit` | 4 |
 
 - Her sprint sonunda **ayrı Test Raporu** yazılır (Sprint 1-4). Raporlar SDD'deki bu stratejiye atıf yapar.
-- **Kimse kendi işini tek başına test etmez.** Ceylin'in işini Elif, Elif'in işini Ceylin, Fatma'nın işini Ceylin (güvenlik/XSS) ve Elif (işlevsel) test eder.
+- **Kimse kendi işini tek başına test etmez.** Ceylin'in işini Elif test eder. Elif'in işini Ceylin (kritik kurallar) veya Fatma (Postman ve ekranlar üzerinden) test eder. Fatma'nın işini Ceylin (güvenlik/XSS) ve Elif (işlevsel) test eder.
 - Tarayıcı matrisinde yalnızca gerçekten denenenler yazılır; denenmeyen "test edilmedi" olarak raporlanır.
 - Ekran görüntüsü kanıtı: UI ve kabul testlerinde zorunlu (`docs/evidence/TC-ID_tarih.png`, çerez/token görünmemeli).
 
@@ -264,19 +266,23 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 
 | Kişi | Sorumluluk |
 |---|---|
-| **Ceylin** (Scrum, çekirdek backend) | Modeller + migration, referans seed iskeleti, referans dilim (kategori CRUD + denetim yardımcısı), filtre servisi, giriş ve güvenlik katmanı, yemek CRUD ve kurallar, **D2 (ER), D3 (Sequence: filtreleme), D8 (Sınıf)**, kod incelemeleri, SDD/SRS onayı |
-| **Elif** (altyapı, yönetim dilimi, kalite) | Docker/CI, demo seed + normalizasyon + bağımsız referans betik, malzeme ve alerjen API, `audit-logs` API (Ceylin'den taşındı), Postman, `openapi.json` testi, **D1 (Use-Case), D4 (Sequence: giriş), D5 (Deployment)**, test raporları ve UAT koordinasyonu |
-| **Fatma** (frontend) | Müşteri ekranları (W1, W2), admin giriş (W3), admin sayfaları (W4-W7), W8 (kalırsa), **D6 (Katman), D7 (Activity), D9 (Durum makinesi)**, mobil uyum |
+| **Ceylin** (Scrum, çekirdek backend) | Modeller + migration, referans dilim (kategori CRUD + denetim yardımcısı), giriş ve güvenlik katmanı, filtre servisi, yemek CRUD ve kurallar, **D2 (ER), D3 (Sequence: filtreleme), D8 (Sınıf)**, kod incelemeleri, SDD/SRS onayı ve v2 |
+| **Elif** (altyapı, yönetim dilimi, kalite) | Docker/CI, seed + normalizasyon + bağımsız referans betik, malzeme ve alerjen API, `preview-allergens`, `audit-logs` API, Postman, `openapi.json` testi, **D1 (Use-Case), D4 (Sequence: giriş), D5 (Deployment)**, test raporları ve UAT koordinasyonu (test sorumlusu) |
+| **Fatma** (frontend) | Müşteri ekranları (W1, W2), admin kabuğu ve giriş (W3), admin sayfaları (W4-W7), W8 (kalırsa), **D6 (Katman), D7 (Activity), D9 (Durum makinesi)**, mobil uyum |
+
+**Sıra kuralı (geçici kod yok):** Arka uç işi birleşmeden o ekranın bağlanması başlamaz. Fatma her sprintte önce API'si hazır olan ekrandan başlar; bekleyeceği boşluklarda diyagram ve mobil uyum işini yapar. Elif'in yönetim API'leri gerçek girişle yazılır (sahte `get_current_admin` yalnızca Hafta 1'deki kategori diliminde vardır ve giriş PR'ında tek satırla kalkar). Tüm `fetch` çağrıları tek dosyada (`api.js`) toplanır; sabit JSON (Hafta 1) bu dosyada gerçek uç noktayla değiştirilir, ekran kodu değişmez.
 
 | Hafta | Hedef | Kontrol noktası |
 |---|---|---|
-| **0** | Dokümanlar, wireframe'ler (hazır, v2), API sözleşmesi dondurulur, D1, D2, D5, D6, D7, repo kurulumu, üçlü çapraz okuma | Sözleşme donduruldu |
+| **0** | Dokümanlar, wireframe'ler (hazır, v2), API sözleşmesi dondu (1 Aralık 2026), D1-D7, repo kurulumu, üçlü çapraz okuma | Sözleşme donduruldu |
 | **1** | Modeller/migration, Docker/CI, seed + normalizasyon, kategori referans dilimi, müşteri ekranları (sabit JSON ile) | 3 bilgisayarda aynı komutla aynı veri. **Sprint 1 Test Raporu** |
-| **2** | Filtre servisi, giriş/güvenlik, malzeme+alerjen API, müşteri ekranları gerçek API'de; D3, D4, D8, D9 (kodla birlikte çizilir) | Filtre ve giriş çalışıyor, A.3 testleri geçiyor. **Sprint 2 Test Raporu** |
-| **3** | Yemek CRUD ve kurallar, `audit-logs`, admin sayfaları, `openapi.json` testi | Admin menüyü uçtan uca yönetiyor. **Sprint 3 Test Raporu** |
-| **4** | UAT, diyagramlar SDD'ye yerleşir ve kodla son karşılaştırma, SDD/SRS v2, W8 (kalırsa) | Her FR'nin kapanmış testi var. **Sprint 4 Test Raporu** |
+| **2** | Giriş/güvenlik (önce), filtre servisi, malzeme+alerjen API, referans betik; W7, admin kabuğu + W3, müşteri ekranları gerçek API'de; D3, D4, D9 | Filtre ve giriş çalışıyor, A.3 testleri geçiyor. **Sprint 2 Test Raporu** |
+| **3** | Yemek CRUD ve kurallar (önce), `preview-allergens`, `audit-logs`, W5, W6, W4 (en son), `openapi.json` testi, Postman; D8 | Admin menüyü uçtan uca yönetiyor. **Sprint 3 Test Raporu** |
+| **4** | UAT, W8 (kalırsa), mobil uyum, diyagramların kodla son karşılaştırması, SDD/SRS v2 | Her FR'nin kapanmış testi var. **Sprint 4 Test Raporu** |
 
-**Kesme sırası (geride kalırsak):** 1) W8 ekranı (API ve kayıt yazımı kalır). Kesilmeyenler: filtre, güvenlik, yönetim paneli, veri bütünlüğü kuralları, denetim kaydı yazımı, testler.
+Ayrıntılı iş listesi (branch, sahibi, inceleyen, test eden, sıra): `docs/SafeMenu_Sprint_Plani`.
+
+**Kesme sırası (geride kalırsak):** 1) W8 ekranı (API ve kayıt yazımı kalır), 2) Postman koleksiyonu (testler pytest'te kalır). Kesilmeyenler: filtre, güvenlik, yönetim paneli, veri bütünlüğü kuralları, denetim kaydı yazımı, testler.
 
 ## 15. Doküman seti ve repo yapısı
 
@@ -320,7 +326,7 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | AM-2 | 14 alerjenin 5-12. maddelerinin yönetmelik metnindeki ifadesi ve madde atfı (Resmî Gazete) | Ceylin |
 | AM-3 | Teslim tarihi, öğretim üyesi unvanı | Ceylin |
 | AM-4 | Hocanın yapay zekâ kullanımı biçim isteği (yoksa kısa varsayılan bölüm) | Ceylin |
-| AM-5 | D1-D9 diyagramları: Ceylin D2, D3, D8; Elif D1, D4, D5; Fatma D6, D7, D9. D1-D7 25 Kasım 2026'da çizildi ve yerleştirildi; kalan: D8, D9 (Hafta 2) | Ceylin, Elif, Fatma |
+| AM-5 | D1-D9 diyagramları: Ceylin D2, D3, D8; Elif D1, D4, D5; Fatma D6, D7, D9. D1-D7 25 Kasım 2026'da çizildi ve yerleştirildi; kalan: D9 (Hafta 2), D8 (Hafta 3) | Ceylin, Elif, Fatma |
 | AM-6 | Sorumluluk metninin hukuki uygunluğu (hoca/ilgili kişi görüşü) | Ekip |
 | AM-7 | Yemek sırası kararının (ekleme sırası) onayı | Ceylin |
 
@@ -331,3 +337,5 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | 2026-11-21 | v0.1 | İlk sürüm. Önceki sohbet kararlarından derlendi. Ek kararlar: yemek sırası "ada göre" yerine "ekleme sırası"; `GET /api/meals` yanıtında `is_safe = null`; `Allergens.official_name` eklendi; 14 alerjenin 1-4, 13, 14. maddeleri Bakanlık sayfasında doğrulandı. |
 | 2026-11-21 | v0.2 | Çelişki sırasına KARARLAR eklendi. BR-17 ve BS-14 (ek alerjen uyarısı) eklendi; BS-13 güncellendi. D8 (sınıf) ve D9 (durum makinesi) eklendi, diyagram sorumluları ve haftalara dağılımı netleşti (D1-D9); `audit-logs` API Elif'e taşındı. NFR önekleri SRS ile birleştirildi. Wireframe v2 notu ve W3 429 mesajı eklendi. Sürüm tablosu Python 3.14.6'da doğrulandı. |
 | 2026-11-25 | v0.3 | BR-11 düzeltildi: arama terimi isteğiyle sunucuya iletilir ama saklanmaz ve loglanmaz. D1-D7 diyagramları çizildi (`docs/diagrams/`). Diyagram bakımı kuralı ve PR şablonuna diyagram maddesi eklendi (§13). AM-5 güncellendi. |
+| 2026-12-01 | v0.4 | Üç takım üyesi §5 (iş kuralları) ve §7 (API sözleşmesi) için onay verdi: §5 onaylandı, §7 donduruldu. §14 (takım ve plan) ve SRS §7.1 (sorumluluk) ekip görüşmesi için açık bırakıldı. |
+| 2026-12-01 | v0.5 | §14 yeniden düzenlendi: yük dengelendi (`preview-allergens` Elif'e, W7 ve admin kabuğu Sprint 2'ye, D8 Sprint 3'e), "arka uç önce, ekran sonra" sıra kuralı eklendi, kesme sırasına Postman eklendi. §12 test eden kuralı Fatma'yı kapsayacak şekilde genişledi. SRS §7.1 buna göre güncellenecek. |
