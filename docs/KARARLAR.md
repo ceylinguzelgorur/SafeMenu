@@ -1,6 +1,6 @@
 # SafeMenu: Karar Özeti (KARARLAR.md)
 
-**Sürüm:** v0.5 (§5 iş kuralları onaylandı, §7 API sözleşmesi donduruldu; §14 takım ve plan güncellendi, ekibe duyurulacak) · **Tarih:** 2026-12-01 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
+**Sürüm:** v0.6 (§7 API sözleşmesine ayrıntı kuralları eklendi, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-02 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
 
 Bu dosya projedeki **tüm kararların tek kaynağıdır**. SRS, SDD, `CLAUDE.md`, API ve test senaryoları buradan türetilir.
 Bir karar değişecekse **önce bu dosya** güncellenir (değişiklik günlüğüne yazılır), sonra doküman ve kod.
@@ -64,6 +64,7 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 | **Ingredient_Allergens** | `ingredient_id` FK, `allergen_id` FK, `risk_level` ENUM(`contains`, `trace`) NOT NULL · PK (`ingredient_id`, `allergen_id`), yani bir çiftte tek risk seviyesi |
 | **Audit_Logs** | `id` · `admin_id` FK NULL · `source` ENUM(`admin`, `seed`, `cli`) · `action` ENUM(`create`, `update`, `deactivate`, `activate`, `availability`) · `entity_type` ENUM(`meal`, `ingredient`, `allergen`, `category`) · `entity_id` · `entity_name` · `before` JSONB NULL · `after` JSONB NULL · `affected_meal_ids` INT[] NULL · `created_at`. **Yalnızca ekleme**, güncelleme/silme uç noktası yoktur |
 
+- **Fiziksel adlar:** Veritabanındaki tablo adları küçük harf ve alt çizgilidir (`meal_ingredients`, `audit_logs`); bu belgedeki `Meal_Ingredients` yazımı kavramsaldır. Belirtilmemiş uzunluklar: `password_hash` VARCHAR(255), `entity_name` VARCHAR(100), her `normalized_name` kendi `name` alanıyla aynı uzunlukta. `aliases` `NULL` olamaz, varsayılanı boş dizi (`{}`); boş dizi geçerlidir. E-postanın küçük harf olması ve `image_url`'in `https://` ile başlaması veritabanı `CHECK`'i değil, şema ve servis kuralıdır; veritabanı `CHECK`'leri yalnızca `price ≥ 0` ve `sort_order ≥ 0`.
 - **`Meal_Allergens` tablosu yoktur.** Yemeğin alerjenleri sorgu anında malzemelerinden türetilir (kopya saklanmaz, eskimiş veri riski yoktur).
 - Normalize ad (`normalized_name`) pasif kayıtlar dahil benzersizdir. Aynı adlı pasif kayıt varsa 409 döner ve "pasif kayıt var, geri açılsın mı?" önerilir.
 - **Yemek sırası:** kategori `sort_order`, sonra `id` (ekleme sırası). Ada göre sıralama kullanılmaz, çünkü Türkçe sıralama (collation) veritabanı imajında garanti değildir. Alerjen sırası: `id` (yönetmelik sırası, sonra ek alerjenler).
@@ -112,13 +113,14 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 
 Üç takım üyesinin onayıyla 1 Aralık 2026'da donduruldu. Bundan sonra uç nokta veya alan değişikliği önce bu bölümde ve SDD §5'te yapılır, ekibe haber verilir, kod en son güncellenir.
 
-**Hata biçimi (hepsi):** `{ "code": "...", "message": "..." }`, 409 için ek olarak `details` (etkilenen kayıtlar). 422 yanıtı ve loglar istek gövdesini **içermez**.
+**Hata biçimi (hepsi):** `{ "code": "...", "message": "..." }`, 409 için ek olarak `reason` ve `details` (etkilenen kayıtlar), 422 için ek olarak `fields` (§7.2). 422 yanıtı ve loglar istek gövdesini **içermez**.
 
 | HTTP | `code` | Anlamı |
 |---|---|---|
 | 401 | `UNAUTHENTICATED` | Oturum yok / süresi dolmuş |
 | 403 | `FORBIDDEN_ORIGIN` | Yazma isteğinde `Origin` geçersiz |
-| 404 | `NOT_FOUND` | Kayıt yok |
+| 404 | `NOT_FOUND` | Kayıt ya da adres yok |
+| 405 | `METHOD_NOT_ALLOWED` | Yanlış HTTP yöntemi |
 | 409 | `CONFLICT` | Çakışma (pasife alma engeli, pasif kayıt var vb.) |
 | 422 | `VALIDATION_ERROR` | Doğrulama hatası |
 | 429 | `TOO_MANY_REQUESTS` | Hız sınırı (giriş) |
@@ -151,24 +153,170 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 
 `openapi.json` repoda tutulur; CI'da koddan üretilenle karşılaştırılır. SDD §5 bu tabloyla ve `openapi.json` ile birebir aynı kalır.
 
+### 7.1. Ortak kurallar (ayrıntı, 2 Aralık 2026)
+
+Bu bölüm dondurulmuş sözleşmeyi yeni uç nokta eklemeden netleştirir. Gösterim: `alan?` = değer `null` olabilir.
+
+| Konu | Kural |
+|---|---|
+| Biçim | İstek ve yanıt `application/json`, UTF-8, alan adları `snake_case`. Şemada olmayan alan gönderilirse 422 (`extra_forbidden`). Metinler kırpılır (baş ve son boşluk atılır). |
+| Türler | Kimlikler tamsayı. `price` yanıtta her zaman iki ondalıklı **metin** (`"250.00"`); istekte metin ya da sayı kabul edilir, en çok 2 ondalık, 0 ile 99999999.99 arası. Zaman damgası ISO 8601 UTC (`2026-11-21T14:40:00Z`). |
+| Başarı kodları | `GET`, `PUT`, `PATCH`, `activate`, `deactivate`, arama, filtre, `preview-allergens`, `login` → **200**. Yeni kayıt oluşturan `POST` → **201** ve oluşan nesne. `logout` → **204** (gövde yok). |
+| Değiştiren uç noktalar | `PUT`, `PATCH`, `activate`, `deactivate` güncel nesneyi döner. Değişiklik yoksa (aynı değerler, zaten aktif/pasif) 200 döner ve denetim kaydı **yazılmaz**. `activate` ve `deactivate` gövdesiz çağrılır. |
+| Listeler | Sayfalamasız düz dizi (BS-12). Admin listeleri pasif kayıtları da içerir. Sıra: yemek ve kategori `sort_order` (yemekte kategorinin), sonra `id`; diğerleri `id`. |
+| Alan sınırları | Ad: kategori ve alerjen 60, malzeme 80, yemek 100 karakter. `description` ≤ 500. `image_url` ≤ 500 ve `https://` ile başlar (boş metin `null` sayılır). `aliases` en çok 30 öğe, öğe ≤ 40 karakter, normalize edilince tekrar yok. `sort_order` 0 ile 9999 arası. Filtrede `allergen_ids` 1 ile 50 öğe; tekrar eden kimlikler sessizce tekilleştirilir, sonra sayı denetlenir (boşsa `too_short`, 50'yi aşarsa `too_long`). |
+| Origin | `/api/auth/*` (giriş ve çıkış dahil; giriş çerez okumasa da çerez oluşturduğu için login CSRF'e karşı) ve `/api/admin/*` uç noktalarında `POST`, `PUT`, `PATCH` için `Origin` başlığı zorunludur ve `ALLOWED_ORIGINS` içinde olmalıdır; yoksa ya da geçersizse 403 `FORBIDDEN_ORIGIN`. Çerez kullanmayan herkese açık `POST`'lar (arama, filtre) bu kontrolden muaftır. Postman'de `Origin` başlığı elle eklenir. |
+| Başlıklar | Tüm `/api/*` yanıtları `Cache-Control: no-store` taşır. 429 yanıtı `Retry-After` (saniye) taşır. |
+| Eşzamanlılık | Son yazan kazanır (BS-4). Sürüm numarası ya da ETag yoktur. |
+| Bilinmeyen adres | Olmayan adres 404 `NOT_FOUND`, yanlış yöntem 405 `METHOD_NOT_ALLOWED`; ikisi de hata biçimindedir. |
+
+### 7.2. Hata ayrıntıları
+
+**409 yanıtı** `code = CONFLICT` taşır; nedeni `reason` söyler ve `details` her zaman bir dizidir. `details` öğeleri aynı biçimdedir: `{entity_type, id, name, is_active}`.
+
+| `reason` | Ne zaman | `details` |
+|---|---|---|
+| `NAME_EXISTS` | Aynı normalize adlı kayıt var (pasif dahil) | Var olan kayıt. `is_active = false` ise arayüz "Pasif kayıt var, geri açılsın mı?" sorar; evetse `activate` çağrılır |
+| `IN_USE` | Pasife alma engeli (BR-6) | Engelleyen aktif kayıtlar (yemekler, malzemeler) |
+| `INACTIVE_DEPENDENCY` | Aktifleştirme engeli (BR-7) | Aktifleşmeyi engelleyen pasif kayıtlar |
+| `REGULATED` | Yönetmelik alerjeni pasife alınamaz, adı ve resmî adı değiştirilemez | `[]` |
+
+```json
+409 Conflict
+{ "code": "CONFLICT", "reason": "IN_USE",
+  "message": "Bu malzeme 1 aktif yemekte kullanılıyor.",
+  "details": [ { "entity_type": "meal", "id": 2, "name": "Fırın Somon", "is_active": true } ] }
+```
+
+**422 yanıtı** istekte gönderilen değeri **asla** geri yansıtmaz. FastAPI'nin varsayılan 422 yanıtı (`detail`, `input`) kapatılır; özel yakalayıcı (`RequestValidationError`) yalnızca hatanın alanını ve türünü okur.
+
+```json
+422 Unprocessable Entity
+{ "code": "VALIDATION_ERROR", "message": "Girilen bilgiler geçersiz.",
+  "fields": [ { "field": "price", "rule": "greater_than_equal" } ] }
+```
+
+`field` alanın adıdır (iç içe alanlar `allergens[0].allergen_id` biçiminde). `rule` değeri kapalı bir kümeden gelir: (1) şema doğrulamasında Pydantic'in kendi hata türü adı olduğu gibi kullanılır (`missing`, `string_too_long`, `greater_than_equal`, `too_long`, `extra_forbidden` gibi); (2) servis katmanındaki iş kuralı ihlallerinde kural kodudur (`BR-4`, `BR-5`). Kural koduyla anlatılamayan üç servis hatası ayrı kodla gelir: `unknown_reference` (kayıt yok), `duplicate` (yalnızca admin gövdelerinde, örneğin bir malzemede aynı alerjenin farklı risk seviyesiyle iki kez gönderilmesi; filtrede tekrar eden `allergen_ids` hata değil, sessizce tekilleştirilir), `invalid_range`. **Liste kapalıdır:** `rule` yalnızca Pydantic hata türü adlarını, `BR-4`, `BR-5` kodlarını ve bu üç adı alabilir. Başka ad uydurulmaz; yeni bir değer gerekirse önce bu dokümana yazılır. Arayüz `rule` değerini Türkçe mesaja çevirir; tanımadığı değerde alan adıyla genel mesaj gösterir.
+
+### 7.3. Nesneler
+
+| Nesne | Alanlar |
+|---|---|
+| Müşteri yemeği | Değişmedi (§7, Herkese açık ve Giriş tabloları). |
+| Admin yemeği | `{id, name, description?, price, image_url?, category: {id, name}, ingredients: [{id, name}], is_available, is_active}` |
+| Admin malzeme | `{id, name, no_allergen_declared, is_active, allergens: [{allergen_id, name, risk_level}], active_meal_count}` (`allergens` `allergen_id` sırasında; `active_meal_count` malzemenin kullanıldığı aktif yemek sayısı) |
+| Admin alerjen | `{id, name, official_name?, aliases[], is_regulated, is_active}` |
+| Admin kategori | `{id, name, sort_order, is_active, active_meal_count}` (`active_meal_count` aktif yemek sayısı) |
+| Denetim kaydı | `{id, created_at, source, admin_email?, action, entity_type, entity_id, entity_name, before?, after?, affected_meal_ids?}` (`admin_email` seed ve CLI kayıtlarında `null`) |
+
+**Denetim `before` / `after` içeriği** varlığın saklanan alanlarıdır; `create` için `before = null`. Şifre, token ve hesaplanmış alan yoktur.
+
+| `entity_type` | Anlık görüntü alanları |
+|---|---|
+| `meal` | `name, description, price, image_url, category_id, ingredient_ids, is_available, is_active` |
+| `ingredient` | `name, no_allergen_declared, is_active, allergens: [{allergen_id, risk_level}]` |
+| `allergen` | `name, official_name, aliases, is_active` |
+| `category` | `name, sort_order, is_active` |
+
+`action` eşlemesi: `POST` oluşturma → `create`, `PUT` → `update`, `deactivate`, `activate`, `PATCH availability` → `availability`.
+
+### 7.4. Uç nokta ayrıntıları
+
+**Herkese açık** (çerezsiz):
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET /api/allergens` | - | 200 `[{id, name, aliases[]}]`, `id` sırası | - |
+| `POST /api/allergens/search` | `{query}` kırpılmış 2 ile 60 karakter | 200 `{matches: [{id, name}]}`, `id` sırası | 422 |
+| `GET /api/categories` | - | 200 `[{id, name, sort_order}]` | - |
+| `GET /api/meals` | - | 200 `{generated_at, meals[]}`. Tükendi yemekler dahil, `is_safe = null`, `trace_allergens = []` | - |
+| `POST /api/meals/filter` | `{allergen_ids, hide_trace}`, ikisi de zorunlu | 200 `{generated_at, meals[]}`. `is_safe` mantıksal değerdir: stokta ve eser yoksa `true`, tükendi yemekte `false` (BR-8). `trace_allergens` yalnızca seçilen alerjenleri taşır (BR-9) | 422. Bilinmeyen ya da pasif alerjen kimliği `allergen_ids` için `unknown_reference` döner; sessizce yok sayılmaz, çünkü kullanıcı filtrelendiğini sanır. Arayüz "Alerjen listesi güncellendi, lütfen yeniden seçin" der |
+| `GET /health` | - | 200 `{ok: true}` | Veritabanına ulaşılamazsa 503 `{ok: false}` (hata biçimi dışı) |
+
+**Giriş:**
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `POST /api/auth/login` | `{email, password}`, ikisi de dolu metin | 200 `{email}` ve çerez `safemenu_session` (`HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=14400`) | 401 `UNAUTHENTICATED` "E-posta veya şifre hatalı." (biçimsiz e-posta dahil her kimlik bilgisi sorunu), 422 (alan eksik ya da boş), 429, 403 |
+| `POST /api/auth/logout` | - | 204, çerez silinir (oturum yoksa da 204) | 403 |
+| `GET /api/auth/me` | - | 200 `{email}` | 401 |
+
+**Yönetim: yemek** (`/api/admin/meals`):
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET /api/admin/meals?q=&status=` | `q` adda alt metin arar (normalize edilir, boş = hepsi). `status` = `all` (varsayılan), `active` ya da `inactive` | 200 `[admin yemeği]` | 401, 422 |
+| `POST /api/admin/meals` | `{name, description?, price, image_url?, category_id, ingredient_ids}` (`ingredient_ids` en az 1 öğe, tekrarsız) | 201 admin yemeği (`is_available = true`, `is_active = true`) | 401, 403, 422, 409 `NAME_EXISTS` |
+| `PUT /api/admin/meals/{id}` | Oluşturmayla aynı gövde (`is_available` bu yoldan değişmez) | 200 | 401, 403, 404, 422, 409 `NAME_EXISTS` |
+| `POST /api/admin/meals/{id}/deactivate` | - | 200 | 401, 403, 404 |
+| `POST /api/admin/meals/{id}/activate` | - | 200 | 401, 403, 404, 409 `INACTIVE_DEPENDENCY` (kategori ya da malzeme pasif, BR-7) |
+| `PATCH /api/admin/meals/{id}/availability` | `{is_available}` | 200 admin yemeği | 401, 403, 404, 422 |
+| `POST /api/admin/meals/preview-allergens` | `{ingredient_ids}` (boş dizi olabilir) | 200 `{contains: [{id, name}], trace: [{id, name}]}`, alerjen `id` sırası; aynı alerjen ikisinde de varsa yalnızca `contains` (BR-2) | 401, 403, 422 (`unknown_reference`) |
+
+Yemek kaydederken kategori ya da malzeme yoksa 422 `unknown_reference`. Yemek aktifse ya da yeni oluşturuluyorsa kategori ve malzemeler **aktif** olmalıdır; pasif olan varsa 409 `INACTIVE_DEPENDENCY` (`details` pasif kayıtlar). Pasif yemekte yalnızca var olmaları aranır. `ingredient_ids` boşsa 422 `BR-5`.
+
+**Yönetim: malzeme** (`/api/admin/ingredients`):
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET` | - | 200 `[admin malzeme]` | 401 |
+| `POST` | `{name, no_allergen_declared, allergens: [{allergen_id, risk_level}]}`; `risk_level` = `contains` ya da `trace` | 201 admin malzeme | 401, 403, 422, 409 `NAME_EXISTS` |
+| `PUT /{id}` | Aynı gövde | 200 | 401, 403, 404, 422, 409 `NAME_EXISTS` |
+| `POST /{id}/deactivate` | - | 200 | 401, 403, 404, 409 `IN_USE` (aktif yemekler) |
+| `POST /{id}/activate` | - | 200 | 401, 403, 404, 409 `INACTIVE_DEPENDENCY` (pasif alerjenler) |
+
+422 nedenleri (BR-4): alerjen listesi boş ve `no_allergen_declared = false` → `allergens` için `BR-4`; ikisi de dolu → `BR-4`; aynı alerjen iki kez → `duplicate`; var olmayan alerjen → 422 `unknown_reference`; pasif alerjen → 409 `INACTIVE_DEPENDENCY` (`details` pasif alerjenler). Alerjen satırları değişirse denetim kaydının `affected_meal_ids` alanı etkilenen aktif yemekleri taşır.
+
+**Yönetim: alerjen** (`/api/admin/allergens`):
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET` | - | 200 `[admin alerjen]` | 401 |
+| `POST` | `{name, official_name?, aliases}` | 201 (`is_regulated = false`) | 401, 403, 422, 409 `NAME_EXISTS` |
+| `PUT /{id}` | `{name, official_name?, aliases}`. Yönetmelik alerjeninde yalnızca `aliases` değişebilir | 200 | 401, 403, 404, 422, 409 `NAME_EXISTS`, 409 `REGULATED` (ad ya da resmî ad farklı gönderildi) |
+| `POST /{id}/deactivate` | - | 200 | 401, 403, 404, 409 `IN_USE` (aktif malzemeler), 409 `REGULATED` |
+| `POST /{id}/activate` | - | 200 (yönetmelik alerjeni her zaman aktiftir, işlem etkisizdir) | 401, 403, 404 |
+
+**Yönetim: kategori** (`/api/admin/categories`):
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET` | - | 200 `[admin kategori]` | 401 |
+| `POST` | `{name, sort_order}` | 201 admin kategori | 401, 403, 422, 409 `NAME_EXISTS` |
+| `PUT /{id}` | `{name, sort_order}` | 200 | 401, 403, 404, 422, 409 `NAME_EXISTS` |
+| `POST /{id}/deactivate` | - | 200 | 401, 403, 404, 409 `IN_USE` (aktif yemekler) |
+| `POST /{id}/activate` | - | 200 | 401, 403, 404 |
+
+**Yönetim: denetim:**
+
+| Uç nokta | İstek | Başarı | Hatalar |
+|---|---|---|---|
+| `GET /api/admin/audit-logs?entity_type=&q=&from=&to=` | Hepsi isteğe bağlı. `entity_type` = `meal`, `ingredient`, `allergen` ya da `category`. `q` varlık adında alt metin arar (normalize). `from` ve `to` `YYYY-MM-DD`, Europe/Istanbul takvim günü, uçlar dahil. Gün sınırı Postgres'te hesaplanır (`AT TIME ZONE 'Europe/Istanbul'`, SQLAlchemy `func.timezone`); Python `zoneinfo` ve `tzdata` kullanılmaz (Windows'ta ek paket ister) | 200 `[denetim kaydı]`, yeniden eskiye, en çok 100 kayıt | 401, 422 (`invalid_format`, `from` > `to` için `invalid_range`) |
+
+### 7.5. `openapi.json`
+
+`openapi.json` elle yazılmaz, FastAPI koddan üretir. Pydantic şemalarına (`app/schemas`) örnek değerler konur: Fatma'nın sabit JSON'u ve Postman bu örneklerden alınır. Her uç noktanın tanımında `responses=` ile 401, 403, 404, 409 ve 422 yazılır; böylece belge hata yanıtlarını da içerir. Kategori dilimi ilk birleştiğinde `openapi.json` ilk kez commit edilir; CI testi (Sprint 3) bu dosyayı koddan üretilenle karşılaştırır.
+
 ## 8. Ekranlar
 
 Çizimler taslaktır; ayrıntı ve çelişkide SDD'deki metin şartnamesi geçerlidir. Her şeklin altına "Örnek veriler gösterim amaçlıdır, demo veri Ek A'dadır" notu konur.
 
 | No | Ekran | Dosya (repoda `docs/wireframes/`) | Öncelik |
 |---|---|---|---|
-| W1 | Müşteri: Karşılama / alerjen seçimi | `W1_karsilama.jpeg` (`w1_1`) | Zorunlu |
-| W2 | Müşteri: Menü | `W2_menu.jpeg` (`w2_840ebc`) | Zorunlu |
-| W3 | Admin: Giriş | `W3_giris.jpeg` (`w3`) | Zorunlu |
-| W4 | Admin: Yemek listesi (a) ve formu (b, c) | `W4_yemek.jpeg` (`w4_1`) | Zorunlu |
-| W5 | Admin: Malzeme listesi ve formu | `W5_malzeme.jpeg` (`w5_b112dd`) | Zorunlu |
-| W6 | Admin: Alerjen yönetimi | `W6_alerjen.jpeg` (`w6_1`) | Zorunlu |
-| W7 | Admin: Kategori yönetimi | `W7_kategori.jpeg` (`w7_1`) | Zorunlu |
-| W8 | Admin: Değişiklik geçmişi | `W8_gecmis.jpeg` (`w8_8681b5`) | **İsteğe bağlı** (kayıt yazımı zorunlu) |
+| W1 | Müşteri: Karşılama / alerjen seçimi | `W1_karsilama_v2.png` | Zorunlu |
+| W2 | Müşteri: Menü | `W2_menu_v2.png` | Zorunlu |
+| W3 | Admin: Giriş | `W3_giris_v2.png` | Zorunlu |
+| W4 | Admin: Yemek listesi (a) ve formu (b, c) | `W4_yemek_v2.png` | Zorunlu |
+| W5 | Admin: Malzeme listesi ve formu | `W5_malzeme_v2.png` | Zorunlu |
+| W6 | Admin: Alerjen yönetimi | `W6_alerjen_v2.png` | Zorunlu |
+| W7 | Admin: Kategori yönetimi | `W7_kategori_v2.png` | Zorunlu |
+| W8 | Admin: Değişiklik geçmişi | `W8_gecmis_v2.png` | **İsteğe bağlı** (kayıt yazımı zorunlu) |
 
-**Wireframe v2 (2026-11-21):** Çizimler `seed/demo.json` ve `reference.json`'dan üretilen veriyle, bu dosyadaki API ve iş kurallarına göre yeniden çizildi (`W1_karsilama_v2.png` … `W8_gecmis_v2.png`, `docs/wireframes/`). Başlıca farklar: W1 alerjen etiketi "ad + ilk 4 eş anlamlı" ve id sırası; W2 yalnızca demo yemekleri, Tükendi/boş sonuç ayrı durumlar; W3'e hız sınırı (429) durumu; W4 kategoriler demo'daki 3 kategori, Stok ve Durum ayrı; W5 matrisi 14 alerjen; W6 resmî ad alanı; W7 demo sayıları; W8 işlem türleri `action` enum'una uygun ve `affected_meal_ids`. Eski v1 dosyaları referans olarak kalır.
+**Wireframe v2 (2026-11-21):** Çizimler `seed/demo.json` ve `reference.json`'dan üretilen veriyle, bu dosyadaki API ve iş kurallarına göre yeniden çizildi (`W1_karsilama_v2.png` … `W8_gecmis_v2.png`, `docs/wireframes/`). Başlıca farklar: W1 alerjen etiketi "ad + ilk 4 eş anlamlı" ve id sırası; W2 yalnızca demo yemekleri, Tükendi/boş sonuç ayrı durumlar; W3'e hız sınırı (429) durumu; W4 kategoriler demo'daki 3 kategori, Stok ve Durum ayrı; W5 matrisi 14 alerjen; W6 resmî ad alanı; W7 demo sayıları; W8 işlem türleri `action` enum'una uygun ve `affected_meal_ids`. Repoda yalnızca v2 dosyaları vardır.
 
 **Ekran kuralları (özet):** Menüde durum çubuğu her zaman görünür ("Filtre aktif: … · Eser miktar: gizli/gösteriliyor" ya da "Filtre yok, tüm menü gösteriliyor"). Boş sonuçta "Filtreyi değiştir" düğmesi. Menüde sepet, sipariş, arama ve garson çağırma yoktur. Admin kabuğu: Yemekler, Malzemeler, Kategoriler, Alerjenler, Geçmiş, Çıkış. "Şifremi unuttum" ve kayıt yoktur. Giriş hız sınırında (429) önerilen mesaj: "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin." (SRS'e eklenecek). Yemek formunda malzeme seçimi aramalı çoklu seçimdir, alerjen önizlemesi salt okunurdur ve `preview-allergens` uç noktasından gelir (tarayıcı hesaplamaz).
+
+**Ön yüz verisi (API'den gidilir):** API'si henüz hazır olmayan ekran, SDD §5'teki örnek yanıtları **birebir** kopyalayarak çalışır; örnek veri yalnızca `api.js`'te durur ve uydurulmaz. Uç nokta birleşince `api.js`'teki örnek gerçek `fetch` çağrısıyla değiştirilir, ekran kodu değişmez.
 
 ## 9. Güvenlik ve yapılandırma
 
@@ -176,21 +324,22 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 |---|---|
 | Oturum | JWT (HS256), **HttpOnly** çerez, `SameSite=Strict`, `Secure` (yapılandırmayla), **sabit 4 saat**, yenileme yok, çıkışta çerez silinir |
 | Şifre | bcrypt (`bcrypt` kütüphanesi doğrudan, `passlib` kullanılmaz); en az 12 karakter |
-| CSRF | `SameSite=Strict` + yazma isteklerinde `Origin` kontrolü + yalnızca `application/json` |
+| CSRF | `SameSite=Strict` + `/api/auth/*` (giriş, çıkış dahil) ve `/api/admin/*` yazma isteklerinde `Origin` kontrolü (§7.1) + yalnızca `application/json` |
 | Giriş | Hız sınırı (`slowapi`, yalnızca giriş uç noktasında sıkı), artan gecikme, **hesap kilidi yok**, tek hata mesajı: "E-posta veya şifre hatalı." |
 | Başlıklar | CSP (`default-src 'self'`; `img-src 'self' https: data:`; `script-src 'self'`; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, API'de `Cache-Control: no-store` |
 | İstemci kodu | Satır içi JS ve `onclick=` yok, `innerHTML` yok (`textContent`), CDN yok (font/CSS/JS yerelden), ham SQL yok (yalnızca ORM) |
 | Veri sızıntısı | Pydantic yanıt şemaları yalnızca gereken alanları döner, pasif kayıtlar müşteriye hiç gitmez |
 | Loglar | Şifre, token, çerez, istek gövdesi ve alerjen seçimi **asla** loglanmaz; başarısız girişler loglanır |
 | Admin sayfaları | HTML sayfalar herkese açıktır (sır içermez), koruma API'dedir; sayfa `auth/me` 401 alırsa giriş sayfasına yönlenir |
-| Docker | Veritabanı portu bilgisayara açılmaz (yalnızca iç ağ), `.env` repoda yoktur (`.env.example` vardır) |
+| Docker | Veritabanı portu yalnızca `127.0.0.1:5432`'ye açılır: geliştiricinin kendi bilgisayarındaki kod (`.venv`, migration, seed) bağlanır, aynı ağdaki (Wi-Fi) cihazlar bağlanamaz. `.env` repoda yoktur (`.env.example` vardır) |
 | HTTPS | Demo HTTP üzerinde çalışır (BS-6). Canlıda HTTPS zorunludur, `COOKIE_SECURE=true` |
 
 | Ortam değişkeni | Açıklama |
 |---|---|
 | `APP_ENV` | `development` / `production`; `production`'da demo seed reddedilir |
 | `SECRET_KEY` | En az 32 bayt rastgele; boş/zayıfsa uygulama **açılmaz** |
-| `DATABASE_URL` | `postgresql+psycopg://...` |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Docker Compose veritabanını bu değerlerle oluşturur |
+| `DATABASE_URL` | `postgresql+psycopg://...@127.0.0.1:5432/safemenu` (kod bilgisayarda çalışır; kullanıcı ve şifre yukarıdakiyle aynı) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seed admin hesabı; şifre ≥ 12 karakter, yoksa seed başlamaz |
 | `COOKIE_SECURE` | Localde `false` (HTTP), canlıda `true` |
 | `ALLOWED_ORIGINS` | Origin kontrolü için izinli adresler (telefonla yerel IP testinde IP eklenir) |
@@ -266,16 +415,18 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 
 | Kişi | Sorumluluk |
 |---|---|
-| **Ceylin** (Scrum, çekirdek backend) | Modeller + migration, referans dilim (kategori CRUD + denetim yardımcısı), giriş ve güvenlik katmanı, filtre servisi, yemek CRUD ve kurallar, **D2 (ER), D3 (Sequence: filtreleme), D8 (Sınıf)**, kod incelemeleri, SDD/SRS onayı ve v2 |
-| **Elif** (altyapı, yönetim dilimi, kalite) | Docker/CI, seed + normalizasyon + bağımsız referans betik, malzeme ve alerjen API, `preview-allergens`, `audit-logs` API, Postman, `openapi.json` testi, **D1 (Use-Case), D4 (Sequence: giriş), D5 (Deployment)**, test raporları ve UAT koordinasyonu (test sorumlusu) |
+| **Ceylin** (Scrum, çekirdek backend) | Modeller + migration, Docker Compose + `requirements.txt` (v0.6'da Elif'ten devralındı), referans dilim (kategori CRUD + denetim yardımcısı), giriş ve güvenlik katmanı, filtre servisi, yemek CRUD ve kurallar, **D2 (ER), D3 (Sequence: filtreleme), D8 (Sınıf)**, kod incelemeleri, SDD/SRS onayı ve v2 |
+| **Elif** (altyapı, yönetim dilimi, kalite) | CI, seed + normalizasyon + bağımsız referans betik, malzeme ve alerjen API, `preview-allergens`, `audit-logs` API, Postman, `openapi.json` testi, **D1 (Use-Case), D4 (Sequence: giriş), D5 (Deployment)**, test raporları ve UAT koordinasyonu (test sorumlusu) |
 | **Fatma** (frontend) | Müşteri ekranları (W1, W2), admin kabuğu ve giriş (W3), admin sayfaları (W4-W7), W8 (kalırsa), **D6 (Katman), D7 (Activity), D9 (Durum makinesi)**, mobil uyum |
 
-**Sıra kuralı (geçici kod yok):** Arka uç işi birleşmeden o ekranın bağlanması başlamaz. Fatma her sprintte önce API'si hazır olan ekrandan başlar; bekleyeceği boşluklarda diyagram ve mobil uyum işini yapar. Elif'in yönetim API'leri gerçek girişle yazılır (sahte `get_current_admin` yalnızca Hafta 1'deki kategori diliminde vardır ve giriş PR'ında tek satırla kalkar). Tüm `fetch` çağrıları tek dosyada (`api.js`) toplanır; sabit JSON (Hafta 1) bu dosyada gerçek uç noktayla değiştirilir, ekran kodu değişmez.
+**Sıra kuralı (geçici kod yok):** Arka uç işi birleşmeden o ekranın bağlanması başlamaz. Fatma her sprintte önce API'si hazır olan ekrandan başlar; bekleyeceği boşluklarda diyagram ve mobil uyum işini yapar. Elif'in yönetim API'leri gerçek girişle yazılır (sahte `get_current_admin` yalnızca Hafta 1'deki kategori diliminde vardır ve giriş PR'ında tek satırla kalkar). Tüm `fetch` çağrıları tek dosyada (`api.js`) toplanır; Hafta 1'deki örnek veri (SDD §5'ten birebir kopya) bu dosyada gerçek uç noktayla değiştirilir, ekran kodu değişmez.
+
+**Hafta 1 değişikliği (v0.6):** Docker Compose ve `requirements.txt` Ceylin'e geçti (sıra: `feat/db-models` → `chore/docker-compose` → `feat/alembic-initial` → `feat/category-crud`). Compose şimdilik yalnızca `db` servisini içerir, `api` servisi `app/main.py` ile birlikte eklenir. Elif'in `chore/ci-workflow` işi Ceylin'in `requirements.txt`'ini bekler; Docker PR'ını Elif inceler ve kendi bilgisayarında dener. `app/db.py` ortak dosyadır (`CLAUDE.md`, `GIT_IS_AKISI.md`).
 
 | Hafta | Hedef | Kontrol noktası |
 |---|---|---|
 | **0** | Dokümanlar, wireframe'ler (hazır, v2), API sözleşmesi dondu (1 Aralık 2026), D1-D7, repo kurulumu, üçlü çapraz okuma | Sözleşme donduruldu |
-| **1** | Modeller/migration, Docker/CI, seed + normalizasyon, kategori referans dilimi, müşteri ekranları (sabit JSON ile) | 3 bilgisayarda aynı komutla aynı veri. **Sprint 1 Test Raporu** |
+| **1** | Modeller/migration, Docker (yalnızca `db` servisi)/CI, seed + normalizasyon, kategori referans dilimi, müşteri ekranları (SDD §5 örnek yanıtlarıyla, §8) | 3 bilgisayarda aynı komutla aynı veri. **Sprint 1 Test Raporu** |
 | **2** | Giriş/güvenlik (önce), filtre servisi, malzeme+alerjen API, referans betik; W7, admin kabuğu + W3, müşteri ekranları gerçek API'de; D3, D4, D9 | Filtre ve giriş çalışıyor, A.3 testleri geçiyor. **Sprint 2 Test Raporu** |
 | **3** | Yemek CRUD ve kurallar (önce), `preview-allergens`, `audit-logs`, W5, W6, W4 (en son), `openapi.json` testi, Postman; D8 | Admin menüyü uçtan uca yönetiyor. **Sprint 3 Test Raporu** |
 | **4** | UAT, W8 (kalırsa), mobil uyum, diyagramların kodla son karşılaştırması, SDD/SRS v2 | Her FR'nin kapanmış testi var. **Sprint 4 Test Raporu** |
@@ -290,7 +441,7 @@ Ayrıntılı iş listesi (branch, sahibi, inceleyen, test eden, sıra): `docs/Sa
 
 ```
 CLAUDE.md  README.md  openapi.json  requirements.txt  docker-compose.yml  .env.example
-app/        models/ schemas/ routers/ services/ core/ static/
+app/        db.py  models/ schemas/ routers/ services/ core/ static/
 alembic/    migration'lar
 seed/       reference.json  demo.json
 scripts/    reference_filter.py
@@ -329,6 +480,8 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | AM-5 | D1-D9 diyagramları: Ceylin D2, D3, D8; Elif D1, D4, D5; Fatma D6, D7, D9. D1-D7 25 Kasım 2026'da çizildi ve yerleştirildi; kalan: D9 (Hafta 2), D8 (Hafta 3) | Ceylin, Elif, Fatma |
 | AM-6 | Sorumluluk metninin hukuki uygunluğu (hoca/ilgili kişi görüşü) | Ekip |
 | AM-7 | Yemek sırası kararının (ekleme sırası) onayı | Ceylin |
+| AM-8 | SDD §5.6-5.10'u bu dosyanın §7.1-7.5'iyle birebir aynı yapmak; SDD §3.1 ve §10.1'e §4 fiziksel adlar ve §9 port notunu işlemek (Word) | Ceylin |
+| AM-9 | D5 (Deployment) diyagramında "port bilgisayara açılmaz" ifadesini "yalnızca 127.0.0.1'e açılır" yapmak (kaynak + PNG) | Elif |
 
 ## 18. Değişiklik günlüğü
 
@@ -339,3 +492,4 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | 2026-11-25 | v0.3 | BR-11 düzeltildi: arama terimi isteğiyle sunucuya iletilir ama saklanmaz ve loglanmaz. D1-D7 diyagramları çizildi (`docs/diagrams/`). Diyagram bakımı kuralı ve PR şablonuna diyagram maddesi eklendi (§13). AM-5 güncellendi. |
 | 2026-12-01 | v0.4 | Üç takım üyesi §5 (iş kuralları) ve §7 (API sözleşmesi) için onay verdi: §5 onaylandı, §7 donduruldu. §14 (takım ve plan) ve SRS §7.1 (sorumluluk) ekip görüşmesi için açık bırakıldı. |
 | 2026-12-01 | v0.5 | §14 yeniden düzenlendi: yük dengelendi (`preview-allergens` Elif'e, W7 ve admin kabuğu Sprint 2'ye, D8 Sprint 3'e), "arka uç önce, ekran sonra" sıra kuralı eklendi, kesme sırasına Postman eklendi. §12 test eden kuralı Fatma'yı kapsayacak şekilde genişledi. SRS §7.1 buna göre güncellenecek. |
+| 2026-12-02 | v0.6 | §7'ye ayrıntı kuralları eklendi (§7.1-7.5): başarı kodları, istek ve yanıt nesneleri, 409 `reason` ve `details` biçimi, 422 `fields` biçimi ve özel yakalayıcı, admin gövdeleri, denetim `before`/`after` içeriği, `openapi.json` üretimi. Yeni alanlar: 409 `reason`, 422 `fields`, `details[].entity_type` ve `is_active`, admin nesnelerinde `active_meal_count`. Yeni kod: 405 `METHOD_NOT_ALLOWED`. Alan sahipleri ekibe bildirilecek. Ayrıca: `rule` değerleri Pydantic hata türü adları ve iş kuralı kodları (`BR-4`, `BR-5`); oluşturma ve güncellemede pasif bağımlılık 409 `INACTIVE_DEPENDENCY`; Origin kontrolü giriş ve çıkışı da kapsar; filtrede `allergen_ids` tekilleştirilir (en çok 50); denetim tarih sınırı Postgres'te hesaplanır; `rule` listesi kapalı (Pydantic türleri, `BR-4`, `BR-5`, `unknown_reference`, `duplicate`, `invalid_range`), `duplicate` yalnızca admin gövdelerinde. §4 fiziksel tablo adları ve uzunluklar. §8 wireframe dosya adları v2'ye çevrildi, ön yüz verisi kuralı eklendi. §9 port yalnızca 127.0.0.1, `POSTGRES_*` değişkenleri. §14 Docker Ceylin'e geçti, Compose yalnızca `db`. AM-8, AM-9 eklendi. |
