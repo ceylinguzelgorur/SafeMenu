@@ -1,43 +1,49 @@
 /*
  * SafeMenu ortak stil dosyası.
- * Müşteri ekranları 360 px dikey telefon için tasarlanır (SDD §6), daha geniş
- * ekranda ortada sabit genişlikte durur. Yazı tipi sistemden gelir (CDN yok).
- * CSP satır içi stile izin vermez: tüm stiller bu dosyadadır.
+ *
+ * Tasarım fikri: masadaki müşteri alerjenini okumadan, simgesine bakarak
+ * bulsun. Alerjenler iki sütunlu büyük kartlardır; seçilen kart safran sarısına
+ * boyanır. Gece mavisi zemin ve safran, restoran tabelası gibi güçlü bir ikili.
+ * Yeşil, turuncu ve gri ana renkte kullanılmaz: W2'de "Güvenli", "Eser miktar"
+ * ve "Tükendi" anlamlarını taşırlar.
+ *
+ * Kurallar: Yazı tipi sistemden gelir (CDN yok). CSP satır içi stile izin
+ * vermez, tüm stiller bu dosyadadır. Müşteri ekranları 360 px telefon içindir.
  */
 
 /* ---------- Tasarım değişkenleri ---------- */
 :root {
-  --color-text: #1f2933;
-  --color-muted: #52606d;
-  --color-border: #c3cad3;
-  --color-bg: #ffffff;
-  --color-page: #f4f6f8;
+  /* Ana palet */
+  --night: #1f1b4d;         /* marka zemini, ana düğme */
+  --night-deep: #15123a;
+  --night-soft: #3b3680;
+  --saffron: #ffc83d;       /* seçim */
+  --ink: #1d1b2e;
+  --ink-soft: #5f5c74;
+  --line: #e3e1ee;
+  --paper: #ffffff;
+  --mist: #f4f3fa;          /* kart ve alan zemini */
 
-  --color-primary: #2a73cc;
-  --color-primary-dark: #1f5aa3;
-  --color-on-primary: #ffffff;
-  --color-disabled-bg: #c5cad3;
-  --color-disabled-text: #ffffff;
+  /* Anlam renkleri: yalnızca anlamları için kullanılır (W2) */
+  --safe: #1d7a46;
+  --trace: #b45309;
+  --soldout: #6b7280;
+  --warning-bg: #fff3c4;
+  --error: #b42318;
+  --error-bg: #fdecea;
 
-  --color-error-bg: #fbe0e0;
-  --color-error-border: #d9534f;
-  --color-error-text: #8a1c1c;
+  /* Yazı */
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+    Georgia, "Noto Serif", serif;
 
-  /* W2 için hazır: rozet ve etiket renkleri (renk + ikon + yazı birlikte) */
-  --color-safe: #1e7b3a;
-  --color-trace: #b85c00;
-  --color-soldout: #6b7280;
-  --color-warning-bg: #fff4cc;
-
-  --radius: 6px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  /* Ölçüler */
+  --radius: 16px;
+  --radius-small: 10px;
+  --radius-pill: 999px;
+  --tap: 48px;
   --page-max: 480px;
+  --side: 18px;
 }
 
 /* ---------- Temel ---------- */
@@ -57,11 +63,11 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--font-text);
   font-size: 16px;
-  line-height: 1.4;
-  color: var(--color-text);
-  background: var(--color-page);
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--night);
 }
 
 h1,
@@ -84,7 +90,7 @@ input {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--night-soft);
   outline-offset: 2px;
 }
 
@@ -104,39 +110,44 @@ input {
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 16px;
   max-width: var(--page-max);
   min-height: 100vh;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4);
-  background: var(--color-bg);
+  padding: 0 var(--side);
+  background: var(--paper);
 }
 
-.page-header {
-  text-align: center;
+/* Karşılama: gece mavisi tabela, alt kenarı kavisli. */
+.welcome {
+  margin: 0 calc(-1 * var(--side));
+  padding: 40px var(--side) 60px;
+  border-radius: 0 0 32px 32px;
+  background: var(--night);
+  color: #ffffff;
 }
 
-.page-header h1 {
-  font-size: 1.5rem;
-  line-height: 1.25;
+.welcome h1 {
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.08;
 }
 
-.lead {
-  margin-top: var(--space-2);
-  color: var(--color-muted);
-}
-
-.section-title {
-  font-size: 0.95rem;
-  font-weight: 400;
+.welcome .lead {
+  max-width: 30ch;
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  color: #d9d7f2;
 }
 
 /* ---------- Düğmeler ---------- */
 .btn {
-  min-height: 44px; /* parmakla rahat dokunma */
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  min-height: var(--tap);
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -146,59 +157,71 @@ input {
 
 .btn-small {
   min-height: 36px;
-  padding: var(--space-1) var(--space-3);
-  font-size: 0.9rem;
+  padding: 4px 16px;
+  font-size: 0.9375rem;
 }
 
 .btn-primary {
-  font-weight: 700;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--night);
+  color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--night-deep);
 }
 
 .btn-primary:disabled {
-  font-weight: 400;
-  background: var(--color-disabled-bg);
-  color: var(--color-disabled-text);
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-weight: 600;
   cursor: not-allowed;
 }
 
-.btn-outline {
-  background: var(--color-bg);
-  border-color: var(--color-border);
+.btn-quiet {
+  background: var(--paper);
+  border-color: var(--night);
+  color: var(--night);
 }
 
-.btn-outline:hover {
-  border-color: var(--color-primary);
+.btn-quiet:hover {
+  background: var(--mist);
+}
+
+/* "Alerjim YOK": tabelanın kavisine binen beyaz düğme. */
+.welcome + .btn {
+  position: relative;
+  margin-top: -44px;
+  box-shadow: 0 6px 18px rgb(31 27 77 / 0.18);
 }
 
 /* ---------- Uyarılar ---------- */
 .notice {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid;
-  border-radius: var(--radius);
-  font-size: 0.95rem;
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  font-size: 0.9375rem;
 }
 
 .notice-error {
-  background: var(--color-error-bg);
-  border-color: var(--color-error-border);
-  color: var(--color-error-text);
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .notice .btn {
-  margin-top: var(--space-2);
+  margin-top: 8px;
 }
 
 /* ---------- W1: alerjen seçimi ---------- */
 .picker {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.picker-title {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 600;
 }
 
 .search {
@@ -207,103 +230,213 @@ input {
 
 .search input {
   width: 100%;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3) var(--space-2) 44px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
+  min-height: var(--tap);
+  padding: 10px 52px 10px 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+}
+
+.search input:focus {
+  border-color: var(--night);
+  background: var(--paper);
+  outline: none;
 }
 
 .search-btn {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 44px;
-  height: 100%;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: var(--night);
+  color: #ffffff;
   cursor: pointer;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 32px;
-  padding: 2px var(--space-2);
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 6px 4px 14px;
   border: 0;
-  border-radius: 4px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--saffron);
+  color: var(--night);
+  font-size: 0.9375rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
+.chip span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--saffron);
+  font-size: 0.75rem;
+}
+
+/* Kartların kutusu çerçevesizdir, sayfa ile birlikte kayar. */
 .allergen-box {
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  max-height: 300px;
-  overflow-y: auto;
+  border: 0;
 }
 
-.allergen-list li + li {
-  border-top: 1px solid #e4e7eb;
+.allergen-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
+/* Kart: bütün kart dokunulabilir. */
 .allergen-list label {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.95rem;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 128px;
+  padding: 14px 14px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--mist);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+.allergen-list label:active {
+  transform: scale(0.97);
+}
+
+.allergen-list label:has(input:checked) {
+  border-color: var(--night);
+  background: var(--saffron);
+}
+
+.allergen-list label:has(input:focus-visible) {
+  outline: 3px solid var(--night-soft);
+  outline-offset: 2px;
+}
+
+.allergen-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.allergen-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.allergen-name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.allergen-aliases {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.allergen-list label:has(input:checked) .allergen-aliases {
+  color: #4a3a10;
+}
+
+/* Onay kutusu kartın sağ üst köşesinde yuvarlak bir işaret olur. */
+.allergen-list input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid #b8b5cc;
+  border-radius: 50%;
+  background: var(--paper);
   cursor: pointer;
 }
 
-.allergen-list input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
-  accent-color: var(--color-primary);
+.allergen-list input:focus-visible {
+  outline: none;
+}
+
+.allergen-list input::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid var(--saffron);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.12s;
+}
+
+.allergen-list input:checked {
+  border-color: var(--night);
+  background: var(--night);
+}
+
+.allergen-list input:checked::after {
+  transform: rotate(45deg) scale(1);
 }
 
 /* ---------- Anahtar (switch) ---------- */
 .switch-row {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--mist);
 }
 
-.switch-row label {
+.switch-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   cursor: pointer;
 }
 
-.switch-help {
-  font-size: 0.8rem;
-  color: var(--color-muted);
+.switch-title {
+  font-weight: 700;
 }
 
-/* Yerel onay kutusu anahtar görünümüne çevrilir; ekran okuyucu için role="switch". */
+.switch-help {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
   position: relative;
-  width: 48px;
-  height: 28px;
+  width: 54px;
+  height: 32px;
   margin: 0;
-  border-radius: 14px;
-  background: var(--color-disabled-bg);
+  border-radius: 16px;
+  background: #b8b5cc;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -311,33 +444,51 @@ input {
 .switch::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #ffffff;
-  transition: transform 0.15s;
+  transition: transform 0.15s, background 0.15s;
 }
 
 .switch:checked {
-  background: var(--color-primary);
+  background: var(--night);
 }
 
 .switch:checked::after {
-  transform: translateX(20px);
+  background: var(--saffron);
+  transform: translateX(22px);
+}
+
+/* ---------- Alta yapışık bölüm ---------- */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * var(--side)) 0;
+  padding: 12px var(--side) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+/* Sorumluluk notu (BR-16): her zaman görünür. */
+.disclaimer {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .switch,
-  .switch::after {
+  .switch::after,
+  .allergen-list label,
+  .allergen-list input::after {
     transition: none;
   }
-}
 
-/* ---------- Sorumluluk notu (BR-16) ---------- */
-.disclaimer {
-  margin-top: auto;
-  font-size: 0.8rem;
-  color: var(--color-muted);
+  .allergen-list label:active {
+    transform: none;
+  }
 }

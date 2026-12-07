@@ -49,10 +49,38 @@
 
   /* ---------------- Gösterim ---------------- */
 
-  // KARARLAR §6: ad + parantez içinde ilk 4 eş anlamlı.
+  // Yalnızca görsel: yönetmelik alerjenlerinin simgeleri. Kimlikler yönetmelik
+  // sırasıdır (KARARLAR §4), bu yüzden sabittir. Ek alerjenler (admin ekler)
+  // genel simgeyi alır. Simge hiçbir karar vermez, sadece bulmayı kolaylaştırır.
+  const ICONS = {
+    1: "🌾", 2: "🦐", 3: "🥚", 4: "🐟", 5: "🥜", 6: "🫘", 7: "🥛",
+    8: "🌰", 9: "🥬", 10: "🌭", 11: "🥯", 12: "🍷", 13: "🌼", 14: "🦑",
+  };
+  const DEFAULT_ICON = "🍽️";
+
+  function iconFor(allergen) {
+    const icon = document.createElement("span");
+    icon.className = "allergen-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = ICONS[allergen.id] || DEFAULT_ICON;
+    return icon;
+  }
+
+  // KARARLAR §6: ad + parantez içinde ilk 4 eş anlamlı. Metin aynı kalır;
+  // ad ve eş anlamlılar ayrı span'lerde durur ki CSS ikisini farklı gösterebilsin.
   function labelFor(allergen) {
+    const name = document.createElement("span");
+    name.className = "allergen-name";
+    name.textContent = allergen.name;
+
     const firstAliases = allergen.aliases.slice(0, 4);
-    return firstAliases.length ? `${allergen.name} (${firstAliases.join(", ")})` : allergen.name;
+    if (firstAliases.length === 0) {
+      return [name];
+    }
+    const aliases = document.createElement("span");
+    aliases.className = "allergen-aliases";
+    aliases.textContent = ` (${firstAliases.join(", ")})`;
+    return [name, aliases];
   }
 
   function renderList() {
@@ -68,11 +96,12 @@
       input.checked = selected.has(allergen.id);
 
       const text = document.createElement("span");
-      text.textContent = labelFor(allergen);
+      text.className = "allergen-text";
+      text.append(...labelFor(allergen));
 
       const label = document.createElement("label");
       label.htmlFor = input.id;
-      label.append(input, text);
+      label.append(input, iconFor(allergen), text);
 
       const li = document.createElement("li");
       li.append(label);
