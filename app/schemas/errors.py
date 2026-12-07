@@ -41,5 +41,6 @@ def error_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
         404: ErrorResponse,
         409: ConflictResponse,
         422: ValidationErrorResponse,
+        429: ErrorResponse,
     }
     return {code: {"model": models[code]} for code in codes}

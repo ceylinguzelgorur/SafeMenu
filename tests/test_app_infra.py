@@ -1,4 +1,4 @@
-"""Uygulama altyapısı: hata biçimi, güvenlik başlıkları, Origin, denetim kaydı, geçici admin."""
+"""Uygulama altyapısı: hata biçimi, güvenlik başlıkları, Origin, denetim kaydı."""
 
 import pytest
 from fastapi import Depends, FastAPI
@@ -12,7 +12,7 @@ from app.core.errors import (
     install_error_handlers,
 )
 from app.core.headers import install_security_headers
-from app.core.security import get_current_admin, require_origin
+from app.core.security import require_origin
 from app.models import Admin, AuditAction, AuditLog, AuditSource, EntityType
 from app.services import audit
 
@@ -151,7 +151,7 @@ def test_izinli_origin_gecer(probe):
     assert r.status_code == 200
 
 
-# --- Denetim kaydı ve geçici admin (veritabanı gerekir) ------------------------
+# --- Denetim kaydı (veritabanı gerekir) ----------------------------------------
 
 
 def _admin(db) -> Admin:
@@ -216,15 +216,3 @@ def test_audit_admin_kaynakli_kayitta_admin_id_zorunlu(db):
             before=None,
             after={"name": "x"},
         )
-
-
-def test_gecici_admin_yoksa_401(db):
-    from app.core.errors import UnauthenticatedError
-
-    with pytest.raises(UnauthenticatedError):
-        get_current_admin(db)
-
-
-def test_gecici_admin_env_hesabini_doner(db):
-    admin = _admin(db)
-    assert get_current_admin(db).id == admin.id

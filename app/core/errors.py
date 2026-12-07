@@ -2,7 +2,7 @@
 
 - 409: + reason, details [{entity_type, id, name, is_active}]
 - 422: + fields [{field, rule}]; gönderilen değer yanıta ve loga girmez
-- 404 / 405 / 500: varsayılan {detail} yerine aynı biçim
+- 404 / 405 / 429 / 500: varsayılan {detail} yerine aynı biçim
 """
 
 import logging
@@ -123,6 +123,11 @@ def install_error_handlers(app: FastAPI) -> None:
             body = {
                 "code": "METHOD_NOT_ALLOWED",
                 "message": "Bu yöntem desteklenmiyor.",
+            }
+        elif exc.status_code == 429:  # giriş hız sınırı (slowapi)
+            body = {
+                "code": "TOO_MANY_REQUESTS",
+                "message": "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.",
             }
         else:
             body = {"code": "INTERNAL_ERROR", "message": "Beklenmeyen hata."}
