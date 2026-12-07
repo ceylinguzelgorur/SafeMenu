@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeMenu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Sıra önemli: state.js ve api.js, w1.js'in kullandığı nesneleri tanımlar. -->
+  <script src="js/state.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/w1.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>SafeMenu’ye hoş geldiniz</h1>
+      <p class="lead">Herhangi bir gıda alerjiniz veya intoleransınız var mı?</p>
+    </header>
+
+    <button type="button" class="btn btn-outline btn-block" id="no-allergy-btn">Alerjim YOK</button>
+
+    <section class="picker" aria-labelledby="picker-title">
+      <h2 class="section-title" id="picker-title">Lütfen hassasiyetinizi belirtiniz</h2>
+
+      <form class="search" id="search-form" role="search">
+        <label for="search-input" class="visually-hidden">Diğer hassasiyetinizi arayın</label>
+        <button type="submit" class="search-btn" aria-label="Ara">
+          <span aria-hidden="true">🔍</span>
+        </button>
+        <input type="search" id="search-input" placeholder="Diğer hassasiyetinizi arayın…"
+               maxlength="60" autocomplete="off" enterkeyhint="search">
+      </form>
+
+      <p class="notice notice-error" id="search-message" role="alert" hidden></p>
+
+      <ul class="chips" id="chips" aria-label="Seçilen alerjenler"></ul>
+
+      <div class="notice notice-error" id="load-error" role="alert" hidden>
+        <p id="load-error-text"></p>
+        <button type="button" class="btn btn-outline btn-small" id="retry-btn">Tekrar dene</button>
+      </div>
+
+      <fieldset class="allergen-box" id="allergen-box">
+        <legend class="visually-hidden">Alerjenler</legend>
+        <ul class="allergen-list" id="allergen-list"></ul>
+      </fieldset>
+    </section>
+
+    <div class="switch-row">
+      <input type="checkbox" class="switch" id="hide-trace" role="switch" checked>
+      <label for="hide-trace">
+        <span class="switch-title">Eser miktarda çapraz bulaşma riskini gizle</span>
+        <span class="switch-help" id="hide-trace-help">Eser miktar içeren ürünler menüde gösterilmez.</span>
+      </label>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="filter-btn" disabled>En az bir alerjen seçin</button>
+
+    <footer class="disclaimer">
+      * Alerjen bilgileri işletme tarafından girilir. Ciddi alerjisi olanlar personelle de teyit etmelidir.
+    </footer>
+  </main>
+</body>
+</html>
