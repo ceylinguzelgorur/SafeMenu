@@ -1,13 +1,17 @@
-"""Ortak veritabanı tabanı: Base, kısıt isimlendirme kuralı, zaman damgası alanları.
+"""Ortak veritabanı katmanı: Base, kısıt isimlendirme kuralı, zaman damgası alanları,
+bağlantı ve istek başına oturum (get_db).
 
-Bağlantı (engine, oturum) burada değil; DATABASE_URL yapılandırmasıyla birlikte
-ayrı bir PR'da eklenir. Modeller veritabanı olmadan import edilebilir.
+Engine ilk kullanımda oluşturulur; modeller veritabanı olmadan import edilebilir.
 """
 
+from collections.abc import Iterator
 from datetime import datetime
+from functools import lru_cache
 
-from sqlalchemy import DateTime, MetaData, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import DateTime, Engine, MetaData, create_engine, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+from app.core.config import get_settings
 
 # Alembic'in kısıt adlarını her makinede aynı üretmesi için sabit kural.
 NAMING_CONVENTION = {
@@ -40,3 +44,14 @@ class TimestampMixin(CreatedAtMixin):
         onupdate=func.now(),
         nullable=False,
     )
+
+
+@lru_cache
+def get_engine() -> Engine:
+    return create_engine(get_settings().database_url, pool_pre_ping=True)
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI bağımlılığı: istek başına bir oturum. Commit'i servis yapar."""
+    with Session(get_engine(), expire_on_commit=False) as session:
+        yield session
