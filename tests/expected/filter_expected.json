@@ -1,0 +1,1789 @@
+{
+  "_meta": {
+    "generated_by": "scripts/reference_filter.py",
+    "source": "seed/reference.json + seed/demo.json",
+    "warning": "Elle düzenlemeyin."
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Gluten + Süt, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Gluten",
+        "Süt"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Soya, switch kapalı",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Soya"
+      ],
+      "hide_trace": false,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": false,
+          "trace_allergens": [
+            "Soya"
+          ]
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": false,
+          "trace_allergens": [
+            "Soya"
+          ]
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Soya, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Soya"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Yumurta, switch kapalı",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Yumurta"
+      ],
+      "hide_trace": false,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": false,
+          "trace_allergens": [
+            "Yumurta"
+          ]
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Yumurta, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Yumurta"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Sert kabuklu meyveler, switch kapalı",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Sert kabuklu meyveler"
+      ],
+      "hide_trace": false,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": false,
+          "trace_allergens": [
+            "Sert kabuklu meyveler"
+          ]
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": false,
+          "trace_allergens": [
+            "Sert kabuklu meyveler"
+          ]
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Sert kabuklu meyveler, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Sert kabuklu meyveler"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "Süt, switch kapalı",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Süt"
+      ],
+      "hide_trace": false,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "Yer fıstığı, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Yer fıstığı"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Balık + Kabuklular + Yumuşakçalar, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Balık",
+        "Kabuklular",
+        "Yumuşakçalar"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "Kereviz, switch açık (menüde hiçbir malzemede kullanılmayan alerjen)",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Kereviz"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "11 alerjen birden, switch açık",
+      "endpoint": "POST /api/meals/filter",
+      "allergens": [
+        "Gluten",
+        "Süt",
+        "Yumurta",
+        "Yer fıstığı",
+        "Sert kabuklu meyveler",
+        "Soya",
+        "Balık",
+        "Kabuklular",
+        "Yumuşakçalar",
+        "Hardal",
+        "Susam"
+      ],
+      "hide_trace": true,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": false,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": true,
+          "trace_allergens": []
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "Alerjim YOK (filtre yok)",
+      "endpoint": "GET /api/meals",
+      "allergens": null,
+      "hide_trace": null,
+      "expected": [
+        {
+          "name": "Izgara Tavuk Salata",
+          "category": "Ana yemekler",
+          "price": 250,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fırın Somon",
+          "category": "Ana yemekler",
+          "price": 420,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Karides Güveç",
+          "category": "Ana yemekler",
+          "price": 380,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Köfte Burger",
+          "category": "Ana yemekler",
+          "price": 340,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Penne Arabiata",
+          "category": "Ana yemekler",
+          "price": 260,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Satay Tavuk",
+          "category": "Ana yemekler",
+          "price": 310,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Dana Biftek & Pilav",
+          "category": "Ana yemekler",
+          "price": 480,
+          "is_available": false,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Midye Tava",
+          "category": "Ana yemekler",
+          "price": 290,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sütlaç",
+          "category": "Tatlılar",
+          "price": 140,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Fıstıklı Baklava",
+          "category": "Tatlılar",
+          "price": 220,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Çikolatalı Sufle",
+          "category": "Tatlılar",
+          "price": 200,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Mevsim Meyve Tabağı",
+          "category": "Tatlılar",
+          "price": 160,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonlu Sorbe",
+          "category": "Tatlılar",
+          "price": 120,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Ayran",
+          "category": "İçecekler",
+          "price": 60,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Taze Portakal Suyu",
+          "category": "İçecekler",
+          "price": 90,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Limonata",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Türk Kahvesi",
+          "category": "İçecekler",
+          "price": 80,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Sıcak Çikolata",
+          "category": "İçecekler",
+          "price": 110,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        },
+        {
+          "name": "Maden Suyu",
+          "category": "İçecekler",
+          "price": 40,
+          "is_available": true,
+          "is_safe": null,
+          "trace_allergens": []
+        }
+      ]
+    }
+  ]
+}

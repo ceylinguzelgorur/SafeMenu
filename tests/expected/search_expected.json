@@ -1,0 +1,176 @@
+{
+  "_meta": {
+    "generated_by": "scripts/reference_filter.py",
+    "source": "seed/reference.json + seed/demo.json",
+    "warning": "Elle düzenlemeyin."
+  },
+  "cases": [
+    {
+      "id": "T-SRC-01",
+      "query": "fistik",
+      "expected": [
+        "Yer fıstığı",
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-02",
+      "query": "FISTIK",
+      "expected": [
+        "Yer fıstığı",
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-03",
+      "query": "Fıstığı",
+      "expected": [
+        "Yer fıstığı",
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-04",
+      "query": "antep fıstığı",
+      "expected": [
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-05",
+      "query": "laktoz",
+      "expected": [
+        "Süt"
+      ]
+    },
+    {
+      "id": "T-SRC-06",
+      "query": "LAKTOZ",
+      "expected": [
+        "Süt"
+      ]
+    },
+    {
+      "id": "T-SRC-07",
+      "query": "fındık",
+      "expected": [
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-08",
+      "query": "FINDIK",
+      "expected": [
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-09",
+      "query": "ıstakoz",
+      "expected": [
+        "Kabuklular"
+      ]
+    },
+    {
+      "id": "T-SRC-10",
+      "query": "ISTAKOZ",
+      "expected": [
+        "Kabuklular"
+      ]
+    },
+    {
+      "id": "T-SRC-11",
+      "query": "İNEK",
+      "expected": [
+        "Süt"
+      ]
+    },
+    {
+      "id": "T-SRC-12",
+      "query": "çölyak",
+      "expected": [
+        "Gluten"
+      ]
+    },
+    {
+      "id": "T-SRC-13",
+      "query": "colyak",
+      "expected": [
+        "Gluten"
+      ]
+    },
+    {
+      "id": "T-SRC-14",
+      "query": "somon",
+      "expected": [
+        "Balık"
+      ]
+    },
+    {
+      "id": "T-SRC-15",
+      "query": "balık",
+      "expected": [
+        "Balık"
+      ]
+    },
+    {
+      "id": "T-SRC-16",
+      "query": "gl",
+      "expected": [
+        "Gluten"
+      ]
+    },
+    {
+      "id": "T-SRC-17",
+      "query": "yum",
+      "expected": [
+        "Yumurta",
+        "Yumuşakçalar"
+      ]
+    },
+    {
+      "id": "T-SRC-18",
+      "query": "tahin",
+      "expected": [
+        "Susam"
+      ]
+    },
+    {
+      "id": "T-SRC-19",
+      "query": "sülfit",
+      "expected": [
+        "Sülfitler"
+      ]
+    },
+    {
+      "id": "T-SRC-20",
+      "query": "lupin",
+      "expected": [
+        "Acı bakla"
+      ]
+    },
+    {
+      "id": "T-SRC-21",
+      "query": "  fıstık  ",
+      "expected": [
+        "Yer fıstığı",
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-22",
+      "query": "ejder meyvesi",
+      "expected": []
+    },
+    {
+      "id": "T-SRC-23",
+      "query": "kiwi",
+      "expected": []
+    },
+    {
+      "id": "T-SRC-24",
+      "query": "k",
+      "expected": "INVALID"
+    }
+  ]
+}
