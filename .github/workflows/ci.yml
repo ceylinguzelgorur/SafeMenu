@@ -1,0 +1,83 @@
+# SafeMenu CI (SDD 9.4). Her PR'da ve main'e her push'ta calisir.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: safemenu
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: safemenu
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U safemenu -d safemenu"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://safemenu:ci_only_password@127.0.0.1:5432/safemenu
+      ADMIN_EMAIL: admin@safemenu.tr
+      ADMIN_PASSWORD: ci-only-admin-password
+      COOKIE_SECURE: "false"
+      ALLOWED_ORIGINS: http://localhost:8000
+      ENABLE_DOCS: "true"
+      # Veritabanina ulasilamazsa testler atlanmasin, hata versin (tests/conftest.py)
+      REQUIRE_DB: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.3"
+          cache: pip
+
+      - name: SECRET_KEY uret (yalnizca bu calisma icin, repoda tutulmaz)
+        run: echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" >> "$GITHUB_ENV"
+
+      - name: Bagimliliklari kur
+        run: pip install -r requirements.txt
+
+      - name: Ruff (lint)
+        run: ruff check .
+
+      - name: Ruff (bicim)
+        run: ruff format --check .
+
+      - name: Yasakli kalip taramasi (innerHTML, onclick=)
+        run: |
+          if grep -rnE "innerHTML|onclick=" app/; then
+            echo "Yasakli kalip bulundu (CLAUDE.md, SDD 9.4)."
+            exit 1
+          fi
+
+      - name: pip-audit
+        run: pip-audit -r requirements.txt
+
+      - name: Migration
+        run: alembic upgrade head
+
+      - name: Pytest
+        run: pytest
+
+      - name: openapi.json guncel mi
+        run: python scripts/export_openapi.py --check
