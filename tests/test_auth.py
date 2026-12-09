@@ -157,6 +157,7 @@ def test_hiz_siniri_429_ve_hesap_kilitlenmez(client, make_admin):
         "message": "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.",
     }
     assert "set-cookie" not in r.headers
+    assert 1 <= int(r.headers["retry-after"]) <= 60  # KARARLAR §7: saniye
 
 
 def test_hiz_siniri_yalnizca_giriste(client, make_admin, login_as):

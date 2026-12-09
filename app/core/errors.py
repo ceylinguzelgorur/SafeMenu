@@ -13,6 +13,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.ratelimit import retry_after_seconds
+
 logger = logging.getLogger("safemenu")
 
 # Servis katmanının kullanabileceği isimli kurallar (KARARLAR §7.1, kapalı liste).
@@ -116,7 +118,8 @@ def install_error_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        headers = dict(exc.headers or {})
         if exc.status_code == 404:
             body = {"code": "NOT_FOUND", "message": "Kayıt bulunamadı."}
         elif exc.status_code == 405:
@@ -129,10 +132,11 @@ def install_error_handlers(app: FastAPI) -> None:
                 "code": "TOO_MANY_REQUESTS",
                 "message": "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.",
             }
+            headers["Retry-After"] = str(retry_after_seconds(request))
         else:
             body = {"code": "INTERNAL_ERROR", "message": "Beklenmeyen hata."}
         return JSONResponse(
-            status_code=exc.status_code, content=body, headers=exc.headers
+            status_code=exc.status_code, content=body, headers=headers or None
         )
 
     @app.exception_handler(Exception)
