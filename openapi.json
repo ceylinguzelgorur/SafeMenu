@@ -1,0 +1,1364 @@
+{
+  "components": {
+    "schemas": {
+      "AdminMe": {
+        "properties": {
+          "email": {
+            "examples": [
+              "admin@safemenu.tr"
+            ],
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "AdminMe",
+        "type": "object"
+      },
+      "AllergenPublic": {
+        "description": "GET /api/allergens öğesi (aktif, id sırası).",
+        "properties": {
+          "aliases": {
+            "examples": [
+              [
+                "laktoz",
+                "kazein",
+                "süt ürünleri",
+                "peynir"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              7
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Süt"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases"
+        ],
+        "title": "AllergenPublic",
+        "type": "object"
+      },
+      "AllergenRef": {
+        "properties": {
+          "id": {
+            "examples": [
+              5
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Yer fıstığı"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AllergenRef",
+        "type": "object"
+      },
+      "AllergenSearchIn": {
+        "additionalProperties": false,
+        "description": "POST /api/allergens/search gövdesi. Terim saklanmaz ve loglanmaz (BR-11).",
+        "properties": {
+          "query": {
+            "examples": [
+              "fıstık"
+            ],
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "AllergenSearchIn",
+        "type": "object"
+      },
+      "AllergenSearchOut": {
+        "description": "Boş dizi = terim sistemde tanımlı değil (BR-11).",
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Matches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "title": "AllergenSearchOut",
+        "type": "object"
+      },
+      "CategoryAdmin": {
+        "description": "Yönetim yanıtı; denetim kaydındaki before/after da bu biçimdedir (§7.5).",
+        "properties": {
+          "active_meal_count": {
+            "examples": [
+              7
+            ],
+            "title": "Active Meal Count",
+            "type": "integer"
+          },
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "examples": [
+              true
+            ],
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "examples": [
+              "Ana yemekler"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "sort_order": {
+            "examples": [
+              1
+            ],
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sort_order",
+          "is_active",
+          "active_meal_count"
+        ],
+        "title": "CategoryAdmin",
+        "type": "object"
+      },
+      "CategoryIn": {
+        "additionalProperties": false,
+        "description": "POST ve PUT gövdesi: {name, sort_order}.",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ana yemekler"
+            ],
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "sort_order": {
+            "default": 0,
+            "examples": [
+              1
+            ],
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CategoryIn",
+        "type": "object"
+      },
+      "CategoryPublic": {
+        "description": "Herkese açık: GET /api/categories öğesi.",
+        "properties": {
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Ana yemekler"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "sort_order": {
+            "examples": [
+              1
+            ],
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sort_order"
+        ],
+        "title": "CategoryPublic",
+        "type": "object"
+      },
+      "CategoryRef": {
+        "properties": {
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Ana yemekler"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CategoryRef",
+        "type": "object"
+      },
+      "ConflictDetail": {
+        "properties": {
+          "entity_type": {
+            "examples": [
+              "meal"
+            ],
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              2
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "examples": [
+              true
+            ],
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "examples": [
+              "Fırın Somon"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_type",
+          "id",
+          "name",
+          "is_active"
+        ],
+        "title": "ConflictDetail",
+        "type": "object"
+      },
+      "ConflictResponse": {
+        "properties": {
+          "code": {
+            "examples": [
+              "CONFLICT"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictDetail"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "message": {
+            "examples": [
+              "Kayıt bulunamadı."
+            ],
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "examples": [
+              "IN_USE"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "reason",
+          "details"
+        ],
+        "title": "ConflictResponse",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "examples": [
+              "NOT_FOUND"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "examples": [
+              "Kayıt bulunamadı."
+            ],
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "examples": [
+              "name"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "rule": {
+            "examples": [
+              "string_too_long"
+            ],
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "rule"
+        ],
+        "title": "FieldError",
+        "type": "object"
+      },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "examples": [
+              "admin@safemenu.tr"
+            ],
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "examples": [
+              "••••••••••••"
+            ],
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "MealFilterIn": {
+        "additionalProperties": false,
+        "description": "POST /api/meals/filter gövdesi. Seçim saklanmaz ve loglanmaz (BR-14).",
+        "properties": {
+          "allergen_ids": {
+            "examples": [
+              [
+                1,
+                7
+              ]
+            ],
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Allergen Ids",
+            "type": "array"
+          },
+          "hide_trace": {
+            "examples": [
+              false
+            ],
+            "title": "Hide Trace",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allergen_ids",
+          "hide_trace"
+        ],
+        "title": "MealFilterIn",
+        "type": "object"
+      },
+      "MealPublic": {
+        "description": "Yemek nesnesi. Yönetim alanları (is_active vb.) yoktur.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Tavuklu ve marullu taze salata"
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ],
+            "title": "Image Url"
+          },
+          "ingredients": {
+            "examples": [
+              [
+                "Göbek marul",
+                "Izgara tavuk",
+                "Zeytinyağı"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "is_available": {
+            "examples": [
+              true
+            ],
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_safe": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              true
+            ],
+            "title": "Is Safe"
+          },
+          "name": {
+            "examples": [
+              "Izgara Tavuk Salata"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "examples": [
+              "250.00"
+            ],
+            "title": "Price",
+            "type": "string"
+          },
+          "trace_allergens": {
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Trace Allergens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "image_url",
+          "category",
+          "ingredients",
+          "is_available",
+          "is_safe",
+          "trace_allergens"
+        ],
+        "title": "MealPublic",
+        "type": "object"
+      },
+      "MenuOut": {
+        "properties": {
+          "generated_at": {
+            "examples": [
+              "2026-11-21T14:40:00Z"
+            ],
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealPublic"
+            },
+            "title": "Meals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "meals"
+        ],
+        "title": "MenuOut",
+        "type": "object"
+      },
+      "ValidationErrorResponse": {
+        "properties": {
+          "code": {
+            "examples": [
+              "VALIDATION_ERROR"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "examples": [
+              "Kayıt bulunamadı."
+            ],
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields"
+        ],
+        "title": "ValidationErrorResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "in": "cookie",
+        "name": "safemenu_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "title": "SafeMenu API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/admin/categories": {
+      "get": {
+        "description": "Pasifler dahil tüm kategoriler (sayfalamasız).",
+        "operationId": "admin_list_categories_api_admin_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "active",
+                "inactive"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryAdmin"
+                  },
+                  "title": "Response Admin List Categories Api Admin Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin List Categories",
+        "tags": [
+          "yönetim: kategoriler"
+        ]
+      },
+      "post": {
+        "operationId": "admin_create_category_api_admin_categories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Create Category",
+        "tags": [
+          "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/admin/categories/{category_id}": {
+      "put": {
+        "operationId": "admin_update_category_api_admin_categories__category_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Update Category",
+        "tags": [
+          "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/admin/categories/{category_id}/activate": {
+      "post": {
+        "operationId": "admin_activate_category_api_admin_categories__category_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Activate Category",
+        "tags": [
+          "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/admin/categories/{category_id}/deactivate": {
+      "post": {
+        "description": "Aktif yemeği olan kategori pasife alınamaz (409 IN_USE, BR-6).",
+        "operationId": "admin_deactivate_category_api_admin_categories__category_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Deactivate Category",
+        "tags": [
+          "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/allergens": {
+      "get": {
+        "description": "Aktif alerjenler, id sırası (yönetmelik sırası, sonra ek alerjenler).",
+        "operationId": "list_allergens_api_allergens_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AllergenPublic"
+                  },
+                  "title": "Response List Allergens Api Allergens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Allergens",
+        "tags": [
+          "alerjenler"
+        ]
+      }
+    },
+    "/api/allergens/search": {
+      "post": {
+        "description": "Ad ve eş anlamlılarda kelime başı eşleşmesi. Boş liste = tanımlı değil (BR-11).",
+        "operationId": "search_allergens_api_allergens_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergenSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenSearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Search Allergens",
+        "tags": [
+          "alerjenler"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "Doğru bilgide `safemenu_session` çerezi verir. Her kimlik bilgisi sorunu aynı 401.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "giriş"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Çerezi siler; oturum yoksa da 204.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "giriş"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "giriş"
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "description": "Aktif kategoriler; sıralama sort_order, sonra id.",
+        "operationId": "list_categories_api_categories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryPublic"
+                  },
+                  "title": "Response List Categories Api Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Categories",
+        "tags": [
+          "kategoriler"
+        ]
+      }
+    },
+    "/api/meals": {
+      "get": {
+        "description": "\"Alerjim YOK\": yayındaki tüm yemekler (tükendi dahil), is_safe = null.",
+        "operationId": "list_meals_api_meals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Meals",
+        "tags": [
+          "menü"
+        ]
+      }
+    },
+    "/api/meals/filter": {
+      "post": {
+        "description": "Seçilen alerjenlere göre menü. Bilinmeyen ya da pasif alerjen 422 unknown_reference.",
+        "operationId": "filter_meals_api_meals_filter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealFilterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Filter Meals",
+        "tags": [
+          "menü"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}

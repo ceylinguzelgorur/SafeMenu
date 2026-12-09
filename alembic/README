@@ -1,0 +1,12 @@
+SafeMenu veritabani migration'lari (Alembic).
+
+Adres .env'deki DATABASE_URL'den okunur (app/core/config.py); alembic.ini'de adres yoktur.
+Veritabani once ayakta olmali: docker compose up -d --wait
+
+  alembic upgrade head          # semayi en son hale getirir
+  alembic current               # veritabaninin hangi surumde oldugunu gosterir
+  alembic check                 # modeller ile veritabani arasinda fark var mi
+  alembic revision --autogenerate -m "kisa aciklama"   # model degisince yeni migration
+
+Uretilen dosyayi mutlaka gozden gecirin: autogenerate Postgres enum tiplerini
+downgrade'de silmez, gerekiyorsa elle eklenir (ilk migration'a bakin).
