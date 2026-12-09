@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a2f5c">
+  <title>SafeMenu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Sıra önemli: state.js ve api.js, w1.js'in kullandığı nesneleri tanımlar. -->
+  <script src="js/state.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/w1.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="welcome">
+      <h1>SafeMenu’ye hoş geldiniz</h1>
+      <p class="lead">Herhangi bir gıda alerjiniz veya intoleransınız var mı?</p>
+    </header>
+
+    <button type="button" class="btn btn-quiet btn-block" id="no-allergy-btn">Alerjim YOK</button>
+
+    <section class="picker" aria-labelledby="picker-title">
+      <h2 class="picker-title" id="picker-title">Lütfen hassasiyetinizi belirtiniz</h2>
+
+      <form class="search" id="search-form" role="search">
+        <label for="search-input" class="visually-hidden">Diğer hassasiyetinizi arayın</label>
+        <input type="search" id="search-input" placeholder="Diğer hassasiyetinizi arayın…"
+               maxlength="60" autocomplete="off" enterkeyhint="search">
+        <button type="submit" class="search-btn" aria-label="Ara">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <p class="notice notice-error" id="search-message" role="alert" hidden></p>
+
+      <ul class="chips" id="chips" aria-label="Seçilen alerjenler"></ul>
+
+      <div class="notice notice-error" id="load-error" role="alert" hidden>
+        <p id="load-error-text"></p>
+        <button type="button" class="btn btn-quiet btn-small" id="retry-btn">Tekrar dene</button>
+      </div>
+
+      <fieldset class="allergen-box" id="allergen-box">
+        <legend class="visually-hidden">Alerjenler</legend>
+        <ul class="allergen-list" id="allergen-list"></ul>
+      </fieldset>
+    </section>
+
+    <div class="switch-row">
+      <label for="hide-trace" class="switch-text">
+        <span class="switch-title">Eser miktarda çapraz bulaşma riskini gizle</span>
+        <span class="switch-help" id="hide-trace-help">Eser miktar içeren ürünler menüde gösterilmez.</span>
+      </label>
+      <input type="checkbox" class="switch" id="hide-trace" role="switch" checked>
+    </div>
+
+    <!-- Alta yapışık bölüm: düğme ve sorumluluk notu (BR-16) her zaman görünür. -->
+    <div class="action-bar">
+      <button type="button" class="btn btn-primary btn-block" id="filter-btn" disabled>En az bir alerjen seçin</button>
+      <p class="disclaimer">Alerjen bilgileri işletme tarafından girilir. Ciddi alerjisi olanlar personelle de teyit etmelidir.</p>
+    </div>
+  </main>
+</body>
+</html>
