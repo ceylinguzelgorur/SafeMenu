@@ -9,7 +9,8 @@ Kurallar:
   hiçbir şey eklemez ve denetim kaydı yazmaz.
 - Adlar app.services.normalization.normalize ile normalize edilir.
 - Her yeni kayıt için source=seed denetim kaydı aynı işlemde yazılır (BR-13).
-- ADMIN_PASSWORD en az 12 karakter olmalı, yoksa seed başlamaz; bcrypt ile saklanır.
+- ADMIN_PASSWORD en az 12 karakter olmalı, yoksa seed başlamaz; bcrypt ile saklanır
+  (app.core.security.hash_password).
   Mevcut admin hesabının şifresi değiştirilmez.
 - Kayıtlar JSON'daki sırayla eklenir; boş veritabanında id sırası = dosya sırası
   (Ek A ve tests/expected bu sıraya dayanır).
@@ -24,10 +25,10 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-import bcrypt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.models import (
     Admin,
     Allergen,
@@ -188,8 +189,7 @@ def load_reference(
 
         email = admin_email.strip().lower()
         if db.scalar(select(Admin).where(Admin.email == email)) is None:
-            password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
-            db.add(Admin(email=email, password_hash=password_hash.decode("ascii")))
+            db.add(Admin(email=email, password_hash=hash_password(password)))
             db.flush()
             summary.count("admin", created=True)
         else:
