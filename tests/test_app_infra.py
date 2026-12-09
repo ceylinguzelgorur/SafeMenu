@@ -216,3 +216,26 @@ def test_audit_admin_kaynakli_kayitta_admin_id_zorunlu(db):
             before=None,
             after={"name": "x"},
         )
+
+
+# --- Ön yüz (statik dosyalar, D5) ------------------------------------------------
+
+
+def test_on_yuz_ayni_adresten_ve_guvenlik_basliklariyla(plain_client):
+    r = plain_client.get("/")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "script-src 'self'" in r.headers["Content-Security-Policy"]
+    assert plain_client.get("/js/api.js").status_code == 200
+
+
+def test_on_yuz_api_404_ve_405_bicimini_bozmaz(plain_client):
+    for method, path in [
+        ("get", "/yok.html"),
+        ("post", "/api/yok"),
+        ("get", "/../.env"),
+    ]:
+        r = getattr(plain_client, method)(path)
+        assert r.status_code == 404
+        assert r.json() == {"code": "NOT_FOUND", "message": "Kayıt bulunamadı."}
+    assert plain_client.post("/health").status_code == 405
