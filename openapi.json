@@ -17,6 +17,108 @@
         "title": "AdminMe",
         "type": "object"
       },
+      "AllergenPublic": {
+        "description": "GET /api/allergens öğesi (aktif, id sırası).",
+        "properties": {
+          "aliases": {
+            "examples": [
+              [
+                "laktoz",
+                "kazein",
+                "süt ürünleri",
+                "peynir"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              7
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Süt"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases"
+        ],
+        "title": "AllergenPublic",
+        "type": "object"
+      },
+      "AllergenRef": {
+        "properties": {
+          "id": {
+            "examples": [
+              5
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Yer fıstığı"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AllergenRef",
+        "type": "object"
+      },
+      "AllergenSearchIn": {
+        "additionalProperties": false,
+        "description": "POST /api/allergens/search gövdesi. Terim saklanmaz ve loglanmaz (BR-11).",
+        "properties": {
+          "query": {
+            "examples": [
+              "fıstık"
+            ],
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "AllergenSearchIn",
+        "type": "object"
+      },
+      "AllergenSearchOut": {
+        "description": "Boş dizi = terim sistemde tanımlı değil (BR-11).",
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Matches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "title": "AllergenSearchOut",
+        "type": "object"
+      },
       "CategoryAdmin": {
         "description": "Yönetim yanıtı; denetim kaydındaki before/after da bu biçimdedir (§7.5).",
         "properties": {
@@ -126,6 +228,30 @@
           "sort_order"
         ],
         "title": "CategoryPublic",
+        "type": "object"
+      },
+      "CategoryRef": {
+        "properties": {
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Ana yemekler"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CategoryRef",
         "type": "object"
       },
       "ConflictDetail": {
@@ -280,6 +406,181 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MealFilterIn": {
+        "additionalProperties": false,
+        "description": "POST /api/meals/filter gövdesi. Seçim saklanmaz ve loglanmaz (BR-14).",
+        "properties": {
+          "allergen_ids": {
+            "examples": [
+              [
+                1,
+                7
+              ]
+            ],
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Allergen Ids",
+            "type": "array"
+          },
+          "hide_trace": {
+            "examples": [
+              false
+            ],
+            "title": "Hide Trace",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allergen_ids",
+          "hide_trace"
+        ],
+        "title": "MealFilterIn",
+        "type": "object"
+      },
+      "MealPublic": {
+        "description": "Yemek nesnesi. Yönetim alanları (is_active vb.) yoktur.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Tavuklu ve marullu taze salata"
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ],
+            "title": "Image Url"
+          },
+          "ingredients": {
+            "examples": [
+              [
+                "Göbek marul",
+                "Izgara tavuk",
+                "Zeytinyağı"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "is_available": {
+            "examples": [
+              true
+            ],
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_safe": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              true
+            ],
+            "title": "Is Safe"
+          },
+          "name": {
+            "examples": [
+              "Izgara Tavuk Salata"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "examples": [
+              "250.00"
+            ],
+            "title": "Price",
+            "type": "string"
+          },
+          "trace_allergens": {
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Trace Allergens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "image_url",
+          "category",
+          "ingredients",
+          "is_available",
+          "is_safe",
+          "trace_allergens"
+        ],
+        "title": "MealPublic",
+        "type": "object"
+      },
+      "MenuOut": {
+        "properties": {
+          "generated_at": {
+            "examples": [
+              "2026-11-21T14:40:00Z"
+            ],
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealPublic"
+            },
+            "title": "Meals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "meals"
+        ],
+        "title": "MenuOut",
         "type": "object"
       },
       "ValidationErrorResponse": {
@@ -743,6 +1044,74 @@
         ]
       }
     },
+    "/api/allergens": {
+      "get": {
+        "description": "Aktif alerjenler, id sırası (yönetmelik sırası, sonra ek alerjenler).",
+        "operationId": "list_allergens_api_allergens_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AllergenPublic"
+                  },
+                  "title": "Response List Allergens Api Allergens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Allergens",
+        "tags": [
+          "alerjenler"
+        ]
+      }
+    },
+    "/api/allergens/search": {
+      "post": {
+        "description": "Ad ve eş anlamlılarda kelime başı eşleşmesi. Boş liste = tanımlı değil (BR-11).",
+        "operationId": "search_allergens_api_allergens_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergenSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenSearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Search Allergens",
+        "tags": [
+          "alerjenler"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "description": "Doğru bilgide `safemenu_session` çerezi verir. Her kimlik bilgisi sorunu aynı 401.",
@@ -899,6 +1268,70 @@
         "summary": "List Categories",
         "tags": [
           "kategoriler"
+        ]
+      }
+    },
+    "/api/meals": {
+      "get": {
+        "description": "\"Alerjim YOK\": yayındaki tüm yemekler (tükendi dahil), is_safe = null.",
+        "operationId": "list_meals_api_meals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Meals",
+        "tags": [
+          "menü"
+        ]
+      }
+    },
+    "/api/meals/filter": {
+      "post": {
+        "description": "Seçilen alerjenlere göre menü. Bilinmeyen ya da pasif alerjen 422 unknown_reference.",
+        "operationId": "filter_meals_api_meals_filter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealFilterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Filter Meals",
+        "tags": [
+          "menü"
         ]
       }
     },
