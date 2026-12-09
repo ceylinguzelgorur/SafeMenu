@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.headers import install_security_headers
-from app.routers import categories
+from app.routers import allergens, auth, categories, meals
 
 
 def create_app() -> FastAPI:
@@ -24,8 +24,11 @@ def create_app() -> FastAPI:
     def health() -> dict[str, bool]:
         return {"ok": True}
 
+    app.include_router(auth.router)
     app.include_router(categories.public_router)
     app.include_router(categories.admin_router)
+    app.include_router(allergens.public_router)
+    app.include_router(meals.public_router)
     return app
 
 

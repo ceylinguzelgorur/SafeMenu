@@ -7,8 +7,10 @@ Veritabanına ulaşılamazsa bu testler atlanır (REQUIRE_DB=1 ise hata verir).
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from functools import lru_cache
 
+import bcrypt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, create_engine, text
@@ -17,9 +19,34 @@ from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401
 from app.core.config import get_settings
+from app.core.ratelimit import limiter
+from app.core.security import SESSION_COOKIE, create_session_token
 from app.db import Base, get_db
+from app.models import Admin
 
 ORIGIN = "http://localhost:8000"
+# Yalnızca test veritabanında kullanılan sahte şifre (gerçek .env değeri okunmaz).
+# tests/test_auth.py aynı değeri kullanır.
+TEST_ADMIN_PASSWORD = "test-sifresi-12+"
+
+
+@lru_cache
+def _test_password_hash() -> str:
+    # Düşük maliyet (rounds=4) yalnızca testleri hızlandırmak içindir.
+    return bcrypt.hashpw(
+        TEST_ADMIN_PASSWORD.encode(), bcrypt.gensalt(rounds=4)
+    ).decode()
+
+
+def _login_as(client: TestClient, admin: Admin) -> None:
+    client.cookies.set(SESSION_COOKIE, create_session_token(admin))
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limit() -> Iterator[None]:
+    limiter.reset()
+    yield
+    limiter.reset()
 
 
 def _test_database_url() -> str:
@@ -97,3 +124,26 @@ def plain_client() -> Iterator[TestClient]:
     """Veritabanı gerektirmeyen uç noktalar için."""
     with TestClient(_create_app(), headers={"Origin": ORIGIN}) as c:
         yield c
+
+
+@pytest.fixture
+def make_admin(db: Session) -> Callable[..., Admin]:
+    """Test şifresiyle (TEST_ADMIN_PASSWORD) admin oluşturur; varsayılan e-posta ADMIN_EMAIL."""
+
+    def make(email: str | None = None, is_active: bool = True) -> Admin:
+        admin = Admin(
+            email=(email or get_settings().admin_email).lower(),
+            password_hash=_test_password_hash(),
+            is_active=is_active,
+        )
+        db.add(admin)
+        db.commit()
+        return admin
+
+    return make
+
+
+@pytest.fixture
+def login_as() -> Callable[[TestClient, Admin], None]:
+    """Giriş uç noktasını (ve hız sınırını) kullanmadan istemciye oturum çerezi koyar."""
+    return _login_as
