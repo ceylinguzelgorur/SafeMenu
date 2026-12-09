@@ -5,17 +5,15 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import select
 
-from app.core.config import get_settings
 from app.models import Admin, AuditLog, Category, Meal
 
 ADMIN = "/api/admin/categories"
 
 
 @pytest.fixture
-def admin(db) -> Admin:
-    a = Admin(email=get_settings().admin_email.lower(), password_hash="x")
-    db.add(a)
-    db.commit()
+def admin(client, make_admin, login_as) -> Admin:
+    a = make_admin()
+    login_as(client, a)
     return a
 
 
@@ -146,7 +144,7 @@ def test_origin_yoksa_403_ve_kayit_yok(client, db, admin):
     assert db.scalar(select(Category)) is None
 
 
-def test_admin_yoksa_401(client, db):
+def test_oturum_yoksa_401(client, db):
     r = client.get(ADMIN)
     assert r.status_code == 401
     assert r.json()["code"] == "UNAUTHENTICATED"

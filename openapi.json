@@ -1,6 +1,22 @@
 {
   "components": {
     "schemas": {
+      "AdminMe": {
+        "properties": {
+          "email": {
+            "examples": [
+              "admin@safemenu.tr"
+            ],
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "AdminMe",
+        "type": "object"
+      },
       "AllergenPublic": {
         "description": "GET /api/allergens öğesi (aktif, id sırası).",
         "properties": {
@@ -366,6 +382,32 @@
         "title": "FieldError",
         "type": "object"
       },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "examples": [
+              "admin@safemenu.tr"
+            ],
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "examples": [
+              "••••••••••••"
+            ],
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
       "MealFilterIn": {
         "additionalProperties": false,
         "description": "POST /api/meals/filter gövdesi. Seçim saklanmaz ve loglanmaz (BR-14).",
@@ -573,6 +615,13 @@
         "title": "ValidationErrorResponse",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "in": "cookie",
+        "name": "safemenu_session",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -648,6 +697,11 @@
             "description": "Unprocessable Content"
           }
         },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "summary": "Admin List Categories",
         "tags": [
           "yönetim: kategoriler"
@@ -717,6 +771,11 @@
             "description": "Unprocessable Content"
           }
         },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "summary": "Admin Create Category",
         "tags": [
           "yönetim: kategoriler"
@@ -809,6 +868,11 @@
             "description": "Unprocessable Content"
           }
         },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "summary": "Admin Update Category",
         "tags": [
           "yönetim: kategoriler"
@@ -881,6 +945,11 @@
             "description": "Unprocessable Content"
           }
         },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "summary": "Admin Activate Category",
         "tags": [
           "yönetim: kategoriler"
@@ -964,6 +1033,11 @@
             "description": "Unprocessable Content"
           }
         },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "summary": "Admin Deactivate Category",
         "tags": [
           "yönetim: kategoriler"
@@ -1035,6 +1109,139 @@
         "summary": "Search Allergens",
         "tags": [
           "alerjenler"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "Doğru bilgide `safemenu_session` çerezi verir. Her kimlik bilgisi sorunu aynı 401.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "giriş"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Çerezi siler; oturum yoksa da 204.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "giriş"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "giriş"
         ]
       }
     },
