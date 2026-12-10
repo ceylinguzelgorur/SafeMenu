@@ -9,7 +9,7 @@ digraph D5 {
   subgraph cluster_host {
     label="Demo bilgisayarı  «execution environment: Docker Compose»"; fontsize=13; style="rounded,dashed"; color="#4A6FA5"; margin=20;
     api [label="api  «container»\nFastAPI + uvicorn, Python 3.14.3\nAPI ve statik ön yüz (app/static)\nport 8000 (bilgisayara açık)"];
-    db  [label="db  «container»\npostgres:16\nhealthcheck var\nport bilgisayara açılmaz\n(yalnızca iç ağ)", fillcolor="#FDF3E3", color="#B07A2A"];
+    db  [label="db  «container»\npostgres:16\nhealthcheck var\nport yalnızca 127.0.0.1:5432'ye açılır\n(aynı Wi-Fi'deki cihazlar bağlanamaz)", fillcolor="#FDF3E3", color="#B07A2A"];
     env [shape=note, label=".env (repoda yok)\nSECRET_KEY, DATABASE_URL,\nADMIN_PASSWORD, ALLOWED_ORIGINS ...", fillcolor="#FFFFFF", style=filled];
     start [shape=note, fillcolor="#FFF8DC", color="#B8A24A", label="Başlangıç sırası:\n1. db hazır (healthcheck)\n2. alembic upgrade head\n3. referans seed\n4. uygulama (port 8000)"];
   }
