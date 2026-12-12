@@ -46,6 +46,10 @@
   let flashId = null;
   let flashTimer = null;
   let editingId = null; // düzenlenen satır; "new" = yeni satır
+  // Düzenlenen satıra yazılanlar. Arama ya da başka bir nedenle tablo
+  // yeniden çizilince değerler buradan geri konur (kaybolmasın).
+  let draft = null;
+  let focusOnRender = false; // yalnızca düzenleme açılırken ada odaklan
 
   /* ---------------- Yardımcılar ---------------- */
 
@@ -163,7 +167,7 @@
     const name = el("input");
     name.type = "text";
     name.maxLength = NAME_MAX;
-    name.value = isNew ? "" : category.name;
+    name.value = draft ? draft.name : (isNew ? "" : category.name);
     name.setAttribute("aria-label", "Kategori adı");
 
     const sort = el("input");
@@ -172,7 +176,7 @@
     sort.max = String(SORT_MAX);
     sort.step = "1";
     sort.inputMode = "numeric";
-    sort.value = isNew ? String(nextSortOrder()) : String(category.sort_order);
+    sort.value = draft ? draft.sort : (isNew ? String(nextSortOrder()) : String(category.sort_order));
     sort.setAttribute("aria-label", "Sıra");
 
     const rowError = el("p", "form-error");
@@ -212,13 +216,25 @@
       }
     });
 
-    window.requestAnimationFrame(() => name.focus());
+    const keepDraft = () => {
+      draft = { name: name.value, sort: sort.value };
+    };
+    name.addEventListener("input", keepDraft);
+    sort.addEventListener("input", keepDraft);
+
+    if (focusOnRender) {
+      focusOnRender = false;
+      window.requestAnimationFrame(() => name.focus());
+    }
     return tr;
   }
 
   function render() {
     const q = fold(els.search.value);
-    const visible = q ? categories.filter((c) => fold(c.name).includes(q)) : categories;
+    // Düzenlenen satır aramaya uymasa da görünür kalır.
+    const visible = q
+      ? categories.filter((c) => c.id === editingId || fold(c.name).includes(q))
+      : categories;
 
     const rows = visible.map((c) => (c.id === editingId ? editRow(c) : viewRow(c)));
     if (editingId === "new") {
@@ -264,12 +280,15 @@
 
   function startEdit(id) {
     editingId = id;
+    draft = null;
+    focusOnRender = true;
     showError("");
     render();
   }
 
   function cancelEdit() {
     editingId = null;
+    draft = null;
     render();
   }
 
@@ -300,6 +319,7 @@
         : await api.adminUpdateCategory(category.id, name, sortOrder);
       flash(saved && saved.id !== undefined ? saved.id : category && category.id);
       editingId = null;
+      draft = null;
       await load(); // sıra değişmiş olabilir; listeyi sunucudan tazele
     } catch (err) {
       saveBtn.disabled = false;
@@ -332,6 +352,7 @@
       replaceCategory(updated);
       flash(updated.id);
       editingId = null;
+      draft = null;
       render();
     } catch (err) {
       btn.disabled = false;
@@ -361,6 +382,7 @@
           await api.adminActivateCategory(existing.id);
           flash(existing.id);
           editingId = null;
+          draft = null;
           await load();
         } catch (err) {
           if (!admin.handleAuthError(err)) {

@@ -39,12 +39,20 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function showError(text) {
+    error.classList.remove("is-info");
     error.textContent = text;
     error.hidden = false;
     // Kart hafifçe sallanır; animasyon her hatada yeniden başlasın diye
     // sınıf kaldırılıp bir sonraki karede geri eklenir.
     form.classList.remove("is-shaking");
     window.requestAnimationFrame(() => form.classList.add("is-shaking"));
+  }
+
+  // Hata değil bilgi (giriş başarılı): nötr kutu, sallanma yok.
+  function showInfo(text) {
+    error.classList.add("is-info");
+    error.textContent = text;
+    error.hidden = false;
   }
 
   function setState(state) {
@@ -59,7 +67,7 @@
     const home = admin.homeUrl();
     if (!home) {
       setState("idle");
-      showError(MSG.noScreen);
+      showInfo(MSG.noScreen);
       return;
     }
     window.setTimeout(() => window.location.replace(home), delay);
