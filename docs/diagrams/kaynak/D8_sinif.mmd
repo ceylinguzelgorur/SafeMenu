@@ -148,6 +148,22 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
     deactivate(db, category_id, admin) CategoryAdmin
     activate(db, category_id, admin) CategoryAdmin
   }
+  class ingredients {
+    <<servis modülü>>
+    list_admin(db) list~IngredientAdmin~
+    create(db, data, admin) IngredientAdmin
+    update(db, ingredient_id, data, admin) IngredientAdmin
+    deactivate(db, ingredient_id, admin) IngredientAdmin
+    activate(db, ingredient_id, admin) IngredientAdmin
+  }
+  class allergens {
+    <<servis modülü>>
+    list_admin(db) list~AllergenAdmin~
+    create(db, data, admin) AllergenAdmin
+    update(db, allergen_id, data, admin) AllergenAdmin
+    deactivate(db, allergen_id, admin) AllergenAdmin
+    activate(db, allergen_id, admin) AllergenAdmin
+  }
   class auth {
     <<servis modülü>>
     authenticate(db, email, password) Admin | None
@@ -177,6 +193,15 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
   categories ..> Category
   categories ..> audit
   categories ..> normalization
+  ingredients ..> Ingredient
+  ingredients ..> Allergen : BR-4, pasif bağımlılık
+  ingredients ..> Meal : BR-6, affected_meal_ids
+  ingredients ..> audit
+  ingredients ..> normalization
+  allergens ..> Allergen : REGULATED
+  allergens ..> Ingredient : BR-6
+  allergens ..> audit
+  allergens ..> normalization
   auth ..> Admin
   auth ..> security : verify_password
   audit ..> AuditLog : aynı işlemde ekler (BR-13)
@@ -222,5 +247,8 @@ işleyici {code, message} yanıtına çevirir (409: reason + details, 422: field
 meals: NotFoundError, ConflictError (NAME_EXISTS, INACTIVE_DEPENDENCY),
 BusinessValidationError (unknown_reference).
 categories: NotFoundError, ConflictError (NAME_EXISTS, IN_USE).
+ingredients: NotFoundError, ConflictError (NAME_EXISTS, IN_USE, INACTIVE_DEPENDENCY),
+BusinessValidationError (BR-4, unknown_reference).
+allergens: NotFoundError, ConflictError (NAME_EXISTS, IN_USE, REGULATED).
 menu: BusinessValidationError (unknown_reference).
 security: UnauthenticatedError, ForbiddenOriginError."
