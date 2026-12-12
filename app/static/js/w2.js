@@ -182,6 +182,8 @@
       img.loading = "lazy";
       img.decoding = "async";
       img.addEventListener("error", () => img.replaceWith(fallback));
+      // Fotoğraf inince yumuşakça belirir (CSS: .meal-photo img.is-loaded).
+      img.addEventListener("load", () => img.classList.add("is-loaded"));
       box.append(img);
     } else {
       box.append(fallback);
@@ -238,12 +240,29 @@
     els.meals.setAttribute("aria-busy", "false");
   }
 
+  // İlk yüklemede boş ekran yerine yer tutucu kartlar (süs, ekran okuyucudan gizli).
+  function skeletonCards() {
+    return [1, 2, 3].map(() => {
+      const li = el("li", "meal is-skeleton");
+      li.setAttribute("aria-hidden", "true");
+      const body = el("div", "meal-body");
+      body.append(el("span", "skeleton-bar"), el("span", "skeleton-bar is-short"));
+      li.append(el("div", "meal-photo"), body);
+      return li;
+    });
+  }
+
   /* ---------------- Veri ---------------- */
 
   async function loadMenu() {
     els.error.hidden = true;
     els.refreshBtn.disabled = true;
+    els.refreshBtn.classList.add("is-busy");
     els.meals.setAttribute("aria-busy", "true");
+    if (meals.length === 0) {
+      els.mealList.replaceChildren(...skeletonCards());
+      els.empty.hidden = true;
+    }
 
     try {
       const response = filterActive
@@ -251,6 +270,9 @@
         : await api.getMeals();
       meals = Array.isArray(response.meals) ? response.meals : [];
       els.time.textContent = MSG.menuTime(formatTime(response.generated_at));
+      // Saat güncellendi: kısa bir vurgu.
+      els.time.classList.remove("is-fresh");
+      window.requestAnimationFrame(() => els.time.classList.add("is-fresh"));
       renderMeals();
     } catch (err) {
       meals = [];
@@ -261,6 +283,7 @@
       showError(changed ? MSG.allergensChanged : MSG.loadFailed, changed);
     } finally {
       els.refreshBtn.disabled = false;
+      els.refreshBtn.classList.remove("is-busy");
     }
   }
 

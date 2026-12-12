@@ -112,6 +112,8 @@
     els.allergenBox.hidden = items.length === 0;
   }
 
+  let shownChipIds = new Set();
+
   function renderChips() {
     // Seçim sırasına değil id sırasına göre (liste sırasıyla aynı).
     const chosen = allergens.filter((a) => selected.has(a.id));
@@ -119,7 +121,8 @@
     const chips = chosen.map((allergen) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip";
+      // Yalnızca yeni eklenen çip "pop" ile gelir; diğerleri yerinde kalır.
+      btn.className = shownChipIds.has(allergen.id) ? "chip" : "chip is-new";
       btn.dataset.id = String(allergen.id);
       btn.setAttribute("aria-label", `${allergen.name} seçimini kaldır`);
 
@@ -137,10 +140,19 @@
 
     els.chips.replaceChildren(...chips);
     els.chips.hidden = chips.length === 0;
+    shownChipIds = new Set(chosen.map((a) => a.id));
   }
+
+  let lastCount = null;
 
   function renderFilterButton() {
     const count = selected.size;
+    // Sayı değişince düğme kısa bir "nabız" atar (süs).
+    if (lastCount !== null && count !== lastCount && count > 0) {
+      els.filterBtn.classList.remove("is-bump");
+      window.requestAnimationFrame(() => els.filterBtn.classList.add("is-bump"));
+    }
+    lastCount = count;
     els.filterBtn.disabled = count === 0;
     els.filterBtn.textContent = count === 0 ? MSG.selectAtLeastOne : `Menüyü Filtrele (${count})`;
   }
@@ -256,6 +268,8 @@
   els.retryBtn.addEventListener("click", load);
 
   /* ---------------- Açılış ---------------- */
+
+  els.filterBtn.addEventListener("animationend", () => els.filterBtn.classList.remove("is-bump"));
 
   async function load() {
     els.loadError.hidden = true;
