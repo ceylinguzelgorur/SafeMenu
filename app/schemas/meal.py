@@ -6,9 +6,11 @@ from typing import Annotated
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     PlainSerializer,
+    StringConstraints,
     field_validator,
 )
 from pydantic_core import PydanticCustomError
@@ -24,6 +26,7 @@ Price = Annotated[
     Decimal, PlainSerializer(lambda v: f"{v:.2f}", return_type=str, when_used="json")
 ]
 AllergenId = Annotated[int, Field(ge=1, le=MAX_DB_ID)]
+DbId = Annotated[int, Field(ge=1, le=MAX_DB_ID)]
 
 
 class CategoryRef(BaseModel):
@@ -77,3 +80,88 @@ class MealFilterIn(BaseModel):
                 {"max": MAX_FILTER_ALLERGENS},
             )
         return unique
+
+
+# --- Yönetim: yemek (KARARLAR §7.3, §7.4) --------------------------------------------
+
+
+def _empty_to_none(value: object) -> object:
+    """image_url: kırpıldıktan sonra boş metin null sayılır (§7.1)."""
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+MealName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
+MealDescription = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=500)
+]
+# BR-12: yalnızca https:// ile başlayan adres.
+ImageUrl = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=500, pattern=r"^https://"),
+]
+MealPrice = Annotated[Decimal, Field(ge=0, le=Decimal("99999999.99"), decimal_places=2)]
+
+
+class MealIn(BaseModel):
+    """POST ve PUT gövdesi. is_available bu yoldan değişmez (PATCH availability)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: MealName = Field(examples=["Izgara Tavuk Salata"])
+    description: MealDescription | None = Field(
+        default=None, examples=["Tavuklu ve marullu taze salata"]
+    )
+    price: MealPrice = Field(examples=["250.00"])
+    image_url: Annotated[ImageUrl | None, BeforeValidator(_empty_to_none)] = Field(
+        default=None, examples=[None]
+    )
+    category_id: DbId = Field(examples=[1])
+    ingredient_ids: list[DbId] = Field(examples=[[17, 18, 20]])
+
+    @field_validator("ingredient_ids")
+    @classmethod
+    def at_least_one_unique(cls, value: list[int]) -> list[int]:
+        if not value:  # BR-5: en az 1 malzeme
+            raise PydanticCustomError("BR-5", "Yemek en az 1 malzeme içermelidir.")
+        if len(set(value)) != len(value):
+            raise PydanticCustomError("duplicate", "Aynı malzeme iki kez seçilemez.")
+        return value
+
+
+class MealAvailabilityIn(BaseModel):
+    """PATCH /api/admin/meals/{id}/availability gövdesi."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    is_available: bool = Field(examples=[False])
+
+
+class IngredientRef(BaseModel):
+    id: int = Field(examples=[17])
+    name: str = Field(examples=["Göbek marul"])
+
+
+class MealAdmin(BaseModel):
+    """Admin yemeği (§7.3). Malzemeler id sırasındadır."""
+
+    id: int = Field(examples=[1])
+    name: str = Field(examples=["Izgara Tavuk Salata"])
+    description: str | None = Field(examples=["Tavuklu ve marullu taze salata"])
+    price: Price = Field(examples=["250.00"])
+    image_url: str | None = Field(examples=[None])
+    category: CategoryRef
+    ingredients: list[IngredientRef] = Field(
+        examples=[
+            [
+                {"id": 17, "name": "Göbek marul"},
+                {"id": 18, "name": "Izgara tavuk"},
+                {"id": 20, "name": "Zeytinyağı"},
+            ]
+        ]
+    )
+    is_available: bool = Field(examples=[True])
+    is_active: bool = Field(examples=[True])

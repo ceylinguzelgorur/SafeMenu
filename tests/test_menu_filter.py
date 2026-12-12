@@ -1,7 +1,7 @@
 """Müşteri menüsü, filtre ve alerjen araması (FR-1.x, KARARLAR §6, §7.4, BR-1..3, BR-8..11).
 
 Veri bu dosyada kurulur (seed gerekmez). Elif'in bağımsız referans betiğiyle
-(tests/expected) karşılaştırma ayrı PR'da eklenecek.
+(tests/expected) karşılaştırma tests/test_reference_expected.py'dedir.
 """
 
 import logging

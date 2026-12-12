@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(categories.admin_router)
     app.include_router(allergens.public_router)
     app.include_router(meals.public_router)
+    app.include_router(meals.admin_router)
     # API yollarından sonra eklenir; eşleşmeyen GET istekleri ön yüze düşer.
     app.router.routes.append(
         FrontendMount("/", app=StaticFiles(directory=STATIC_DIR, html=True))

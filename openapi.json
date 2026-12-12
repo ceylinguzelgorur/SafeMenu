@@ -382,6 +382,30 @@
         "title": "FieldError",
         "type": "object"
       },
+      "IngredientRef": {
+        "properties": {
+          "id": {
+            "examples": [
+              17
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Göbek marul"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "IngredientRef",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -406,6 +430,131 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MealAdmin": {
+        "description": "Admin yemeği (§7.3). Malzemeler id sırasındadır.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Tavuklu ve marullu taze salata"
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ],
+            "title": "Image Url"
+          },
+          "ingredients": {
+            "examples": [
+              [
+                {
+                  "id": 17,
+                  "name": "Göbek marul"
+                },
+                {
+                  "id": 18,
+                  "name": "Izgara tavuk"
+                },
+                {
+                  "id": 20,
+                  "name": "Zeytinyağı"
+                }
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IngredientRef"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "is_active": {
+            "examples": [
+              true
+            ],
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_available": {
+            "examples": [
+              true
+            ],
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "name": {
+            "examples": [
+              "Izgara Tavuk Salata"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "examples": [
+              "250.00"
+            ],
+            "title": "Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "image_url",
+          "category",
+          "ingredients",
+          "is_available",
+          "is_active"
+        ],
+        "title": "MealAdmin",
+        "type": "object"
+      },
+      "MealAvailabilityIn": {
+        "additionalProperties": false,
+        "description": "PATCH /api/admin/meals/{id}/availability gövdesi.",
+        "properties": {
+          "is_available": {
+            "examples": [
+              false
+            ],
+            "title": "Is Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_available"
+        ],
+        "title": "MealAvailabilityIn",
         "type": "object"
       },
       "MealFilterIn": {
@@ -440,6 +589,101 @@
           "hide_trace"
         ],
         "title": "MealFilterIn",
+        "type": "object"
+      },
+      "MealIn": {
+        "additionalProperties": false,
+        "description": "POST ve PUT gövdesi. is_available bu yoldan değişmez (PATCH availability).",
+        "properties": {
+          "category_id": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Category Id",
+            "type": "integer"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Tavuklu ve marullu taze salata"
+            ],
+            "title": "Description"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ],
+            "title": "Image Url"
+          },
+          "ingredient_ids": {
+            "examples": [
+              [
+                17,
+                18,
+                20
+              ]
+            ],
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Ingredient Ids",
+            "type": "array"
+          },
+          "name": {
+            "examples": [
+              "Izgara Tavuk Salata"
+            ],
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "maximum": 99999999.99,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [
+              "250.00"
+            ],
+            "title": "Price"
+          }
+        },
+        "required": [
+          "name",
+          "price",
+          "category_id",
+          "ingredient_ids"
+        ],
+        "title": "MealIn",
         "type": "object"
       },
       "MealPublic": {
@@ -1041,6 +1285,528 @@
         "summary": "Admin Deactivate Category",
         "tags": [
           "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/admin/meals": {
+      "get": {
+        "description": "Pasifler dahil tüm yemekler (sayfalamasız). q adda alt metin arar (normalize).",
+        "operationId": "admin_list_meals_api_admin_meals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "salata"
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "active",
+                "inactive"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MealAdmin"
+                  },
+                  "title": "Response Admin List Meals Api Admin Meals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin List Meals",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      },
+      "post": {
+        "description": "Kategori ve malzemeler aktif olmalı (409 INACTIVE_DEPENDENCY); en az 1 malzeme (BR-5).",
+        "operationId": "admin_create_meal_api_admin_meals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Create Meal",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      }
+    },
+    "/api/admin/meals/{meal_id}": {
+      "put": {
+        "description": "is_available bu yoldan değişmez. Pasif yemekte bağımlılıkların yalnızca varlığı aranır.",
+        "operationId": "admin_update_meal_api_admin_meals__meal_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Update Meal",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      }
+    },
+    "/api/admin/meals/{meal_id}/activate": {
+      "post": {
+        "description": "Kategori ya da malzeme pasifse 409 INACTIVE_DEPENDENCY (BR-7).",
+        "operationId": "admin_activate_meal_api_admin_meals__meal_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Activate Meal",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      }
+    },
+    "/api/admin/meals/{meal_id}/availability": {
+      "patch": {
+        "operationId": "admin_set_meal_availability_api_admin_meals__meal_id__availability_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealAvailabilityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Set Meal Availability",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      }
+    },
+    "/api/admin/meals/{meal_id}/deactivate": {
+      "post": {
+        "operationId": "admin_deactivate_meal_api_admin_meals__meal_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Deactivate Meal",
+        "tags": [
+          "yönetim: yemekler"
         ]
       }
     },
