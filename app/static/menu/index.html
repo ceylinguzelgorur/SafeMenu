@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f1b4d">
+  <title>Menü · SafeMenu</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/state.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/w2.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="menu-top">
+      <p class="menu-brand">SafeMenu</p>
+
+      <div class="filter-status" id="filter-status">
+        <p id="filter-status-text"></p>
+        <a href="/" class="filter-change" id="filter-change">Filtreyi değiştir</a>
+      </div>
+    </header>
+
+    <p class="notice notice-warning" id="unmatched-warning" role="status" hidden></p>
+
+    <div class="notice notice-error" id="menu-error" role="alert" hidden>
+      <p id="menu-error-text"></p>
+      <a href="/" class="btn btn-quiet btn-small" id="menu-error-link" hidden>Filtreyi değiştir</a>
+    </div>
+
+    <nav class="tabs" aria-label="Kategoriler">
+      <div class="tab-list" id="tab-list" role="tablist"></div>
+    </nav>
+
+    <section class="meals" id="meals" role="tabpanel" aria-live="polite" aria-busy="true">
+      <ul class="meal-list" id="meal-list"></ul>
+      <div class="empty" id="empty-state" hidden>
+        <p class="empty-icon" aria-hidden="true">🍽️</p>
+        <p>Seçimlerinize uygun yemek bulunamadı.</p>
+        <a href="/" class="btn btn-quiet btn-small" id="empty-change">Filtreyi değiştir</a>
+      </div>
+    </section>
+
+    <div class="action-bar menu-bar">
+      <div class="menu-time">
+        <p id="menu-time"></p>
+        <button type="button" class="btn btn-quiet btn-small" id="refresh-btn">Yenile</button>
+      </div>
+      <p class="disclaimer">Alerjen bilgileri işletme tarafından girilir. Ciddi alerjisi olanlar personelle de teyit etmelidir.</p>
+    </div>
+  </main>
+</body>
+</html>
