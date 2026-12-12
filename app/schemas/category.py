@@ -15,7 +15,8 @@ class CategoryIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: CategoryName = Field(examples=["Ana yemekler"])
-    sort_order: int = Field(default=0, ge=0, examples=[1])
+    # KARARLAR §7 alan sınırları: 0 ile 9999 arası.
+    sort_order: int = Field(default=0, ge=0, le=9999, examples=[1])
 
 
 class CategoryPublic(BaseModel):

@@ -128,6 +128,7 @@ def test_pasif_kayit_varsa_geri_acma_onerisi(client, db, admin):
         ({"name": "   "}, "name", "string_too_short"),
         ({"name": "x" * 61}, "name", "string_too_long"),
         ({"name": "Tatlılar", "sort_order": -1}, "sort_order", "greater_than_equal"),
+        ({"name": "Tatlılar", "sort_order": 10000}, "sort_order", "less_than_equal"),
         ({"sort_order": 1}, "name", "missing"),
         ({"name": "Tatlılar", "renk": "kırmızı"}, "renk", "extra_forbidden"),
     ],
@@ -137,6 +138,14 @@ def test_olusturma_422(client, db, admin, payload, field, rule):
     assert r.status_code == 422
     assert {"field": field, "rule": rule} in r.json()["fields"]
     assert _audits(db) == []
+
+
+@pytest.mark.parametrize("sort_order", [0, 9999])
+def test_sira_sinirlari_kabul_edilir(client, db, admin, sort_order):
+    """KARARLAR §7 alan sınırları: sort_order 0 ile 9999 arası (uçlar dahil)."""
+    r = client.post(ADMIN, json={"name": "Tatlılar", "sort_order": sort_order})
+    assert r.status_code == 201
+    assert r.json()["sort_order"] == sort_order
 
 
 def test_origin_yoksa_403_ve_kayit_yok(client, db, admin):

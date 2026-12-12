@@ -186,6 +186,7 @@
             "examples": [
               1
             ],
+            "maximum": 9999.0,
             "minimum": 0.0,
             "title": "Sort Order",
             "type": "integer"
