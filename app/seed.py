@@ -81,7 +81,6 @@ def _allergen_snapshot(a: Allergen) -> dict[str, Any]:
         "name": a.name,
         "official_name": a.official_name,
         "aliases": list(a.aliases),
-        "is_regulated": a.is_regulated,
         "is_active": a.is_active,
     }
 
