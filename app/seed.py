@@ -373,4 +373,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Çıktı bir dosyaya yönlendirilince Windows kod sayfası (ör. cp1256) Türkçe
+    # harfleri yazamaz; çıktı her ortamda UTF-8 olsun.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())
