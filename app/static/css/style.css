@@ -1255,6 +1255,384 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   transform: rotate(45deg) scale(1);
 }
 
+/* ---------- W2: menü ---------- */
+/* Kart sayısı ekrana değil sayfanın gerçek genişliğine göre: telefonda 1, sayfa
+   genişleyince (KARARLAR §8) 2-3 sütun. Ayrı medya kuralı gerekmez. */
+.menu-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--side));
+  padding: 20px var(--side) 18px;
+  border-radius: 0 0 24px 24px;
+  background: var(--night);
+  color: #ffffff;
+}
+
+.menu-brand {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Durum çubuğu (NFR-U3): her zaman görünür. */
+.filter-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: rgb(255 255 255 / 0.1);
+  font-size: 0.9375rem;
+}
+
+.filter-change {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--saffron);
+  color: var(--night);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.notice-warning {
+  background: var(--warning-bg);
+  color: #5c4400;
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Kategori sekmeleri: telefonda yana kayar. */
+.tabs {
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-list {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+}
+
+.tab {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--night);
+  color: #ffffff;
+}
+
+.meal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: 12px;
+}
+
+.meal {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--mist);
+}
+
+.meal-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--paper);
+}
+
+.meal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meal-photo-icon {
+  font-size: 2.25rem;
+}
+
+.meal-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.meal-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.meal-ingredients {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.meal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.meal-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rozet ve etiketler renk + ikon/yazı ile (NFR-U2), yalnızca sunucunun değerinden. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.badge-safe {
+  background: #dcf3e4;
+  color: var(--safe);
+}
+
+.badge-trace {
+  background: #fde9d4;
+  color: #8a3f00;
+}
+
+.badge-soldout {
+  background: #e7e8ec;
+  color: var(--soldout);
+}
+
+/* Tükendi: listelenir, gri, rozetsiz (BR-8). */
+.meal.is-soldout {
+  opacity: 0.6;
+}
+
+.meal.is-soldout .meal-photo {
+  filter: grayscale(1);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+}
+
+.menu-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.menu-time .btn {
+  min-height: var(--tap);
+}
+
+/* ---------- W1/W2 hareket ve geri bildirim ----------
+ * Hepsi süs: bilgi taşımaz, hareket azaltma açıksa kapanır.
+ */
+
+/* W1: yeni seçilen çip "pop" ile gelir; Filtrele düğmesi sayı değişince nabız atar. */
+.chip.is-new {
+  animation: chip-pop 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes chip-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+#filter-btn.is-bump {
+  animation: btn-bump 320ms ease;
+}
+
+@keyframes btn-bump {
+  0%, 100% { transform: none; }
+  40% { transform: scale(1.04); }
+}
+
+/* W2: sekmeler yumuşak geçer */
+.tab {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.tab:not([aria-selected="true"]):hover {
+  background: #e9e7f5;
+}
+
+/* Kartlar sırayla yukarı süzülerek gelir (sekme değişince de). */
+.meal {
+  animation: card-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.meal:nth-child(2) { animation-delay: 40ms; }
+.meal:nth-child(3) { animation-delay: 80ms; }
+.meal:nth-child(4) { animation-delay: 120ms; }
+.meal:nth-child(5) { animation-delay: 160ms; }
+.meal:nth-child(6) { animation-delay: 200ms; }
+.meal:nth-child(n + 7) { animation-delay: 240ms; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Tükendi kartı yarı saydam kalır (BR-8); giriş animasyonu bunu ezmesin. */
+.meal.is-soldout {
+  animation-name: card-in-soldout;
+}
+
+@keyframes card-in-soldout {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 0.6; transform: none; }
+}
+
+.meal-photo img {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.meal-photo img.is-loaded {
+  opacity: 1;
+}
+
+/* Fare ile kullanılan geniş ekranda kart hafifçe kalkar. */
+@media (hover: hover) and (min-width: 768px) {
+  .meal {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .meal:not(.is-skeleton):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(31 27 77 / 0.1);
+  }
+}
+
+/* İlk yükleme: yer tutucu kartlar */
+.meal.is-skeleton {
+  animation: none;
+}
+
+.meal.is-skeleton .meal-photo,
+.meal-body .skeleton-bar {
+  background: linear-gradient(90deg, #ecebf3 25%, #f7f6fb 50%, #ecebf3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.meal-body .skeleton-bar {
+  display: block;
+  width: 70%;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 7px;
+}
+
+.meal-body .skeleton-bar.is-short {
+  width: 40%;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Yenile: beklerken ok döner; saat güncellenince kısa vurgu. */
+#refresh-btn::before {
+  content: "↻";
+  display: inline-block;
+  margin-right: 6px;
+}
+
+#refresh-btn.is-busy::before {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#menu-time.is-fresh {
+  animation: time-fresh 1.2s ease-out;
+}
+
+@keyframes time-fresh {
+  0%, 30% { color: var(--night); background: rgb(255 200 61 / 0.45); }
+  100% { background: transparent; }
+}
+
+#menu-time {
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.is-new,
+  #filter-btn.is-bump,
+  .meal,
+  .meal.is-skeleton .meal-photo,
+  .meal-body .skeleton-bar,
+  #refresh-btn.is-busy::before,
+  #menu-time.is-fresh {
+    animation: none;
+  }
+
+  .meal.is-soldout {
+    opacity: 0.6;
+  }
+
+  .tab,
+  .meal,
+  .meal-photo img {
+    transition: none;
+  }
+}
+
 /* ---------- Anahtar (switch) ---------- */
 .switch-row {
   display: flex;
