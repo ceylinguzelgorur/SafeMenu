@@ -43,6 +43,8 @@
   };
 
   let categories = []; // [admin kategori]
+  let flashId = null;
+  let flashTimer = null;
   let editingId = null; // düzenlenen satır; "new" = yeni satır
 
   /* ---------------- Yardımcılar ---------------- */
@@ -118,15 +120,37 @@
 
   /* ---------------- Çizim ---------------- */
 
+  function statusPill(active) {
+    return el("span", active ? "status-pill is-on" : "status-pill is-off", active ? "Aktif" : "Pasif");
+  }
+
+  // İlk yüklemede tablo boş görünmesin: gri, yanıp sönen yer tutucu satırlar.
+  function skeletonRows() {
+    return [1, 2, 3].map(() => {
+      const tr = el("tr", "is-skeleton");
+      tr.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 5; i += 1) {
+        const td = el("td");
+        td.append(el("span", "skeleton-bar"));
+        tr.append(td);
+      }
+      return tr;
+    });
+  }
+
   function viewRow(category) {
     const tr = el("tr", category.is_active ? "" : "is-inactive");
+    if (category.id === flashId) {
+      // Az önce kaydedilen satır kısa bir safran parıltısıyla gösterilir.
+      tr.classList.add("is-flash");
+    }
     const edit = button("Düzenle", "btn-quiet", () => startEdit(category.id));
     edit.setAttribute("aria-label", `${category.name} kategorisini düzenle`);
     tr.append(
       cell("Ad", category.name),
       cell("Sıra", category.sort_order, "num"),
       cell("Aktif yemek", category.active_meal_count, "num"),
-      cell("Durum", category.is_active ? "Aktif" : "Pasif"),
+      cell("Durum", statusPill(category.is_active)),
       cell(null, edit, "row-actions")
     );
     return tr;
@@ -174,7 +198,7 @@
       cell("Ad", nameBox),
       cell("Sıra", sort, "num"),
       cell("Aktif yemek", isNew ? 0 : category.active_meal_count, "num"),
-      cell("Durum", isNew || category.is_active ? "Aktif" : "Pasif"),
+      cell("Durum", statusPill(isNew || category.is_active)),
       cell(null, actions, "row-actions")
     );
 
@@ -212,7 +236,19 @@
 
   /* ---------------- İşlemler ---------------- */
 
+  function flash(id) {
+    flashId = id;
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => {
+      flashId = null;
+    }, 1600);
+  }
+
   async function load() {
+    if (categories.length === 0) {
+      els.rows.replaceChildren(...skeletonRows());
+      els.empty.hidden = true;
+    }
     try {
       categories = await api.adminListCategories();
       showError("");
@@ -257,16 +293,17 @@
     const sortOrder = Number(sortInput.value);
 
     saveBtn.disabled = true;
+    saveBtn.classList.add("is-busy");
     try {
-      if (category === null) {
-        await api.adminCreateCategory(name, sortOrder);
-      } else {
-        await api.adminUpdateCategory(category.id, name, sortOrder);
-      }
+      const saved = category === null
+        ? await api.adminCreateCategory(name, sortOrder)
+        : await api.adminUpdateCategory(category.id, name, sortOrder);
+      flash(saved && saved.id !== undefined ? saved.id : category && category.id);
       editingId = null;
       await load(); // sıra değişmiş olabilir; listeyi sunucudan tazele
     } catch (err) {
       saveBtn.disabled = false;
+      saveBtn.classList.remove("is-busy");
       if (admin.handleAuthError(err)) {
         return;
       }
@@ -293,6 +330,7 @@
         ? await api.adminActivateCategory(category.id)
         : await api.adminDeactivateCategory(category.id);
       replaceCategory(updated);
+      flash(updated.id);
       editingId = null;
       render();
     } catch (err) {
@@ -321,6 +359,7 @@
         }
         try {
           await api.adminActivateCategory(existing.id);
+          flash(existing.id);
           editingId = null;
           await load();
         } catch (err) {
