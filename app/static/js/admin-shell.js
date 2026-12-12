@@ -156,8 +156,24 @@
     }
   }
 
+  // Liste aramaları için anahtar (SDD §4.1 normalizasyonuyla aynı sıra):
+  // İ → i, I → ı, küçük harf, sonra ı→i ş→s ğ→g ü→u ö→o ç→c â→a, boşluklar tek boşluk.
+  // "sut" yazınca "Süt" bulunur. Yalnızca ekrandaki listeyi süzer; sunucuya gitmez.
+  const FOLD = { ı: "i", ş: "s", ğ: "g", ü: "u", ö: "o", ç: "c", â: "a" };
+
+  function searchKey(text) {
+    return String(text)
+      .replace(/İ/g, "i")
+      .replace(/I/g, "ı")
+      .toLowerCase()
+      .replace(/[ışğüöçâ]/g, (ch) => FOLD[ch])
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   window.SafeMenuAdmin = {
     start,
+    searchKey,
     handleAuthError,
     markSignedIn,
     homeUrl,

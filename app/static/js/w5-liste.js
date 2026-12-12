@@ -63,10 +63,7 @@
     return td;
   }
 
-  // Yalnızca arama kutusu için (alerjen hesabı değildir).
-  function fold(text) {
-    return text.toLocaleLowerCase("tr").trim();
-  }
+  const fold = admin.searchKey;
 
   function statusPill(active) {
     return el("span", active ? "status-pill is-on" : "status-pill is-off", active ? "Aktif" : "Pasif");
