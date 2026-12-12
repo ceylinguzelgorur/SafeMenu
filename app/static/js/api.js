@@ -177,6 +177,36 @@
     return request("GET", "/api/auth/me");
   }
 
+  /* ---- Yönetim: kategori (KARARLAR §7: /api/admin/categories) ---- */
+  // Yazma isteklerinde tarayıcı Origin başlığını kendisi ekler (403 FORBIDDEN_ORIGIN).
+
+  // [admin kategori] pasifler dahil, sort_order sonra id sırası
+  function adminListCategories() {
+    return request("GET", "/api/admin/categories?status=all");
+  }
+
+  // {name, sort_order} -> 201 admin kategori; 409 NAME_EXISTS
+  function adminCreateCategory(name, sortOrder) {
+    return request("POST", "/api/admin/categories", { name, sort_order: sortOrder });
+  }
+
+  // {name, sort_order} -> 200; 404, 409 NAME_EXISTS
+  function adminUpdateCategory(id, name, sortOrder) {
+    return request("PUT", `/api/admin/categories/${encodeURIComponent(id)}`, {
+      name,
+      sort_order: sortOrder,
+    });
+  }
+
+  // 200; 409 IN_USE (aktif yemeği olan kategori, BR-6)
+  function adminDeactivateCategory(id) {
+    return request("POST", `/api/admin/categories/${encodeURIComponent(id)}/deactivate`);
+  }
+
+  function adminActivateCategory(id) {
+    return request("POST", `/api/admin/categories/${encodeURIComponent(id)}/activate`);
+  }
+
   window.SafeMenuApi = {
     request,
     getAllergens,
@@ -184,5 +214,10 @@
     login,
     logout,
     me,
+    adminListCategories,
+    adminCreateCategory,
+    adminUpdateCategory,
+    adminDeactivateCategory,
+    adminActivateCategory,
   };
 })();

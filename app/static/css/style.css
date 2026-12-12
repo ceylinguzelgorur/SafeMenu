@@ -440,6 +440,93 @@ a.admin-nav-link:hover {
   }
 }
 
+/* ---------- W7 ve diğer admin tabloları: satır içi düzenleme, pencere ---------- */
+.data-table input[type="text"],
+.data-table input[type="number"] {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+
+.data-table input[type="number"] {
+  max-width: 110px;
+  text-align: right;
+}
+
+.data-table input:focus {
+  border-color: var(--night);
+  outline: none;
+}
+
+.data-table tr.is-editing td {
+  background: #f1f0fb;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row-actions {
+  text-align: right;
+}
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.table-empty,
+.caption {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.modal {
+  width: min(92vw, 420px);
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgb(31 27 77 / 0.25);
+}
+
+.modal::backdrop {
+  background: rgb(31 27 77 / 0.45);
+}
+
+.modal h2 {
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+}
+
+.modal form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+@media (max-width: 767.98px) {
+  .row-actions {
+    text-align: left;
+  }
+
+  .row-buttons {
+    justify-content: flex-start;
+  }
+
+  .data-table input[type="number"] {
+    max-width: none;
+    text-align: left;
+  }
+}
+
 /* ---------- Uyarılar ---------- */
 .notice {
   padding: 12px 14px;
