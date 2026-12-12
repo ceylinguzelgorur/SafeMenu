@@ -523,6 +523,16 @@ body.theme-admin {
   animation: login-rise 200ms ease-out both;
 }
 
+/* Bilgi (ör. "henüz hazır ekran yok"): hata kırmızısı değil, nötr. */
+.login-card .form-error.is-info {
+  background: #ecebf8;
+  color: var(--night-soft);
+}
+
+.login-card .form-error.is-info::before {
+  content: "ℹ ";
+}
+
 @media (min-width: 768px) {
   .login-hero {
     padding: 40px 32px 96px;
@@ -818,6 +828,224 @@ a.admin-nav-link:not([aria-current="page"]):hover {
 
   .admin-main {
     padding: 32px 40px;
+  }
+}
+
+/* ---------- W7 ve diğer admin tabloları: satır içi düzenleme, pencere ---------- */
+.data-table input[type="text"],
+.data-table input[type="number"] {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+
+.data-table input[type="number"] {
+  max-width: 110px;
+  text-align: right;
+}
+
+.data-table input:focus {
+  border-color: var(--night);
+  outline: none;
+}
+
+.data-table tr.is-editing td {
+  background: #f1f0fb;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row-actions {
+  text-align: right;
+}
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.table-empty,
+.caption {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.modal {
+  width: min(92vw, 420px);
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgb(31 27 77 / 0.25);
+}
+
+.modal::backdrop {
+  background: rgb(31 27 77 / 0.45);
+}
+
+.modal h2 {
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+}
+
+.modal form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Durum: renk tek başına anlam taşımaz (yazı hep var). Yeşil kullanılmaz,
+ * W2'de "Güvenli" anlamına ayrılmış. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-pill.is-on {
+  background: #ecebf8;
+  color: var(--night-soft);
+}
+
+.status-pill.is-off {
+  background: var(--mist);
+  color: var(--soldout);
+}
+
+/* Satırlar: üzerine gelince hafif zemin, kaydedilen satırda safran parıltı. */
+.data-table tbody tr:not(.is-editing):not(.is-skeleton) td {
+  transition: background-color 160ms ease;
+}
+
+.data-table tbody tr:not(.is-editing):not(.is-skeleton):hover td {
+  background: #faf9fe;
+}
+
+.data-table tr.is-flash td {
+  animation: row-flash 1.4s ease-out;
+}
+
+.data-table tr.is-editing td {
+  animation: row-open 220ms ease-out;
+}
+
+@keyframes row-flash {
+  0%, 30% { background: rgb(255 200 61 / 0.45); }
+  100% { background: transparent; }
+}
+
+@keyframes row-open {
+  from { background: var(--paper); }
+  to { background: #f1f0fb; }
+}
+
+.data-table input {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.data-table input:focus {
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.btn.is-busy {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* İlk yükleme: yer tutucu satırlar */
+.skeleton-bar {
+  display: block;
+  width: 70%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ecebf3 25%, #f7f6fb 50%, #ecebf3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.is-skeleton td:last-child .skeleton-bar {
+  width: 72px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.table-empty::before {
+  content: "🔍 ";
+}
+
+/* Pencere: arka plan kararır, kutu hafif büyüyerek gelir. */
+.modal[open] {
+  animation: modal-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal[open]::backdrop {
+  animation: backdrop-in 200ms ease-out;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table tr.is-flash td,
+  .data-table tr.is-editing td,
+  .skeleton-bar,
+  .modal[open],
+  .modal[open]::backdrop {
+    animation: none;
+  }
+
+  .data-table tbody tr td,
+  .data-table input {
+    transition: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .row-actions {
+    text-align: left;
+  }
+
+  .row-buttons {
+    justify-content: flex-start;
+  }
+
+  .data-table input[type="number"] {
+    max-width: none;
+    text-align: left;
   }
 }
 

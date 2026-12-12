@@ -24,7 +24,7 @@
   const PAGES = [
     { key: "yemekler", label: "Yemekler", href: "/admin/yemekler/", ready: false },
     { key: "malzemeler", label: "Malzemeler", href: "/admin/malzemeler/", ready: false },
-    { key: "kategoriler", label: "Kategoriler", href: "/admin/kategoriler/", ready: false },
+    { key: "kategoriler", label: "Kategoriler", href: "/admin/kategoriler/", ready: true },
     { key: "alerjenler", label: "Alerjenler", href: "/admin/alerjenler/", ready: false },
     { key: "gecmis", label: "Geçmiş", href: "/admin/gecmis/", ready: false },
   ];
