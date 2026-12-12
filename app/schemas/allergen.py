@@ -3,9 +3,17 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 from pydantic_core import PydanticCustomError
 
+from app.schemas.text import empty_to_none
 from app.services.normalization import normalize
 
 # Kırpıldıktan sonra 2-60 karakter (KARARLAR §7.4); kısa ya da uzunsa 422.
@@ -53,6 +61,8 @@ AllergenName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)
 ]
 OfficialName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
+# Boş ya da yalnızca boşluk null sayılır (§7.1).
+OptionalOfficialName = Annotated[OfficialName | None, BeforeValidator(empty_to_none)]
 Alias = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)
 ]
@@ -64,7 +74,7 @@ class AllergenIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: AllergenName = Field(examples=["Süt"])
-    official_name: OfficialName | None = Field(
+    official_name: OptionalOfficialName = Field(
         default=None,
         examples=["Süt ve süt ürünleri (laktoz dahil)"],
     )
