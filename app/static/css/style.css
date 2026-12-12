@@ -8,7 +8,9 @@
  * ve "Tükendi" anlamlarını taşırlar.
  *
  * Kurallar: Yazı tipi sistemden gelir (CDN yok). CSP satır içi stile izin
- * vermez, tüm stiller bu dosyadadır. Müşteri ekranları 360 px telefon içindir.
+ * vermez, tüm stiller bu dosyadadır. Telefon önce yazılır; geniş ekran kuralları
+ * dosyanın sonundadır (KARARLAR §8: 375 / 768 / 1280 px). Bu dosya W1-W8'in
+ * ortak stilidir. Dokunma hedefleri en az 48 px'tir (--tap).
  */
 
 /* ---------- Tasarım değişkenleri ---------- */
@@ -156,7 +158,7 @@ input {
 }
 
 .btn-small {
-  min-height: 36px;
+  min-height: var(--tap);
   padding: 4px 16px;
   font-size: 0.9375rem;
 }
@@ -856,7 +858,7 @@ a.admin-nav-link:not([aria-current="page"]):hover {
 .search input {
   width: 100%;
   min-height: var(--tap);
-  padding: 10px 52px 10px 18px;
+  padding: 10px 56px 10px 18px;
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
   background: var(--mist);
@@ -870,12 +872,12 @@ a.admin-nav-link:not([aria-current="page"]):hover {
 
 .search-btn {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0;
+  right: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--tap);
+  height: var(--tap);
   border: 0;
   border-radius: 50%;
   background: var(--night);
@@ -893,8 +895,8 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 4px 6px 4px 14px;
+  min-height: var(--tap);
+  padding: 4px 8px 4px 16px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--saffron);
@@ -1030,9 +1032,11 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-height: var(--tap);
   padding: 16px;
   border-radius: var(--radius);
   background: var(--mist);
+  cursor: pointer;
 }
 
 .switch-text {
@@ -1103,6 +1107,222 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   font-size: 0.8125rem;
   line-height: 1.35;
   color: var(--ink-soft);
+}
+
+/* ======================================================================
+ * Ortak tablo düzeni (W4-W8)
+ *
+ * Admin ekranları masaüstü önceliklidir ama 375 px'te de kullanılır
+ * (KARARLAR §8). Kullanım:
+ *   table.data-table          telefonda (768 px altı) her satır karta dönüşür.
+ *       Her <td>'ye data-label="Sütun adı" yazılır (JS'te td.dataset.label);
+ *       kartta etiket olarak bu görünür. Etiketsiz hücre (ör. "Düzenle")
+ *       kartın tamamını kaplar.
+ *   .table-scroll > table.data-table.data-table--scroll
+ *                             karta dönüşmez, kendi kutusunda yatay kayar
+ *                             (W8 gibi sütun sırası önemli tablolar için).
+ *                             Sayfanın tamamı hiçbir zaman yana kaymaz.
+ *   tr.is-inactive            pasif kayıt, soluk görünür
+ *   .toolbar                  "Yeni …", arama, filtre; sığmazsa alt satıra iner
+ *   .split                    W8: liste + Önce/Sonra paneli (1024 px'te yan yana)
+ *   .form-grid                formlar: telefonda tek, 768 px'te iki sütun;
+ *                             .full sınıflı alan iki sütunu da kaplar
+ * ====================================================================== */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar .search {
+  flex: 1 1 220px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  font-size: 0.9375rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--mist);
+}
+
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table tr.is-inactive td {
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-small);
+}
+
+.table-scroll > .data-table {
+  min-width: 640px;
+}
+
+.split {
+  display: grid;
+  gap: 16px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+/* Telefon ve küçük tablet (768 px altı): tablo satırları karta dönüşür. */
+@media (max-width: 767.98px) {
+  .data-table:not(.data-table--scroll) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .data-table:not(.data-table--scroll),
+  .data-table:not(.data-table--scroll) tbody,
+  .data-table:not(.data-table--scroll) tr,
+  .data-table:not(.data-table--scroll) td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table:not(.data-table--scroll) {
+    background: transparent;
+  }
+
+  .data-table:not(.data-table--scroll) tr {
+    margin-bottom: 10px;
+    padding: 6px 0;
+    border-radius: var(--radius-small);
+    background: var(--paper);
+  }
+
+  .data-table:not(.data-table--scroll) td {
+    display: grid;
+    grid-template-columns: minmax(96px, 38%) 1fr;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap);
+    padding: 4px 14px;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .data-table:not(.data-table--scroll) td::before {
+    content: attr(data-label);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .data-table:not(.data-table--scroll) td:not([data-label]) {
+    grid-template-columns: 1fr;
+  }
+
+  .data-table:not(.data-table--scroll) td:not([data-label])::before {
+    content: none;
+  }
+}
+
+/* ======================================================================
+ * Geniş ekran (768 px ve üstü, KARARLAR §8): sayfa en çok 960 px, ortalı.
+ * ====================================================================== */
+@media (min-width: 768px) {
+  :root {
+    --page-max: 960px;
+    --side: 32px;
+  }
+
+  .welcome {
+    padding: 56px var(--side) 76px;
+  }
+
+  .welcome h1 {
+    font-size: 2.75rem;
+  }
+
+  .welcome .lead {
+    font-size: 1.1875rem;
+  }
+
+  /* "Alerjim YOK" ekran boyu uzun bir şerit olmasın. */
+  .welcome + .btn {
+    align-self: flex-start;
+    width: auto;
+    min-width: 320px;
+  }
+
+  .search {
+    max-width: 560px;
+  }
+
+  .allergen-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Alt çubuk: not solda, ana düğme sağda. */
+  .action-bar {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .action-bar > .btn {
+    flex: none;
+    width: auto;
+    min-width: 320px;
+  }
+
+  .action-bar .disclaimer {
+    flex: 1;
+    margin-top: 0;
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-grid .full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Masaüstü (1024 px ve üstü) */
+@media (min-width: 1024px) {
+  .allergen-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
