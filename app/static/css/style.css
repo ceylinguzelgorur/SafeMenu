@@ -196,6 +196,631 @@ input {
   box-shadow: 0 6px 18px rgb(31 27 77 / 0.18);
 }
 
+/* ---------- Yönetim ekranları (W3-W8): giriş ve kabuk ----------
+ * Masaüstü öncelikli, telefonda da kullanılır (KARARLAR §8):
+ * telefonda menü üstte yana kayar, 1024 px'te solda dikey menü olur.
+ */
+body.theme-admin {
+  background: var(--mist);
+}
+
+.theme-admin .search input,
+.theme-admin input[type="text"],
+.theme-admin input[type="email"],
+.theme-admin input[type="password"],
+.theme-admin input[type="number"] {
+  background: var(--paper);
+}
+
+/* Giriş (W3)
+ * Telefonda: üstte gece mavisi tabela (W1'deki gibi kavisli), kart onun
+ * üzerine biner. 1024 px ve üstü: solda tabela tam boy, sağda kart.
+ * Tabeladaki 14 alerjen simgesi yavaşça süzülür, biri sırayla safrana
+ * yanar (w3.js). Hepsi süs; hareket azaltma açıksa durur.
+ */
+.login-body {
+  background: var(--mist);
+}
+
+.login-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.login-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px var(--side) 72px;
+  overflow: hidden;
+  border-radius: 0 0 32px 32px;
+  background:
+    radial-gradient(circle at 50% 120%, rgb(255 200 61 / 0.22), transparent 60%),
+    var(--night);
+  color: #ffffff;
+}
+
+.login-brand {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.login-tagline {
+  display: none;
+  color: #d9d7f2;
+}
+
+.allergen-orbit {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.allergen-orbit li {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 1.25rem;
+  opacity: 0;
+  animation:
+    orbit-in 500ms ease-out forwards,
+    orbit-float 6s ease-in-out infinite;
+  transition: background-color 400ms ease, transform 400ms ease, box-shadow 400ms ease;
+}
+
+.allergen-orbit li span {
+  display: block;
+  transition: transform 400ms ease;
+}
+
+/* Gecikme ve süre farkı: simgeler hep birlikte değil, dalga gibi kıpırdar. */
+.allergen-orbit li:nth-child(3n + 1) { animation-delay: 0ms, 0ms; animation-duration: 500ms, 6s; }
+.allergen-orbit li:nth-child(3n + 2) { animation-delay: 80ms, -2s; animation-duration: 500ms, 7s; }
+.allergen-orbit li:nth-child(3n) { animation-delay: 160ms, -4s; animation-duration: 500ms, 5.5s; }
+.allergen-orbit li:nth-child(n + 8) { animation-delay: 240ms, -3s; }
+
+.allergen-orbit li.is-lit {
+  background: var(--saffron);
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.25), 0 6px 18px rgb(255 200 61 / 0.35);
+}
+
+.allergen-orbit li.is-lit span {
+  transform: scale(1.15);
+}
+
+@keyframes orbit-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes orbit-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: -48px;
+  padding: 0 var(--side) 32px;
+  animation: login-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+}
+
+.login-expired {
+  width: 100%;
+  max-width: 400px;
+  background: var(--warning-bg);
+  color: #5c4400;
+}
+
+.login-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 18px 40px rgb(31 27 77 / 0.14);
+}
+
+/* Üst kenarda ince safran şerit: tabeladaki ışığın devamı. */
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--saffron);
+}
+
+.login-card.is-shaking {
+  animation: login-shake 420ms ease;
+}
+
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+.login-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.login-card h1 {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+
+.login-sub {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input:hover {
+  border-color: #c9c6dc;
+}
+
+.field input:focus {
+  border-color: var(--night);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.input-wrap .input-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  font-size: 1rem;
+  opacity: 0.6;
+  transform: translateY(-50%);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+
+.input-wrap input {
+  padding-left: 42px;
+}
+
+.input-wrap:focus-within .input-icon {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.password-row {
+  display: flex;
+  gap: 8px;
+}
+
+.password-row .btn {
+  flex: none;
+  min-height: var(--tap);
+}
+
+.field-hint {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.caps-hint {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--warning-bg);
+  color: #5c4400;
+  font-weight: 600;
+  animation: login-rise 200ms ease-out both;
+}
+
+/* Giriş düğmesi: bekleme, başarı */
+.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 200ms ease, color 200ms ease, transform 120ms ease;
+}
+
+.login-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgb(255 255 255 / 0.35);
+  border-top-color: var(--saffron);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.login-submit.is-busy,
+.login-submit.is-busy:disabled {
+  background: var(--night);
+  color: #ffffff;
+  cursor: progress;
+}
+
+.login-submit.is-busy .btn-spinner {
+  display: block;
+}
+
+.login-submit.is-done,
+.login-submit.is-done:disabled {
+  background: var(--saffron);
+  color: var(--night);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.form-error {
+  font-size: 0.9375rem;
+  color: var(--error);
+}
+
+.login-card .form-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: var(--error-bg);
+  font-weight: 600;
+  animation: login-rise 200ms ease-out both;
+}
+
+@media (min-width: 768px) {
+  .login-hero {
+    padding: 40px 32px 96px;
+  }
+
+  .allergen-orbit {
+    grid-template-columns: repeat(7, 52px);
+    gap: 12px;
+  }
+
+  .allergen-orbit li {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 1.625rem;
+  }
+
+  .login-tagline {
+    display: block;
+  }
+
+  .login-panel {
+    margin-top: -64px;
+  }
+
+  .login-card {
+    padding: 36px 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .login-page {
+    flex-direction: row;
+  }
+
+  .login-hero {
+    flex: 1;
+    justify-content: center;
+    gap: 28px;
+    padding: 48px;
+    border-radius: 0 40px 40px 0;
+  }
+
+  .login-brand {
+    font-size: 2.5rem;
+  }
+
+  .allergen-orbit {
+    grid-template-columns: repeat(4, 72px);
+    gap: 16px;
+  }
+
+  .allergen-orbit li {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    font-size: 2.125rem;
+  }
+
+  /* 4 sütunda son satır 2 simge: ortaya alınır. */
+  .allergen-orbit li:nth-child(13) {
+    grid-column: 2;
+  }
+
+  .login-tagline {
+    font-size: 1.0625rem;
+  }
+
+  .login-panel {
+    flex: 0 0 min(520px, 45%);
+    justify-content: center;
+    margin-top: 0;
+    padding: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allergen-orbit li,
+  .login-panel,
+  .login-card.is-shaking,
+  .caps-hint,
+  .login-card .form-error {
+    animation: none;
+    opacity: 1;
+  }
+
+  .allergen-orbit li,
+  .allergen-orbit li span,
+  .field input,
+  .input-wrap .input-icon,
+  .login-submit {
+    transition: none;
+  }
+
+  .btn-spinner {
+    animation-duration: 1.6s;
+  }
+}
+
+/* Kabuk */
+.admin-layout {
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  min-height: 100vh;
+  margin: 0 auto;
+}
+
+.admin-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px var(--side);
+  background: var(--night);
+  color: #ffffff;
+}
+
+.admin-brand {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.admin-user {
+  order: 2;
+  font-size: 0.8125rem;
+  color: #d9d7f2;
+}
+
+.admin-logout {
+  order: 3;
+}
+
+/* Menü telefonda tek satırda kalır, yana kaydırılır. */
+.admin-nav {
+  order: 4;
+  flex: 1 1 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-nav ul {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.admin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: #d9d7f2;
+  text-decoration: none;
+}
+
+a.admin-nav-link:hover {
+  color: #ffffff;
+}
+
+.admin-nav-link[aria-current="page"] {
+  background: var(--saffron);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.admin-nav-link.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px var(--side) 32px;
+}
+
+.admin-main h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+/* /api/auth/me cevap verene kadar sayfa içeriği gösterilmez. */
+.is-loading .admin-main {
+  visibility: hidden;
+}
+
+/* Oturum doğrulanınca içerik bir kez yumuşakça belirir. */
+body.theme-admin:not(.is-loading) .admin-main {
+  animation: login-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Marka: tabeladaki safran ışığın küçük bir izi. */
+.admin-brand::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: var(--saffron);
+  box-shadow: 0 0 0 3px rgb(255 200 61 / 0.25);
+  vertical-align: 0.1em;
+}
+
+.admin-nav-link {
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+a.admin-nav-link:not([aria-current="page"]):hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.admin-logout {
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.admin-logout:active {
+  transform: scale(0.97);
+}
+
+/* Klavyeyle gezerken odak her yerde aynı ve belirgin. */
+.theme-admin a:focus-visible,
+.theme-admin button:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-admin:not(.is-loading) .admin-main {
+    animation: none;
+  }
+
+  .admin-nav-link,
+  .admin-logout {
+    transition: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-layout {
+    flex-direction: row;
+  }
+
+  .admin-side {
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 220px;
+    height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .admin-brand {
+    flex: none;
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+  }
+
+  .admin-nav {
+    order: 0;
+    flex: 1;
+    overflow: visible;
+  }
+
+  .admin-nav ul {
+    flex-direction: column;
+    white-space: normal;
+  }
+
+  .admin-nav-link {
+    width: 100%;
+  }
+
+  .admin-user {
+    order: 0;
+    margin-top: auto;
+  }
+
+  .admin-logout {
+    order: 0;
+    width: 100%;
+  }
+
+  .admin-main {
+    padding: 32px 40px;
+  }
+}
+
 /* ---------- Uyarılar ---------- */
 .notice {
   padding: 12px 14px;
