@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.headers import install_security_headers
-from app.routers import allergens, auth, categories, meals
+from app.routers import allergens, auth, categories, ingredients, meals
 
 
 def create_app() -> FastAPI:
@@ -30,6 +30,7 @@ def create_app() -> FastAPI:
     app.include_router(allergens.public_router)
     app.include_router(meals.public_router)
     app.include_router(meals.admin_router)
+    app.include_router(ingredients.admin_router)
     return app
 
 

@@ -382,6 +382,163 @@
         "title": "FieldError",
         "type": "object"
       },
+      "IngredientAdmin": {
+        "description": "Admin malzeme (§7.3). `allergens` allergen_id sırasında.",
+        "properties": {
+          "active_meal_count": {
+            "examples": [
+              2
+            ],
+            "title": "Active Meal Count",
+            "type": "integer"
+          },
+          "allergens": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientAllergenOut"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              1
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "examples": [
+              true
+            ],
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "examples": [
+              "Tam buğday unu"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "no_allergen_declared": {
+            "examples": [
+              false
+            ],
+            "title": "No Allergen Declared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "no_allergen_declared",
+          "is_active",
+          "allergens",
+          "active_meal_count"
+        ],
+        "title": "IngredientAdmin",
+        "type": "object"
+      },
+      "IngredientAllergenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "allergen_id": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Allergen Id",
+            "type": "integer"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel",
+            "examples": [
+              "contains"
+            ]
+          }
+        },
+        "required": [
+          "allergen_id",
+          "risk_level"
+        ],
+        "title": "IngredientAllergenIn",
+        "type": "object"
+      },
+      "IngredientAllergenOut": {
+        "properties": {
+          "allergen_id": {
+            "examples": [
+              1
+            ],
+            "title": "Allergen Id",
+            "type": "integer"
+          },
+          "name": {
+            "examples": [
+              "Gluten"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel",
+            "examples": [
+              "contains"
+            ]
+          }
+        },
+        "required": [
+          "allergen_id",
+          "name",
+          "risk_level"
+        ],
+        "title": "IngredientAllergenOut",
+        "type": "object"
+      },
+      "IngredientIn": {
+        "additionalProperties": false,
+        "description": "POST ve PUT gövdesi. BR-4 (alerjen satırı XOR no_allergen_declared) serviste denetlenir.",
+        "properties": {
+          "allergens": {
+            "examples": [
+              [
+                {
+                  "allergen_id": 1,
+                  "risk_level": "contains"
+                }
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IngredientAllergenIn"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
+          "name": {
+            "examples": [
+              "Tam buğday unu"
+            ],
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "no_allergen_declared": {
+            "default": false,
+            "examples": [
+              false
+            ],
+            "title": "No Allergen Declared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "IngredientIn",
+        "type": "object"
+      },
       "IngredientRef": {
         "properties": {
           "id": {
@@ -826,6 +983,14 @@
         ],
         "title": "MenuOut",
         "type": "object"
+      },
+      "RiskLevel": {
+        "enum": [
+          "contains",
+          "trace"
+        ],
+        "title": "RiskLevel",
+        "type": "string"
       },
       "ValidationErrorResponse": {
         "properties": {
@@ -1285,6 +1450,406 @@
         "summary": "Admin Deactivate Category",
         "tags": [
           "yönetim: kategoriler"
+        ]
+      }
+    },
+    "/api/admin/ingredients": {
+      "get": {
+        "description": "Pasifler dahil tüm malzemeler (id sırası, sayfalamasız).",
+        "operationId": "admin_list_ingredients_api_admin_ingredients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientAdmin"
+                  },
+                  "title": "Response Admin List Ingredients Api Admin Ingredients Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin List Ingredients",
+        "tags": [
+          "yönetim: malzemeler"
+        ]
+      },
+      "post": {
+        "description": "BR-4: alerjen satırı ya da no_allergen_declared (ikisinden biri). Pasif alerjen 409.",
+        "operationId": "admin_create_ingredient_api_admin_ingredients_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Create Ingredient",
+        "tags": [
+          "yönetim: malzemeler"
+        ]
+      }
+    },
+    "/api/admin/ingredients/{ingredient_id}": {
+      "put": {
+        "description": "Alerjen satırları değişirse denetim kaydı etkilenen aktif yemekleri taşır.",
+        "operationId": "admin_update_ingredient_api_admin_ingredients__ingredient_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ingredient_id",
+            "required": true,
+            "schema": {
+              "title": "Ingredient Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Update Ingredient",
+        "tags": [
+          "yönetim: malzemeler"
+        ]
+      }
+    },
+    "/api/admin/ingredients/{ingredient_id}/activate": {
+      "post": {
+        "description": "Alerjenlerinden biri pasifse 409 INACTIVE_DEPENDENCY.",
+        "operationId": "admin_activate_ingredient_api_admin_ingredients__ingredient_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ingredient_id",
+            "required": true,
+            "schema": {
+              "title": "Ingredient Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Activate Ingredient",
+        "tags": [
+          "yönetim: malzemeler"
+        ]
+      }
+    },
+    "/api/admin/ingredients/{ingredient_id}/deactivate": {
+      "post": {
+        "description": "Aktif yemekte kullanılan malzeme pasife alınamaz (409 IN_USE, BR-6).",
+        "operationId": "admin_deactivate_ingredient_api_admin_ingredients__ingredient_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ingredient_id",
+            "required": true,
+            "schema": {
+              "title": "Ingredient Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Deactivate Ingredient",
+        "tags": [
+          "yönetim: malzemeler"
         ]
       }
     },
