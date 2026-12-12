@@ -194,6 +194,250 @@ input {
   box-shadow: 0 6px 18px rgb(31 27 77 / 0.18);
 }
 
+/* ---------- Yönetim ekranları (W3-W8): giriş ve kabuk ----------
+ * Masaüstü öncelikli, telefonda da kullanılır (KARARLAR §8):
+ * telefonda menü üstte yana kayar, 1024 px'te solda dikey menü olur.
+ */
+body.theme-admin {
+  background: var(--mist);
+}
+
+.theme-admin .search input,
+.theme-admin input[type="text"],
+.theme-admin input[type="email"],
+.theme-admin input[type="password"],
+.theme-admin input[type="number"] {
+  background: var(--paper);
+}
+
+/* Giriş (W3) */
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100vh;
+  padding: 24px var(--side);
+}
+
+.login-expired {
+  width: 100%;
+  max-width: 400px;
+  background: var(--warning-bg);
+  color: #5c4400;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgb(31 27 77 / 0.08);
+}
+
+.login-card h1 {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.field input:focus {
+  border-color: var(--night);
+  outline: none;
+}
+
+.password-row {
+  display: flex;
+  gap: 8px;
+}
+
+.password-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.password-row .btn {
+  flex: none;
+  min-height: var(--tap);
+}
+
+.form-error {
+  font-size: 0.9375rem;
+  color: var(--error);
+}
+
+/* Kabuk */
+.admin-layout {
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  min-height: 100vh;
+  margin: 0 auto;
+}
+
+.admin-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px var(--side);
+  background: var(--night);
+  color: #ffffff;
+}
+
+.admin-brand {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.admin-user {
+  order: 2;
+  font-size: 0.8125rem;
+  color: #d9d7f2;
+}
+
+.admin-logout {
+  order: 3;
+}
+
+/* Menü telefonda tek satırda kalır, yana kaydırılır. */
+.admin-nav {
+  order: 4;
+  flex: 1 1 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-nav ul {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.admin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: #d9d7f2;
+  text-decoration: none;
+}
+
+a.admin-nav-link:hover {
+  color: #ffffff;
+}
+
+.admin-nav-link[aria-current="page"] {
+  background: var(--saffron);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.admin-nav-link.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px var(--side) 32px;
+}
+
+.admin-main h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+/* /api/auth/me cevap verene kadar sayfa içeriği gösterilmez. */
+.is-loading .admin-main {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .admin-layout {
+    flex-direction: row;
+  }
+
+  .admin-side {
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 220px;
+    height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .admin-brand {
+    flex: none;
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+  }
+
+  .admin-nav {
+    order: 0;
+    flex: 1;
+    overflow: visible;
+  }
+
+  .admin-nav ul {
+    flex-direction: column;
+    white-space: normal;
+  }
+
+  .admin-nav-link {
+    width: 100%;
+  }
+
+  .admin-user {
+    order: 0;
+    margin-top: auto;
+  }
+
+  .admin-logout {
+    order: 0;
+    width: 100%;
+  }
+
+  .admin-main {
+    padding: 32px 40px;
+  }
+}
+
 /* ---------- Uyarılar ---------- */
 .notice {
   padding: 12px 14px;

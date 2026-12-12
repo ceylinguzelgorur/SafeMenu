@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Giriş · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w3.js" defer></script>
+</head>
+<body class="theme-admin">
+  <main class="login-page">
+    <p class="notice login-expired" id="expired-banner" role="status" hidden>
+      ⚠ Oturum süresi doldu, lütfen tekrar giriş yapın.
+    </p>
+
+    <form class="login-card" id="login-form" novalidate>
+      <h1>SafeMenu Yönetim</h1>
+
+      <div class="field">
+        <label for="email">E-posta</label>
+        <input type="email" id="email" name="email" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Şifre</label>
+        <div class="password-row">
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <button type="button" class="btn btn-quiet btn-small" id="toggle-password" aria-controls="password" aria-pressed="false">Göster</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">Giriş yap</button>
+
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+    </form>
+  </main>
+</body>
+</html>
