@@ -192,11 +192,6 @@ def test_sema_422(client, db, admin, body, field, rule):
     assert db.scalar(select(Allergen)) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KARARLAR §7.2: liste öğesi 'aliases[0]' biçiminde olmalı; "
-    "app/core/errors.py::_field_name şu an 'aliases.0' üretiyor (Ceylin'e bildirildi)",
-)
 @pytest.mark.parametrize(
     "aliases,rule", [(["x" * 41], "string_too_long"), ([" "], "string_too_short")]
 )
