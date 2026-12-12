@@ -1,126 +1,31 @@
 /*
- * SafeMenu API katmanı. Sunucuyla konuşan tek dosya (CLAUDE.md, KARARLAR §8).
+ * SafeMenu API katmanı. Sunucuyla konuşan TEK dosya (CLAUDE.md, KARARLAR §8):
+ * tüm fetch çağrıları buradadır, ekran kodu fetch kullanmaz.
  *
- * Müşteri fonksiyonları (getAllergens, searchAllergens) şimdilik aşağıdaki
- * ÖRNEK VERİYİ döndürür; gerçek API'ye feat/customer-ui-real-api dalında geçer.
- * Giriş fonksiyonları (login, logout, me) gerçek sunucuya gider. Sprint 2'de her fonksiyonun gövdesi gerçek fetch
- * çağrısıyla değişecek; adlar, parametreler ve dönen biçim aynı kalacağı için
- * ekran kodu (w1.js) değişmez.
+ * Tek istek yardımcısı (request) ve tek hata yardımcısı (apiError) vardır;
+ * müşteri, giriş ve yönetim çağrılarının hepsi bunları kullanır.
  *
- * Hata durumunda fonksiyonlar { status, code, message } biçiminde bir hata
- * fırlatır (KARARLAR §7 hata biçimi).
+ * Sözleşme: SDD §5.9 ve KARARLAR §7. Başarılı yanıt JSON olarak döner.
+ * Başarısız yanıtta fonksiyon bir Error fırlatır:
+ *   err.status  HTTP durum kodu (ağ hatasında 0)
+ *   err.code    KARARLAR §7 hata kodu (VALIDATION_ERROR, UNAUTHENTICATED ...)
+ *   err.fields  422'de [{field, rule}], yoksa []
+ *   err.reason, err.details  409'da, yoksa null ve []
  */
 (function () {
   "use strict";
 
-  /* ------------------------------------------------------------------ *
-   * ÖRNEK VERİ (geçici, Sprint 2'de silinecek)
-   *
-   * Veri uydurulmadı; her satırın kaynağı:
-   *  - id 1-6: W1_karsilama_v2.png (a). Çizim reference.json'dan üretildi;
-   *    (a)'daki istek allergen_ids:[5,6] ile Yer fıstığı=5, Soya=6.
-   *  - id 7 Süt: KARARLAR §6 etiket örneği; SDD §5.2'deki [1, 7] isteği.
-   *  - id 8 Sert kabuklu meyveler: W1 (b). Kimlik, yönetmelik sırasından
-   *    (KARARLAR §4: alerjen sırası = yönetmelik sırası) çıkarıldı.
-   *  - Eş anlamlılar çizimde görünen ilk 4 tanedir; gerçek listede daha
-   *    fazlası olabilir.
-   * EKSİK: Yönetmelikteki diğer 6 alerjenin (id 9-14) adı ve eş anlamlıları
-   * hiçbir belgede örnek olarak yok. seed/reference.json main'e girince
-   * buraya eklenir ya da doğrudan gerçek API'ye geçilir.
-   * ------------------------------------------------------------------ */
-  const SAMPLE_ALLERGENS = [
-    { id: 1, name: "Gluten", aliases: ["buğday", "çavdar", "arpa", "yulaf"] },
-    { id: 2, name: "Kabuklular", aliases: ["karides", "yengeç", "ıstakoz", "kerevit"] },
-    { id: 3, name: "Yumurta", aliases: ["yumurta akı", "yumurta sarısı", "yumurta ürünleri"] },
-    { id: 4, name: "Balık", aliases: ["balığı", "somon", "ton balığı", "hamsi"] },
-    { id: 5, name: "Yer fıstığı", aliases: ["fıstık", "fıstığı", "yerfıstığı", "fıstık ezmesi"] },
-    { id: 6, name: "Soya", aliases: ["soya fasulyesi", "soya ürünleri", "soya sosu", "tofu"] },
-    { id: 7, name: "Süt", aliases: ["laktoz", "kazein", "süt ürünleri", "peynir"] },
-    { id: 8, name: "Sert kabuklu meyveler", aliases: ["fındık", "fındığı", "ceviz", "badem"] },
-  ];
-
-  // Belgelenmiş arama örnekleri (W1 b ve c). Normalize edilmiş sorgu -> id'ler.
-  // "fıstık" iki alerjen döndürür (KARARLAR §6); örnek listede Sert kabuklu
-  // meyvelerin bu eşleşmeyi sağlayan eş anlamlısı görünmediği için elle yazıldı.
-  const SAMPLE_SEARCH_RESULTS = {
-    fistik: [5, 8],
-  };
-
-  const SAMPLE_DELAY_MS = 150; // Gerçek ağ gecikmesini taklit eder.
-
-  /* ---- Yalnızca örnek arama için: sunucudaki kuralın kaba taklidi ---- */
-
-  // KARARLAR §6 normalizasyonu. Gerçek uygulama sunucudadır (Elif); bu kopya
-  // Sprint 2'de örnek veriyle birlikte silinir.
-  function normalize(text) {
-    return text
-      .replace(/İ/g, "i")
-      .replace(/I/g, "ı")
-      .toLowerCase()
-      .replace(/ı/g, "i")
-      .replace(/ş/g, "s")
-      .replace(/ğ/g, "g")
-      .replace(/ü/g, "u")
-      .replace(/ö/g, "o")
-      .replace(/ç/g, "c")
-      .replace(/â/g, "a")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function sampleSearch(query) {
-    const q = normalize(query);
-    if (SAMPLE_SEARCH_RESULTS[q]) {
-      return SAMPLE_SEARCH_RESULTS[q];
-    }
-    // Kelime başı eşleşmesi: " " + q, " " + terim içinde geçiyor mu?
-    return SAMPLE_ALLERGENS.filter((a) =>
-      [a.name, ...a.aliases].some((term) => (" " + normalize(term)).includes(" " + q))
-    ).map((a) => a.id);
-  }
-
-  /* ---- Yardımcılar ---- */
-
-  // Ekran, döndürülen nesneyi değiştirse bile örnek veri bozulmasın diye kopya.
-  function answer(value) {
-    const copy = JSON.parse(JSON.stringify(value));
-    return new Promise((resolve) => {
-      window.setTimeout(() => resolve(copy), SAMPLE_DELAY_MS);
-    });
-  }
-
-  function apiError(status, code, message) {
-    const err = new Error(message);
+  function apiError(status, data) {
+    const body = data && typeof data === "object" ? data : {};
+    const err = new Error(body.message || `HTTP ${status}`);
     err.status = status;
-    err.code = code;
+    err.code = body.code || (status === 0 ? "NETWORK_ERROR" : `HTTP_${status}`);
+    err.fields = Array.isArray(body.fields) ? body.fields : [];
+    err.reason = body.reason || null;
+    err.details = Array.isArray(body.details) ? body.details : [];
     return err;
   }
 
-  /* ---- Uç noktalar ---- */
-
-  // GET /api/allergens -> [{id, name, aliases[]}], id sırası
-  function getAllergens() {
-    return answer(SAMPLE_ALLERGENS);
-  }
-
-  // POST /api/allergens/search {query} -> {matches: [{id, name}]}, id sırası
-  // Boş dizi = tanımlı değil. Kırpılmış sorgu 2-60 karakter değilse 422.
-  function searchAllergens(query) {
-    const trimmed = String(query).trim();
-    if (trimmed.length < 2 || trimmed.length > 60) {
-      return Promise.reject(apiError(422, "VALIDATION_ERROR", "Girilen bilgiler geçersiz."));
-    }
-    const ids = sampleSearch(trimmed);
-    const matches = SAMPLE_ALLERGENS
-      .filter((a) => ids.includes(a.id))
-      .map((a) => ({ id: a.id, name: a.name }));
-    return answer({ matches });
-  }
-
-  /* ---- Gerçek sunucu çağrıları ---- */
-
-  // Ortak istek yardımcısı. Çerez aynı adresten otomatik gider (HttpOnly,
-  // JavaScript okuyamaz). Hata: {status, code, message, fields, reason, details}.
   async function request(method, path, body) {
     const options = { method, credentials: "same-origin", headers: {} };
     if (body !== undefined) {
@@ -132,32 +37,54 @@
     try {
       response = await fetch(path, options);
     } catch (networkError) {
-      throw httpError(0, null);
+      throw apiError(0, null);
     }
+
     if (response.status === 204) {
       return null;
     }
+
     let data = null;
     try {
       data = await response.json();
     } catch (parseError) {
       data = null;
     }
+
     if (!response.ok) {
-      throw httpError(response.status, data);
+      throw apiError(response.status, data);
     }
     return data;
   }
 
-  function httpError(status, data) {
-    const body = data && typeof data === "object" ? data : {};
-    const err = new Error(body.message || `HTTP ${status}`);
-    err.status = status;
-    err.code = body.code || (status === 0 ? "NETWORK_ERROR" : `HTTP_${status}`);
-    err.fields = Array.isArray(body.fields) ? body.fields : [];
-    err.reason = body.reason || null;
-    err.details = Array.isArray(body.details) ? body.details : [];
-    return err;
+  /* ---- Herkese açık uç noktalar (çerezsiz) ---- */
+
+  // [{id, name, aliases[]}], id sırası
+  function getAllergens() {
+    return request("GET", "/api/allergens");
+  }
+
+  // {matches: [{id, name}]}; boş dizi = tanımlı değil. 2-60 karakter, yoksa 422.
+  function searchAllergens(query) {
+    return request("POST", "/api/allergens/search", { query: String(query).trim() });
+  }
+
+  // [{id, name, sort_order}], sort_order sırası
+  function getCategories() {
+    return request("GET", "/api/categories");
+  }
+
+  // "Alerjim YOK": {generated_at, meals[]}, is_safe = null
+  function getMeals() {
+    return request("GET", "/api/meals");
+  }
+
+  // {generated_at, meals[]}; bilinmeyen/pasif alerjen kimliğinde 422 unknown_reference
+  function filterMeals(allergenIds, hideTrace) {
+    return request("POST", "/api/meals/filter", {
+      allergen_ids: allergenIds,
+      hide_trace: Boolean(hideTrace),
+    });
   }
 
   /* ---- Giriş (KARARLAR §7: /api/auth/*) ---- */
@@ -243,9 +170,12 @@
   }
 
   window.SafeMenuApi = {
-    request,
+    request, // yönetim ekranlarının kendi uç noktaları için
     getAllergens,
     searchAllergens,
+    getCategories,
+    getMeals,
+    filterMeals,
     login,
     logout,
     me,
