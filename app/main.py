@@ -48,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(categories.public_router)
     app.include_router(categories.admin_router)
     app.include_router(allergens.public_router)
+    app.include_router(allergens.admin_router)
     app.include_router(meals.public_router)
     app.include_router(meals.admin_router)
     app.include_router(ingredients.admin_router)

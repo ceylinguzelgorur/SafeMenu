@@ -17,6 +17,131 @@
         "title": "AdminMe",
         "type": "object"
       },
+      "AllergenAdmin": {
+        "description": "Admin alerjen (§7.3).",
+        "properties": {
+          "aliases": {
+            "examples": [
+              [
+                "laktoz",
+                "kazein",
+                "süt ürünleri",
+                "peynir"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              7
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "examples": [
+              true
+            ],
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_regulated": {
+            "examples": [
+              true
+            ],
+            "title": "Is Regulated",
+            "type": "boolean"
+          },
+          "name": {
+            "examples": [
+              "Süt"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "official_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Süt ve süt ürünleri (laktoz dahil)"
+            ],
+            "title": "Official Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "official_name",
+          "aliases",
+          "is_regulated",
+          "is_active"
+        ],
+        "title": "AllergenAdmin",
+        "type": "object"
+      },
+      "AllergenIn": {
+        "additionalProperties": false,
+        "description": "POST ve PUT gövdesi. Yönetmelik alerjeninde yalnızca aliases değişebilir (servis).",
+        "properties": {
+          "aliases": {
+            "examples": [
+              [
+                "laktoz",
+                "kazein",
+                "süt ürünleri",
+                "peynir"
+              ]
+            ],
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Aliases",
+            "type": "array"
+          },
+          "name": {
+            "examples": [
+              "Süt"
+            ],
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "official_name": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Süt ve süt ürünleri (laktoz dahil)"
+            ],
+            "title": "Official Name"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "AllergenIn",
+        "type": "object"
+      },
       "AllergenPublic": {
         "description": "GET /api/allergens öğesi (aktif, id sırası).",
         "properties": {
@@ -1039,6 +1164,396 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/admin/allergens": {
+      "get": {
+        "description": "Pasifler dahil tüm alerjenler, id sırası (sayfalamasız).",
+        "operationId": "admin_list_allergens_api_admin_allergens_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AllergenAdmin"
+                  },
+                  "title": "Response Admin List Allergens Api Admin Allergens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin List Allergens",
+        "tags": [
+          "yönetim: alerjenler"
+        ]
+      },
+      "post": {
+        "description": "Ek alerjen (is_regulated = false). Mevcut malzemeler bu alerjen için \"yok\" sayılır.",
+        "operationId": "admin_create_allergen_api_admin_allergens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Create Allergen",
+        "tags": [
+          "yönetim: alerjenler"
+        ]
+      }
+    },
+    "/api/admin/allergens/{allergen_id}": {
+      "put": {
+        "description": "Yönetmelik alerjeninde yalnızca aliases değişebilir (409 REGULATED).",
+        "operationId": "admin_update_allergen_api_admin_allergens__allergen_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "allergen_id",
+            "required": true,
+            "schema": {
+              "title": "Allergen Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Update Allergen",
+        "tags": [
+          "yönetim: alerjenler"
+        ]
+      }
+    },
+    "/api/admin/allergens/{allergen_id}/activate": {
+      "post": {
+        "description": "Yönetmelik alerjeni her zaman aktiftir; işlem etkisizdir.",
+        "operationId": "admin_activate_allergen_api_admin_allergens__allergen_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "allergen_id",
+            "required": true,
+            "schema": {
+              "title": "Allergen Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Activate Allergen",
+        "tags": [
+          "yönetim: alerjenler"
+        ]
+      }
+    },
+    "/api/admin/allergens/{allergen_id}/deactivate": {
+      "post": {
+        "description": "Yönetmelik alerjeni 409 REGULATED; aktif malzemede kullanılan 409 IN_USE (BR-6).",
+        "operationId": "admin_deactivate_allergen_api_admin_allergens__allergen_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "allergen_id",
+            "required": true,
+            "schema": {
+              "title": "Allergen Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergenAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Deactivate Allergen",
+        "tags": [
+          "yönetim: alerjenler"
+        ]
+      }
+    },
     "/api/admin/categories": {
       "get": {
         "description": "Pasifler dahil tüm kategoriler (sayfalamasız).",
