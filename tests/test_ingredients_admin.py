@@ -228,11 +228,6 @@ def test_sema_422(client, admin, body, field, rule):
     assert "input" not in r.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KARARLAR §7.2: iç içe alan 'allergens[0].risk_level' biçiminde olmalı; "
-    "app/core/errors.py::_field_name şu an 'allergens.0.risk_level' üretiyor (Ceylin'e bildirildi)",
-)
 def test_ic_ice_alan_adi_kararlar_bicimi(client, admin):
     r = client.post(
         ADMIN,
