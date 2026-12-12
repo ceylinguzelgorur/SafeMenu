@@ -14,7 +14,7 @@ Kaynak sırası (çelişkide üstteki geçerli): docs/KARARLAR.md → SRS → SD
 - Origin kontrolü `/api/auth/*` (giriş ve çıkış dahil) ve `/api/admin/*` yazma isteklerinde zorunludur; herkese açık arama ve filtre POST'ları muaftır.
 - Denetim kaydı tarih filtresi (`from`/`to`) Europe/Istanbul gününe göre Postgres'te hesaplanır (`func.timezone`); Python `zoneinfo` ve `tzdata` kullanılmaz.
 - Tablo adları küçük harf ve alt çizgilidir (`meal_ingredients`, `audit_logs`). E-postanın küçük harf olması ve `https://` kuralı veritabanı CHECK'i değil, şema ve servis kuralıdır.
-- Veritabanı portu yalnızca `127.0.0.1`'e açılır (Compose ve `DATABASE_URL`). Compose şimdilik yalnızca `db` servisini içerir.
+- Veritabanı portu yalnızca `127.0.0.1`'e açılır (Compose ve `DATABASE_URL`). Compose'da `db` ve `api` servisleri vardır; `api` 8000 portunu açar (D5), db'ye iç ağdan bağlanır.
 - Tüm `fetch` çağrıları `api.js` içindedir; API'si hazır olmayan ekran SDD §5'teki örnek yanıtları birebir kullanır, veri uydurulmaz.
 - Kural/tablo/uç nokta/akış değişirse ilgili diyagramı (docs/diagrams/kaynak) da güncelle.
 
