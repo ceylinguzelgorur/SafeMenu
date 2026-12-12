@@ -14,9 +14,8 @@
   const api = window.SafeMenuApi;
   const state = window.SafeMenuState;
 
-  // W2 sayfası. Sunucunun bu sayfayı hangi adresten sunacağı app/main.py'de
-  // belirlenecek (SDD §6.1'de "/menu"); o zaman burası güncellenir.
-  const MENU_URL = "menu.html";
+  // W2 sayfası: app/static/menu/index.html, adres /menu/ (SDD §6.1).
+  const MENU_URL = "/menu/";
 
   const MSG = {
     // SDD §6.3 mesaj sözlüğü

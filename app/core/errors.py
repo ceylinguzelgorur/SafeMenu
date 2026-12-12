@@ -87,9 +87,19 @@ class UnauthenticatedError(AppError):
 
 
 def _field_name(loc: tuple[Any, ...]) -> str:
-    """('body', 'name') -> 'name'; ('query', 'status') -> 'status'; ('body',) -> 'body'."""
-    parts = [str(p) for p in loc[1:]] if len(loc) > 1 else [str(p) for p in loc]
-    return ".".join(parts)
+    """('body', 'name') -> 'name'; ('query', 'status') -> 'status'; ('body',) -> 'body'.
+
+    Liste sırası köşeli parantezle yazılır (KARARLAR §7.2):
+    ('body', 'allergens', 0, 'risk_level') -> 'allergens[0].risk_level'.
+    """
+    parts = loc[1:] if len(loc) > 1 else loc
+    name = ""
+    for p in parts:
+        if isinstance(p, int):
+            name += f"[{p}]"
+        else:
+            name += f".{p}" if name else str(p)
+    return name
 
 
 def validation_fields(exc: RequestValidationError) -> list[dict[str, str]]:

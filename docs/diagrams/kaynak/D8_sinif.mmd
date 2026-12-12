@@ -1,0 +1,254 @@
+---
+title: D8 Sınıf diyagramı (app/models, app/services, app/core/errors)
+---
+classDiagram
+  direction TB
+
+  note "Tüm modeller Base (DeclarativeBase) sınıfından türer.
+AuditLog dışındakiler TimestampMixin: created_at, updated_at.
+AuditLog CreatedAtMixin: yalnızca created_at (BR-13).
+Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
+
+  %% ---------- Modeller (app/models) ----------
+  class Category {
+    id: int
+    name: str
+    normalized_name: str
+    sort_order: int
+    is_active: bool
+    meals: list~Meal~
+  }
+  class Meal {
+    id: int
+    name: str
+    normalized_name: str
+    description: str | None
+    price: Decimal
+    image_url: str | None
+    category_id: int
+    is_available: bool
+    is_active: bool
+    category: Category
+    ingredient_links: list~MealIngredient~
+  }
+  class MealIngredient {
+    meal_id: int
+    ingredient_id: int
+    meal: Meal
+    ingredient: Ingredient
+  }
+  class Ingredient {
+    id: int
+    name: str
+    normalized_name: str
+    no_allergen_declared: bool
+    is_active: bool
+    allergen_links: list~IngredientAllergen~
+  }
+  class IngredientAllergen {
+    ingredient_id: int
+    allergen_id: int
+    risk_level: RiskLevel
+    ingredient: Ingredient
+    allergen: Allergen
+  }
+  class Allergen {
+    id: int
+    name: str
+    normalized_name: str
+    official_name: str | None
+    aliases: list~str~
+    is_regulated: bool
+    is_active: bool
+  }
+  class Admin {
+    id: int
+    email: str
+    password_hash: str
+    is_active: bool
+  }
+  class AuditLog {
+    id: int
+    admin_id: int | None
+    source: AuditSource
+    action: AuditAction
+    entity_type: EntityType
+    entity_id: int
+    entity_name: str
+    before: dict | None
+    after: dict | None
+    affected_meal_ids: list~int~ | None
+  }
+
+  class RiskLevel {
+    <<enumeration>>
+    contains
+    trace
+  }
+  class AuditSource {
+    <<enumeration>>
+    admin
+    seed
+    cli
+  }
+  class AuditAction {
+    <<enumeration>>
+    create
+    update
+    deactivate
+    activate
+    availability
+  }
+  class EntityType {
+    <<enumeration>>
+    meal
+    ingredient
+    allergen
+    category
+  }
+
+
+  Category "1" -- "0..*" Meal : category_id
+  Meal "1" *-- "1..*" MealIngredient : ingredient_links (BR-5)
+  MealIngredient "0..*" --> "1" Ingredient : ingredient_id
+  Ingredient "1" *-- "0..*" IngredientAllergen : allergen_links (BR-4)
+  IngredientAllergen "0..*" --> "1" Allergen : allergen_id
+  AuditLog "0..*" --> "0..1" Admin : admin_id (seed/cli boş)
+  IngredientAllergen ..> RiskLevel
+  AuditLog ..> AuditSource
+  AuditLog ..> AuditAction
+  AuditLog ..> EntityType
+
+  %% ---------- Servis modülleri (app/services) ----------
+  class menu {
+    <<servis modülü>>
+    list_menu(db) MenuOut
+    filter_menu(db, allergen_ids, hide_trace) MenuOut
+  }
+  class allergen_search {
+    <<servis modülü>>
+    list_public(db) list~AllergenPublic~
+    search(db, query) AllergenSearchOut
+  }
+  class meals {
+    <<servis modülü>>
+    list_admin(db, q, status) list~MealAdmin~
+    create(db, data, admin) MealAdmin
+    update(db, meal_id, data, admin) MealAdmin
+    deactivate(db, meal_id, admin) MealAdmin
+    activate(db, meal_id, admin) MealAdmin
+    set_availability(db, meal_id, is_available, admin) MealAdmin
+  }
+  class categories {
+    <<servis modülü>>
+    list_public(db) list~Category~
+    list_admin(db, status) list~CategoryAdmin~
+    create(db, data, admin) CategoryAdmin
+    update(db, category_id, data, admin) CategoryAdmin
+    deactivate(db, category_id, admin) CategoryAdmin
+    activate(db, category_id, admin) CategoryAdmin
+  }
+  class ingredients {
+    <<servis modülü>>
+    list_admin(db) list~IngredientAdmin~
+    create(db, data, admin) IngredientAdmin
+    update(db, ingredient_id, data, admin) IngredientAdmin
+    deactivate(db, ingredient_id, admin) IngredientAdmin
+    activate(db, ingredient_id, admin) IngredientAdmin
+  }
+  class allergens {
+    <<servis modülü>>
+    list_admin(db) list~AllergenAdmin~
+    create(db, data, admin) AllergenAdmin
+    update(db, allergen_id, data, admin) AllergenAdmin
+    deactivate(db, allergen_id, admin) AllergenAdmin
+    activate(db, allergen_id, admin) AllergenAdmin
+  }
+  class auth {
+    <<servis modülü>>
+    authenticate(db, email, password) Admin | None
+  }
+  class audit {
+    <<servis modülü>>
+    record(db, source, action, entity_type, entity_id, entity_name, before, after, admin_id, affected_meal_ids) AuditLog | None
+  }
+  class normalization {
+    <<servis modülü>>
+    normalize(text) str
+  }
+  class security {
+    <<core modülü>>
+    hash_password(password) str
+    verify_password(password, password_hash) bool
+    get_current_admin(db, token) Admin
+    require_origin(request) None
+  }
+
+  menu ..> Meal : yayındaki yemekler, alerjen türetme
+  allergen_search ..> Allergen
+  allergen_search ..> normalization
+  meals ..> Meal
+  meals ..> audit
+  meals ..> normalization
+  categories ..> Category
+  categories ..> audit
+  categories ..> normalization
+  ingredients ..> Ingredient
+  ingredients ..> Allergen : BR-4, pasif bağımlılık
+  ingredients ..> Meal : BR-6, affected_meal_ids
+  ingredients ..> audit
+  ingredients ..> normalization
+  allergens ..> Allergen : REGULATED
+  allergens ..> Ingredient : BR-6
+  allergens ..> audit
+  allergens ..> normalization
+  auth ..> Admin
+  auth ..> security : verify_password
+  audit ..> AuditLog : aynı işlemde ekler (BR-13)
+
+  %% ---------- Hata sınıfları (app/core/errors.py) ----------
+  class AppError {
+    status_code = 500
+    code = "INTERNAL_ERROR"
+    message: str
+    body() dict
+  }
+  class NotFoundError {
+    status_code = 404
+    code = "NOT_FOUND"
+  }
+  class ConflictError {
+    status_code = 409
+    code = "CONFLICT"
+    reason: str
+    details: list~dict~
+  }
+  class BusinessValidationError {
+    status_code = 422
+    code = "VALIDATION_ERROR"
+    fields: list~dict~
+  }
+  class ForbiddenOriginError {
+    status_code = 403
+    code = "FORBIDDEN_ORIGIN"
+  }
+  class UnauthenticatedError {
+    status_code = 401
+    code = "UNAUTHENTICATED"
+  }
+  AppError <|-- NotFoundError
+  AppError <|-- ConflictError
+  AppError <|-- BusinessValidationError
+  AppError <|-- ForbiddenOriginError
+  AppError <|-- UnauthenticatedError
+
+  note for AppError "Servisler kural ihlalinde bu sınıfları fırlatır;
+işleyici {code, message} yanıtına çevirir (409: reason + details, 422: fields).
+meals: NotFoundError, ConflictError (NAME_EXISTS, INACTIVE_DEPENDENCY),
+BusinessValidationError (unknown_reference).
+categories: NotFoundError, ConflictError (NAME_EXISTS, IN_USE).
+ingredients: NotFoundError, ConflictError (NAME_EXISTS, IN_USE, INACTIVE_DEPENDENCY),
+BusinessValidationError (BR-4, unknown_reference).
+allergens: NotFoundError, ConflictError (NAME_EXISTS, IN_USE, REGULATED).
+menu: BusinessValidationError (unknown_reference).
+security: UnauthenticatedError, ForbiddenOriginError."

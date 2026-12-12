@@ -1,5 +1,7 @@
 """Uygulama altyapısı: hata biçimi, güvenlik başlıkları, Origin, denetim kaydı."""
 
+from typing import Literal
+
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
@@ -9,6 +11,7 @@ from sqlalchemy import func, select
 from app.core.errors import (
     BusinessValidationError,
     ConflictError,
+    _field_name,
     install_error_handlers,
 )
 from app.core.headers import install_security_headers
@@ -24,6 +27,16 @@ class Body(BaseModel):
     sort_order: int = Field(ge=0)
 
 
+class Item(BaseModel):
+    allergen_id: int
+    risk_level: Literal["contains", "may_contain"]
+
+
+class NestedBody(BaseModel):
+    allergens: list[Item]
+    ids: list[int]
+
+
 @pytest.fixture
 def probe() -> TestClient:
     """Altyapıyı gerçek uç noktalardan bağımsız deneyen küçük uygulama."""
@@ -34,6 +47,10 @@ def probe() -> TestClient:
     @app.post("/api/probe", dependencies=[Depends(require_origin)])
     def create(body: Body) -> dict[str, str]:
         return {"name": body.name}
+
+    @app.post("/api/nested")
+    def nested(body: NestedBody) -> dict[str, int]:
+        return {"count": len(body.allergens)}
 
     @app.get("/api/boom")
     def boom() -> None:
@@ -74,6 +91,40 @@ def test_422_alan_ve_kural_doner_degeri_yansitmaz(probe):
     assert {"field": "sort_order", "rule": "greater_than_equal"} in body["fields"]
     assert secret not in r.text
     assert "-1" not in r.text
+
+
+def test_422_ic_ice_alan_adi_kosseli_parantezle(probe):
+    """KARARLAR §7.2: iç içe alanlar `allergens[0].allergen_id` biçimindedir."""
+    r = probe.post(
+        "/api/nested",
+        json={
+            "allergens": [
+                {"allergen_id": 1, "risk_level": "contains"},
+                {"allergen_id": 2, "risk_level": "bilinmeyen"},
+            ],
+            "ids": [1, "x"],
+        },
+    )
+    assert r.status_code == 422
+    fields = r.json()["fields"]
+    assert {"field": "allergens[1].risk_level", "rule": "literal_error"} in fields
+    assert {"field": "ids[1]", "rule": "int_parsing"} in fields
+    assert "bilinmeyen" not in r.text
+
+
+@pytest.mark.parametrize(
+    ("loc", "expected"),
+    [
+        (("body", "name"), "name"),
+        (("query", "status"), "status"),
+        (("body",), "body"),
+        (("body", "allergens", 0, "allergen_id"), "allergens[0].allergen_id"),
+        (("body", "ingredient_ids", 2), "ingredient_ids[2]"),
+        (("body", "a", 0, 1, "b"), "a[0][1].b"),
+    ],
+)
+def test_alan_adi_bicimi(loc, expected):
+    assert _field_name(loc) == expected
 
 
 def test_422_bozuk_json(probe):
@@ -216,3 +267,26 @@ def test_audit_admin_kaynakli_kayitta_admin_id_zorunlu(db):
             before=None,
             after={"name": "x"},
         )
+
+
+# --- Ön yüz (statik dosyalar, D5) ------------------------------------------------
+
+
+def test_on_yuz_ayni_adresten_ve_guvenlik_basliklariyla(plain_client):
+    r = plain_client.get("/")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "script-src 'self'" in r.headers["Content-Security-Policy"]
+    assert plain_client.get("/js/api.js").status_code == 200
+
+
+def test_on_yuz_api_404_ve_405_bicimini_bozmaz(plain_client):
+    for method, path in [
+        ("get", "/yok.html"),
+        ("post", "/api/yok"),
+        ("get", "/../.env"),
+    ]:
+        r = getattr(plain_client, method)(path)
+        assert r.status_code == 404
+        assert r.json() == {"code": "NOT_FOUND", "message": "Kayıt bulunamadı."}
+    assert plain_client.post("/health").status_code == 405

@@ -262,12 +262,12 @@ def test_filtre_ve_arama_origin_istemez(client, menu):
         ({"hide_trace": True}, "allergen_ids", "missing"),
         (
             {"allergen_ids": [0], "hide_trace": True},
-            "allergen_ids.0",
+            "allergen_ids[0]",
             "greater_than_equal",
         ),
         (
             {"allergen_ids": [2**40], "hide_trace": True},
-            "allergen_ids.0",
+            "allergen_ids[0]",
             "less_than_equal",
         ),
         ({"allergen_ids": [SUT], "hide_trace": True, "x": 1}, "x", "extra_forbidden"),

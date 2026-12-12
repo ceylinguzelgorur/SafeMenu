@@ -107,7 +107,10 @@
       ? `${allergenCount} alerjenin tamamı`
       : allergenNames.join(", ");
     const trace = hideTrace ? "gizli" : "gösteriliyor";
-    els.statusText.textContent = `Filtre aktif: ${names} · Eser miktar: ${trace}`;
+    // Seçilen kimlikler artık listede yoksa (422 unknown_reference) ad
+    // gösterilemez; boş "Filtre aktif: ·" yerine adsız yazılır.
+    const label = names ? `Filtre aktif: ${names}` : "Filtre aktif";
+    els.statusText.textContent = `${label} · Eser miktar: ${trace}`;
     els.changeLink.hidden = false;
   }
 

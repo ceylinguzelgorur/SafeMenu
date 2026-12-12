@@ -1,0 +1,11 @@
+# İmaja yalnızca çalışma için gereken dosyalar girer (Dockerfile COPY satırları).
+.env
+.env.*
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs
+tests

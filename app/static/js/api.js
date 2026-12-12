@@ -2,6 +2,9 @@
  * SafeMenu API katmanı. Sunucuyla konuşan TEK dosya (CLAUDE.md, KARARLAR §8):
  * tüm fetch çağrıları buradadır, ekran kodu fetch kullanmaz.
  *
+ * Tek istek yardımcısı (request) ve tek hata yardımcısı (apiError) vardır;
+ * müşteri, giriş ve yönetim çağrılarının hepsi bunları kullanır.
+ *
  * Sözleşme: SDD §5.9 ve KARARLAR §7. Başarılı yanıt JSON olarak döner.
  * Başarısız yanıtta fonksiyon bir Error fırlatır:
  *   err.status  HTTP durum kodu (ağ hatasında 0)
@@ -84,6 +87,23 @@
     });
   }
 
+  /* ---- Giriş (KARARLAR §7: /api/auth/*) ---- */
+
+  // 200 {email} + çerez; 401 tek mesaj, 429 hız sınırı, 422 alan boş
+  function login(email, password) {
+    return request("POST", "/api/auth/login", { email, password });
+  }
+
+  // 204; oturum yoksa da 204
+  function logout() {
+    return request("POST", "/api/auth/logout");
+  }
+
+  // 200 {email}; oturum yoksa ya da süresi dolduysa 401
+  function me() {
+    return request("GET", "/api/auth/me");
+  }
+
   window.SafeMenuApi = {
     request, // yönetim ekranlarının kendi uç noktaları için
     getAllergens,
@@ -91,5 +111,8 @@
     getCategories,
     getMeals,
     filterMeals,
+    login,
+    logout,
+    me,
   };
 })();
