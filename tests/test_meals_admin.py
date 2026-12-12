@@ -156,6 +156,30 @@ def test_bos_image_url_null_sayilir(client, db, admin, data):
     assert r.json()["image_url"] is None
 
 
+@pytest.mark.parametrize("blank", ["", "   ", "\t\n"])
+def test_bos_description_null_sayilir(client, db, admin, data, blank):
+    """KARARLAR v0.8 §7.1: isteğe bağlı metin boşsa null saklanır ve döner."""
+    cat, marul, *_ = data
+    r = client.post(ADMIN, json=_payload(cat, marul, description=blank))
+    assert r.status_code == 201
+    assert r.json()["description"] is None
+    assert db.get(Meal, r.json()["id"]).description is None
+    assert _audits(db)[-1].after["description"] is None
+
+
+def test_bos_description_degisiklik_sayilmaz(client, db, admin, data):
+    """null açıklamalı yemeğe "  " göndermek değişiklik değildir: denetim kaydı yok."""
+    cat, marul, *_ = data
+    meal_id = client.post(ADMIN, json=_payload(cat, marul, description=None)).json()[
+        "id"
+    ]
+    before = len(_audits(db))
+    r = client.put(f"{ADMIN}/{meal_id}", json=_payload(cat, marul, description="  "))
+    assert r.status_code == 200
+    assert r.json()["description"] is None
+    assert len(_audits(db)) == before
+
+
 def test_ayni_normalize_ad_409_name_exists(client, db, admin, data):
     cat, marul, *_ = data
     existing = _meal(db, cat, "Izgara Tavuk Salata", [marul], is_active=False)

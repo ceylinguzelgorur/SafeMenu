@@ -16,6 +16,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from app.schemas.allergen import AllergenRef
+from app.schemas.text import empty_to_none
 
 MAX_FILTER_ALLERGENS = 50
 # Kimlik sütunları Postgres INTEGER; sınır dışı değer veritabanına gitmeden 422 alır.
@@ -85,19 +86,14 @@ class MealFilterIn(BaseModel):
 # --- Yönetim: yemek (KARARLAR §7.3, §7.4) --------------------------------------------
 
 
-def _empty_to_none(value: object) -> object:
-    """image_url: kırpıldıktan sonra boş metin null sayılır (§7.1)."""
-    if isinstance(value, str) and not value.strip():
-        return None
-    return value
-
-
 MealName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
 ]
 MealDescription = Annotated[
     str, StringConstraints(strip_whitespace=True, max_length=500)
 ]
+# Boş ya da yalnızca boşluk null sayılır (§7.1).
+OptionalDescription = Annotated[MealDescription | None, BeforeValidator(empty_to_none)]
 # BR-12: yalnızca https:// ile başlayan adres.
 ImageUrl = Annotated[
     str,
@@ -112,11 +108,11 @@ class MealIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: MealName = Field(examples=["Izgara Tavuk Salata"])
-    description: MealDescription | None = Field(
+    description: OptionalDescription = Field(
         default=None, examples=["Tavuklu ve marullu taze salata"]
     )
     price: MealPrice = Field(examples=["250.00"])
-    image_url: Annotated[ImageUrl | None, BeforeValidator(_empty_to_none)] = Field(
+    image_url: Annotated[ImageUrl | None, BeforeValidator(empty_to_none)] = Field(
         default=None, examples=[None]
     )
     category_id: DbId = Field(examples=[1])

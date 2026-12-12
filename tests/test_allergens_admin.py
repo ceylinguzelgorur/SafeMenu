@@ -245,6 +245,35 @@ def test_yonetmelik_alerjeninin_adi_degismez_409_regulated(
     assert _audits(db) == []
 
 
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_bos_resmi_ad_null_sayilir(client, db, admin, blank):
+    """KARARLAR v0.8 §7.1: isteğe bağlı metin boşsa null saklanır ve döner."""
+    r = client.post(ADMIN, json={"name": "Kivi", "official_name": blank, "aliases": []})
+    assert r.status_code == 201
+    assert r.json()["official_name"] is None
+    assert db.get(Allergen, r.json()["id"]).official_name is None
+    assert _audits(db)[-1].after["official_name"] is None
+
+
+def test_bos_resmi_ad_degisiklik_sayilmaz(client, db, admin):
+    kivi = _allergen(db, "Kivi")
+    r = client.put(
+        f"{ADMIN}/{kivi.id}", json={"name": "Kivi", "official_name": " ", "aliases": []}
+    )
+    assert r.status_code == 200
+    assert _audits(db) == []
+
+
+def test_yonetmelik_alerjeninde_bos_resmi_ad_409_regulated(client, db, admin, sut):
+    """Boş resmî ad null'dır; yönetmelik alerjeninde resmî adı silmek değişikliktir."""
+    r = client.put(
+        f"{ADMIN}/{sut.id}",
+        json={"name": "Süt", "official_name": "  ", "aliases": ["laktoz"]},
+    )
+    assert r.status_code == 409
+    assert r.json()["reason"] == "REGULATED"
+
+
 def test_ek_alerjenin_adi_degisir(client, db, admin):
     kivi = _allergen(db, "Kivi")
     r = client.put(f"{ADMIN}/{kivi.id}", json={"name": "Kivi meyvesi", "aliases": []})
