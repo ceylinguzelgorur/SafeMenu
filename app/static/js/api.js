@@ -1,8 +1,9 @@
 /*
  * SafeMenu API katmanı. Sunucuyla konuşan tek dosya (CLAUDE.md, KARARLAR §8).
  *
- * Sprint 1: Uç noktalar henüz main'de yok, bu yüzden fonksiyonlar aşağıdaki
- * ÖRNEK VERİYİ döndürür. Sprint 2'de her fonksiyonun gövdesi gerçek fetch
+ * Müşteri fonksiyonları (getAllergens, searchAllergens) şimdilik aşağıdaki
+ * ÖRNEK VERİYİ döndürür; gerçek API'ye feat/customer-ui-real-api dalında geçer.
+ * Giriş fonksiyonları (login, logout, me) gerçek sunucuya gider. Sprint 2'de her fonksiyonun gövdesi gerçek fetch
  * çağrısıyla değişecek; adlar, parametreler ve dönen biçim aynı kalacağı için
  * ekran kodu (w1.js) değişmez.
  *
@@ -116,8 +117,72 @@
     return answer({ matches });
   }
 
+  /* ---- Gerçek sunucu çağrıları ---- */
+
+  // Ortak istek yardımcısı. Çerez aynı adresten otomatik gider (HttpOnly,
+  // JavaScript okuyamaz). Hata: {status, code, message, fields, reason, details}.
+  async function request(method, path, body) {
+    const options = { method, credentials: "same-origin", headers: {} };
+    if (body !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+      response = await fetch(path, options);
+    } catch (networkError) {
+      throw httpError(0, null);
+    }
+    if (response.status === 204) {
+      return null;
+    }
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (parseError) {
+      data = null;
+    }
+    if (!response.ok) {
+      throw httpError(response.status, data);
+    }
+    return data;
+  }
+
+  function httpError(status, data) {
+    const body = data && typeof data === "object" ? data : {};
+    const err = new Error(body.message || `HTTP ${status}`);
+    err.status = status;
+    err.code = body.code || (status === 0 ? "NETWORK_ERROR" : `HTTP_${status}`);
+    err.fields = Array.isArray(body.fields) ? body.fields : [];
+    err.reason = body.reason || null;
+    err.details = Array.isArray(body.details) ? body.details : [];
+    return err;
+  }
+
+  /* ---- Giriş (KARARLAR §7: /api/auth/*) ---- */
+
+  // 200 {email} + çerez; 401 tek mesaj, 429 hız sınırı, 422 alan boş
+  function login(email, password) {
+    return request("POST", "/api/auth/login", { email, password });
+  }
+
+  // 204; oturum yoksa da 204
+  function logout() {
+    return request("POST", "/api/auth/logout");
+  }
+
+  // 200 {email}; oturum yoksa ya da süresi dolduysa 401
+  function me() {
+    return request("GET", "/api/auth/me");
+  }
+
   window.SafeMenuApi = {
+    request,
     getAllergens,
     searchAllergens,
+    login,
+    logout,
+    me,
   };
 })();

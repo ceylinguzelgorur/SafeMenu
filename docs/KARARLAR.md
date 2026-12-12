@@ -1,6 +1,6 @@
 # SafeMenu: Karar Özeti (KARARLAR.md)
 
-**Sürüm:** v0.8 (§7.1 isteğe bağlı boş metin `null`; v0.6: §7 API sözleşmesine ayrıntı kuralları eklendi, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-12 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
+**Sürüm:** v0.8 (§7.1 isteğe bağlı boş metin `null`; v0.7: §8 ekran genişlikleri; v0.6: §7 API sözleşmesine ayrıntı kuralları, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-12 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
 
 Bu dosya projedeki **tüm kararların tek kaynağıdır**. SRS, SDD, `CLAUDE.md`, API ve test senaryoları buradan türetilir.
 Bir karar değişecekse **önce bu dosya** güncellenir (değişiklik günlüğüne yazılır), sonra doküman ve kod.
@@ -316,6 +316,15 @@ Yemek kaydederken kategori ya da malzeme yoksa 422 `unknown_reference`. Yemek ak
 
 **Ekran kuralları (özet):** Menüde durum çubuğu her zaman görünür ("Filtre aktif: … · Eser miktar: gizli/gösteriliyor" ya da "Filtre yok, tüm menü gösteriliyor"). Boş sonuçta "Filtreyi değiştir" düğmesi. Menüde sepet, sipariş, arama ve garson çağırma yoktur. Admin kabuğu: Yemekler, Malzemeler, Kategoriler, Alerjenler, Geçmiş, Çıkış. "Şifremi unuttum" ve kayıt yoktur. Giriş hız sınırında (429) önerilen mesaj: "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin." (SRS'e eklenecek). Yemek formunda malzeme seçimi aramalı çoklu seçimdir, alerjen önizlemesi salt okunurdur ve `preview-allergens` uç noktasından gelir (tarayıcı hesaplamaz).
 
+**Ekran genişlikleri (v0.7):** Her ekran üç genişlikte düzgün görünür ve kullanılabilir: **375 px** (telefon), **768 px** (tablet), **1280 px** (masaüstü). Düzen tek ortak CSS dosyasındaki (`app/static/css/style.css`) genişlik kurallarıyla (media query) sağlanır; ekrana özel ayrı sayfa ya da ayrı "masaüstü sürümü" yapılmaz.
+
+| Ekranlar | Öncelik | Telefonda (375 px) | Masaüstünde (1280 px) |
+|---|---|---|---|
+| Müşteri (W1, W2) | Telefon öncelikli | İki sütunlu alerjen kartları, alt düğme çubuğu sabit | Sayfa genişler (en çok ~960 px, ortalı); alerjen kartları ve yemekler 3-4 sütunlu ızgara |
+| Admin (W3-W8) | Masaüstü öncelikli | Kullanılabilir: tablolar kart görünümüne geçer ya da yatay kayar, formlar tek sütun, menü daralır; yatay taşma (tüm sayfanın yana kayması) yoktur. **W4 yemek listesi telefonda karttır, yatay kaymaz:** Stok switch'i her kartta görünür ve tek dokunuşla değişir (personel bir yemeği bilgisayara geçmeden telefondan Tükendi yapar) | Tablo ve form tam genişlikte |
+
+Dokunma hedefleri en az 48 px'tir (`--tap`). Her ekran PR'ı üç genişliğin ekran görüntüsünü içerir; işlevsel test (Elif) üç genişlikte yapılır. Sprint 4'teki "mobil uyum" işi bu kurala göre yapılmış ekranların son kontrolüdür.
+
 **Ön yüz verisi (API'den gidilir):** API'si henüz hazır olmayan ekran, SDD §5'teki örnek yanıtları **birebir** kopyalayarak çalışır; örnek veri yalnızca `api.js`'te durur ve uydurulmaz. Uç nokta birleşince `api.js`'teki örnek gerçek `fetch` çağrısıyla değiştirilir, ekran kodu değişmez.
 
 ## 9. Güvenlik ve yapılandırma
@@ -399,7 +408,7 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 - Her sprint sonunda **ayrı Test Raporu** yazılır (Sprint 1-4). Raporlar SDD'deki bu stratejiye atıf yapar.
 - **Kimse kendi işini tek başına test etmez.** Ceylin'in işini Elif test eder. Elif'in işini Ceylin (kritik kurallar) veya Fatma (Postman ve ekranlar üzerinden) test eder. Fatma'nın işini Ceylin (güvenlik/XSS) ve Elif (işlevsel) test eder.
 - Tarayıcı matrisinde yalnızca gerçekten denenenler yazılır; denenmeyen "test edilmedi" olarak raporlanır.
-- Ekran görüntüsü kanıtı: UI ve kabul testlerinde zorunlu (`docs/evidence/TC-ID_tarih.png`, çerez/token görünmemeli).
+- Ekran görüntüsü kanıtı: UI ve kabul testlerinde zorunlu (`docs/evidence/TC-ID_tarih.png`, çerez/token görünmemeli). UI testleri 375, 768 ve 1280 px genişlikte yapılır (§8, ekran genişlikleri).
 
 ## 13. Süreç ve kalite kontrolleri
 
@@ -482,6 +491,7 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | AM-7 | Yemek sırası kararının (ekleme sırası) onayı | Ceylin |
 | AM-8 | SDD §5.6-5.10'u bu dosyanın §7.1-7.5'iyle birebir aynı yapmak; SDD §3.1 ve §10.1'e §4 fiziksel adlar ve §9 port notunu işlemek (Word) | Ceylin |
 | AM-9 | D5 (Deployment) diyagramında "port bilgisayara açılmaz" ifadesini "yalnızca 127.0.0.1'e açılır" yapmak (kaynak + PNG) | Elif |
+| AM-10 | ~~SRS kullanılabilirlik gereksinimlerine (NFR-U) ve SDD §6'ya §8 ekran genişliklerini işlemek~~ **Yapıldı (v0.7):** SDD §6 giriş ve W4; SRS kullanıcı özellikleri (admin), ekran cümlesi, NFR-U1 (üç genişlik, W4 telefonda tek dokunuşla stok), NFR-U2 dokunma hedefi 48 px | Ceylin |
 
 ## 18. Değişiklik günlüğü
 
@@ -493,4 +503,5 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | 2026-12-01 | v0.4 | Üç takım üyesi §5 (iş kuralları) ve §7 (API sözleşmesi) için onay verdi: §5 onaylandı, §7 donduruldu. §14 (takım ve plan) ve SRS §7.1 (sorumluluk) ekip görüşmesi için açık bırakıldı. |
 | 2026-12-01 | v0.5 | §14 yeniden düzenlendi: yük dengelendi (`preview-allergens` Elif'e, W7 ve admin kabuğu Sprint 2'ye, D8 Sprint 3'e), "arka uç önce, ekran sonra" sıra kuralı eklendi, kesme sırasına Postman eklendi. §12 test eden kuralı Fatma'yı kapsayacak şekilde genişledi. SRS §7.1 buna göre güncellenecek. |
 | 2026-12-02 | v0.6 | §7'ye ayrıntı kuralları eklendi (§7.1-7.5): başarı kodları, istek ve yanıt nesneleri, 409 `reason` ve `details` biçimi, 422 `fields` biçimi ve özel yakalayıcı, admin gövdeleri, denetim `before`/`after` içeriği, `openapi.json` üretimi. Yeni alanlar: 409 `reason`, 422 `fields`, `details[].entity_type` ve `is_active`, admin nesnelerinde `active_meal_count`. Yeni kod: 405 `METHOD_NOT_ALLOWED`. Alan sahipleri ekibe bildirilecek. Ayrıca: `rule` değerleri Pydantic hata türü adları ve iş kuralı kodları (`BR-4`, `BR-5`); oluşturma ve güncellemede pasif bağımlılık 409 `INACTIVE_DEPENDENCY`; Origin kontrolü giriş ve çıkışı da kapsar; filtrede `allergen_ids` tekilleştirilir (en çok 50); denetim tarih sınırı Postgres'te hesaplanır; `rule` listesi kapalı (Pydantic türleri, `BR-4`, `BR-5`, `unknown_reference`, `duplicate`, `invalid_range`), `duplicate` yalnızca admin gövdelerinde. §4 fiziksel tablo adları ve uzunluklar. §8 wireframe dosya adları v2'ye çevrildi, ön yüz verisi kuralı eklendi. §9 port yalnızca 127.0.0.1, `POSTGRES_*` değişkenleri. §14 Docker Ceylin'e geçti, Compose yalnızca `db`. AM-8, AM-9 eklendi. |
+| 2026-12-10 | v0.7 | §8'e ekran genişlikleri kuralı eklendi: her ekran 375 / 768 / 1280 px'te düzgün ve kullanılabilir; müşteri ekranları telefon öncelikli (masaüstünde genişler), admin ekranları masaüstü öncelikli ama telefonda kullanılabilir; tek ortak CSS, ayrı masaüstü sürümü yok. Neden: W1 masaüstünde 480 px dar sütun kalıyordu ve admin ekranlarının telefonda kullanımı tanımlı değildi. §12 UI testleri üç genişlikte. Sprint 4 "mobil uyum" son kontrole dönüştü. W4 telefonda kart görünümü, Stok switch'i tek dokunuşla (personel telefondan Tükendi yapar). SDD §6 giriş cümlesi ve W4 satırı, SRS ekran cümlesi, NFR-U1 ve NFR-U2 (dokunma hedefi 44 → 48 px) buna göre güncellendi; AM-10 kapandı. API, veri modeli ve iş kuralları değişmedi. |
 | 2026-12-12 | v0.8 | §7.1 Biçim: isteğe bağlı metin alanları (`description`, `image_url`, `official_name`) kırpıldıktan sonra boşsa `null` sayılır; önceden yalnızca `image_url` için yazılıydı (Elif'in #18 ve #33 bulguları). Alan sınırlarına `official_name` ≤ 300 eklendi (§4'teki uzunluk). Kod buna uyduruldu; sözleşmede alan ya da kod değişmedi. SDD §5 yansıması AM-8 ile. |
