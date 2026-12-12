@@ -44,7 +44,16 @@ def _to_admin(db: Session, category: Category) -> CategoryAdmin:
 
 
 def _snapshot(admin_obj: CategoryAdmin) -> dict:
-    return admin_obj.model_dump(mode="json")
+    """Denetim kaydı için saklanan alanlar (§7.3); seed'deki anlık görüntüyle aynı biçim.
+
+    `active_meal_count` hesaplanmış alandır, anlık görüntüye girmez.
+    """
+    return {
+        "id": admin_obj.id,
+        "name": admin_obj.name,
+        "sort_order": admin_obj.sort_order,
+        "is_active": admin_obj.is_active,
+    }
 
 
 def _get(db: Session, category_id: int) -> Category:

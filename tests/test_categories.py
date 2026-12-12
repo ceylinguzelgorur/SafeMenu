@@ -93,7 +93,8 @@ def test_olusturma_201_normalize_ve_denetim(client, db, admin):
     )
     assert log.admin_id == admin.id
     assert log.before is None
-    assert log.after == body
+    # §7.3: yalnızca saklanan alanlar (+ id); hesaplanmış active_meal_count yok.
+    assert log.after == {k: v for k, v in body.items() if k != "active_meal_count"}
 
 
 def test_ayni_normalize_ad_409_name_exists(client, db, admin):
@@ -224,7 +225,32 @@ def test_pasife_alma_ve_geri_acma(client, db, admin):
     r = client.post(f"{ADMIN}/{c.id}/activate")
     assert r.status_code == 200
     assert r.json()["is_active"] is True
-    assert [log.action.value for log in _audits(db)] == ["deactivate", "activate"]
+    logs = _audits(db)
+    assert [log.action.value for log in logs] == ["deactivate", "activate"]
+    assert logs[0].before == {
+        "id": c.id,
+        "name": "Tatlılar",
+        "sort_order": 0,
+        "is_active": True,
+    }
+    assert logs[0].after == {**logs[0].before, "is_active": False}
+
+
+def test_denetim_anlik_goruntusu_seed_ile_ayni_bicimde(client, db, admin):
+    """§7.3: kategori anlık görüntüsü seed'dekiyle aynı anahtarları taşır."""
+    from app.seed import _category_snapshot
+
+    c = _category(db, "Tatlılar", sort_order=2)
+    _meal(db, c, "Sütlaç")  # active_meal_count = 1 olsa da kayda girmez
+    r = client.put(f"{ADMIN}/{c.id}", json={"name": "Tatlılar", "sort_order": 4})
+    assert r.status_code == 200
+    assert r.json()["active_meal_count"] == 1
+    [log] = _audits(db)
+    db.refresh(c)
+    assert log.after == _category_snapshot(c)
+    assert (
+        set(log.before) == set(log.after) == {"id", "name", "sort_order", "is_active"}
+    )
 
 
 def test_zaten_pasif_ya_da_aktifse_200_ve_denetim_yok(client, db, admin):
