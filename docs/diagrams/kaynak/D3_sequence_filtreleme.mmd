@@ -9,7 +9,8 @@ sequenceDiagram
   Note over M,DB: A. Alerjen arama (isteğe bağlı, FR-1.4, 1.5)
   M->>B: Arama kutusuna terim yazar (en az 2 karakter)
   B->>R: POST /api/allergens/search {query}
-  R->>S: Arama isteği iletilir
+  R->>R: Şema: kırpılmış sorgu 2-60 karakter (değilse 422)
+  R->>S: Arama isteği iletilir (terim loglanmaz, BR-11)
   S->>DB: Aktif alerjenler (ad, eş anlamlılar)
   DB-->>S: Alerjen satırları
   S->>S: Sorgu ve adlar normalize edilir, kelime başı eşleşmesi
@@ -30,22 +31,32 @@ sequenceDiagram
   else n ≥ 1
     M->>B: "Menüyü Filtrele (n)"
     B->>R: POST /api/meals/filter {allergen_ids, hide_trace}
-    R->>S: Filtre isteği iletilir
-    alt Boş liste, bilinmeyen ya da pasif alerjen kimliği
-      R-->>B: 422 VALIDATION_ERROR (istek gövdesi yansıtılmaz)
-    else geçerli istek
-      S->>DB: Yayın koşullarını sağlayan yemekler (BR-3)<br/>seçilen alerjeni İÇERENLER elenir<br/>switch açıksa ESER kayıtlılar da elenir
-      DB-->>S: Kalan yemekler, malzemeleri, seçilenler için eser kayıtları
-      opt Switch kapalı (hide_trace = false)
-        S->>S: Eser kaydı olan yemeklere trace_allergens eklenir (yalnızca seçilenler)
-      end
-      S->>S: is_safe hesaplanır (BR-8): eser kaydı yok ve yemek stokta
-      S-->>R: yemek listesi
-      R-->>B: 200 {generated_at, meals[]} (Cache-Control: no-store)
-      alt meals boş
-        B-->>M: "Seçimlerinize uygun yemek bulunamadı." + Filtreyi değiştir
-      else
-        B-->>M: Menü: ✓ Güvenli (is_safe = true), eser etiketi, Tükendi gri
+    R->>R: Şema: tekrar eden kimlikler sessizce tekilleştirilir, sonra 1-50 öğe
+    alt Şema hatası (boş liste, 50'den fazla, eksik alan)
+      R-->>B: 422 VALIDATION_ERROR (fields, gönderilen değer yansıtılmaz)
+    else şema geçerli
+      R->>S: Filtre isteği iletilir (seçim loglanmaz, BR-14)
+      S->>DB: Seçilen kimlikler aktif alerjen mi?
+      DB-->>S: Aktif kimlikler
+      alt Bilinmeyen ya da pasif kimlik
+        S-->>R: unknown_reference
+        R-->>B: 422 VALIDATION_ERROR {field: allergen_ids, rule: unknown_reference}
+        B-->>M: "Alerjen listesi güncellendi, lütfen yeniden seçin" (W1'e dönülür)
+      else kimlikler geçerli
+        S->>DB: Yayın koşullarını sağlayan yemekler (BR-3)<br/>seçilen alerjeni İÇERENLER elenir<br/>switch açıksa ESER kayıtlılar da elenir<br/>(tek sorgu, NOT EXISTS)
+        DB-->>S: Kalan yemekler ve malzeme adları
+        opt Switch kapalı (hide_trace = false)
+          S->>DB: Kalan yemeklerde SEÇİLEN alerjenlerin eser kayıtları (BR-9)
+          DB-->>S: trace_allergens
+        end
+        S->>S: is_safe hesaplanır (BR-8): eser kaydı yok ve yemek stokta
+        S-->>R: yemek listesi
+        R-->>B: 200 {generated_at, meals[]} (Cache-Control: no-store)
+        alt meals boş
+          B-->>M: "Seçimlerinize uygun yemek bulunamadı." + Filtreyi değiştir
+        else
+          B-->>M: Menü: ✓ Güvenli (is_safe = true), eser etiketi, Tükendi gri
+        end
       end
     end
   end
