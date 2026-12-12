@@ -1,0 +1,35 @@
+stateDiagram-v2
+  direction TB
+
+  state "Aktif · Stokta<br/>Menüde listelenir; filtrede<br/>✓ Güvenli rozeti alabilir (BR-8)" as AS
+  state "Aktif · Tükendi<br/>Menüde gri listelenir, rozetsiz (BR-8)" as AT
+  state "Pasif · Stokta<br/>Müşteriye gösterilmez" as PS
+  state "Pasif · Tükendi<br/>Müşteriye gösterilmez" as PT
+
+  [*] --> AS : POST /api/admin/meals<br/>en az 1 malzeme (BR-5, değilse 422)<br/>kategori ve malzemeler aktif (BR-7, değilse 409)
+
+  AS --> AT : PATCH availability {false}
+  AT --> AS : PATCH availability {true}
+  PS --> PT : PATCH availability {false}
+  PT --> PS : PATCH availability {true}
+
+  AS --> PS : POST deactivate (engel yok)
+  AT --> PT : POST deactivate (engel yok)
+  PS --> AS : POST activate [kategori ve tüm malzemeler aktif] (BR-7)
+  PT --> AT : POST activate [kategori ve tüm malzemeler aktif] (BR-7)
+
+  note right of PT
+    activate sırasında kategori ya da bir malzeme
+    pasifse 409 INACTIVE_DEPENDENCY: yemek pasif
+    kalır (BR-7). Stok bilgisi pasifken de değişir
+    ve aktifleşince aynen geçerli olur.
+  end note
+
+  note left of AS
+    Yayın koşulu (BR-3, fail-closed): aktif yemek
+    yalnızca kategorisi aktif, en az 1 malzemesi var,
+    tüm malzemeleri aktif ve her malzemede alerjen
+    bilgisi tamam (BR-4) ise listelenir. BR-6 bu
+    bağımlılıkların pasife alınmasını engeller; koşul
+    yine de her menü sorgusunda denetlenir.
+  end note

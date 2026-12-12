@@ -70,7 +70,7 @@ def test_reference_creates_admin_with_bcrypt_and_lowercase_email(db):
 
 def test_reference_writes_seed_audit_logs(db):
     _reference(db)
-    logs = list(db.scalars(select(AuditLog)))
+    logs = list(db.scalars(select(AuditLog).order_by(AuditLog.id)))
     assert len(logs) == len(REF["allergens"])  # admin için denetim kaydı yok
     assert all(log.source is AuditSource.SEED for log in logs)
     assert all(log.action is AuditAction.CREATE for log in logs)
