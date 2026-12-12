@@ -400,6 +400,224 @@ input {
   transform: rotate(45deg) scale(1);
 }
 
+/* ---------- W2: menü ---------- */
+/* Kart sayısı ekrana değil sayfanın gerçek genişliğine göre: telefonda 1, sayfa
+   genişleyince (KARARLAR §8) 2-3 sütun. Ayrı medya kuralı gerekmez. */
+.menu-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--side));
+  padding: 20px var(--side) 18px;
+  border-radius: 0 0 24px 24px;
+  background: var(--night);
+  color: #ffffff;
+}
+
+.menu-brand {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Durum çubuğu (NFR-U3): her zaman görünür. */
+.filter-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: rgb(255 255 255 / 0.1);
+  font-size: 0.9375rem;
+}
+
+.filter-change {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--saffron);
+  color: var(--night);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.notice-warning {
+  background: var(--warning-bg);
+  color: #5c4400;
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Kategori sekmeleri: telefonda yana kayar. */
+.tabs {
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-list {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+}
+
+.tab {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--night);
+  color: #ffffff;
+}
+
+.meal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: 12px;
+}
+
+.meal {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--mist);
+}
+
+.meal-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--paper);
+}
+
+.meal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meal-photo-icon {
+  font-size: 2.25rem;
+}
+
+.meal-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.meal-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.meal-ingredients {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.meal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.meal-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rozet ve etiketler renk + ikon/yazı ile (NFR-U2), yalnızca sunucunun değerinden. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.badge-safe {
+  background: #dcf3e4;
+  color: var(--safe);
+}
+
+.badge-trace {
+  background: #fde9d4;
+  color: #8a3f00;
+}
+
+.badge-soldout {
+  background: #e7e8ec;
+  color: var(--soldout);
+}
+
+/* Tükendi: listelenir, gri, rozetsiz (BR-8). */
+.meal.is-soldout {
+  opacity: 0.6;
+}
+
+.meal.is-soldout .meal-photo {
+  filter: grayscale(1);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+}
+
+.menu-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.menu-time .btn {
+  min-height: var(--tap);
+}
+
 /* ---------- Anahtar (switch) ---------- */
 .switch-row {
   display: flex;
