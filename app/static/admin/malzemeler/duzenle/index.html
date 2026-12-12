@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Malzeme · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w5-form.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <a class="back-link" href="/admin/malzemeler/">← Malzemeler</a>
+      <h1 id="form-title">Yeni malzeme</h1>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+
+      <form class="ingredient-form" id="ingredient-form" novalidate hidden>
+        <div class="field">
+          <label for="name">Ad</label>
+          <input type="text" id="name" name="name" maxlength="80" autocomplete="off" required aria-describedby="name-error">
+          <p class="field-error" id="name-error" hidden></p>
+        </div>
+
+        <fieldset class="allergen-matrix" id="matrix" aria-describedby="matrix-error">
+          <legend>Alerjenler</legend>
+          <p class="field-hint">Her alerjen için Yok, İçerir ya da Eser miktar seçin.</p>
+          <p class="field-error matrix-error" id="matrix-error" role="alert" hidden></p>
+          <div class="matrix-head" aria-hidden="true">
+            <span>Alerjen</span><span>Yok</span><span>İçerir</span><span>Eser miktar</span>
+          </div>
+          <div class="matrix-rows" id="matrix-rows"></div>
+        </fieldset>
+
+        <label class="none-declared" for="no-allergen">
+          <input type="checkbox" id="no-allergen">
+          <span>Bu malzeme alerjen içermez (açık onay)</span>
+        </label>
+
+        <p class="usage-line" id="usage-line"></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="save-btn">Kaydet</button>
+          <a class="btn btn-quiet" href="/admin/malzemeler/">İptal</a>
+          <button type="button" class="btn btn-danger-quiet" id="toggle-btn" hidden>Pasife al</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <dialog class="modal" id="blocked-dialog" aria-labelledby="blocked-title">
+    <h2 id="blocked-title">⚠ Pasife Alınamıyor</h2>
+    <p id="blocked-text"></p>
+    <form method="dialog">
+      <button class="btn btn-quiet btn-small" value="ok">Tamam</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="dependency-dialog" aria-labelledby="dependency-title">
+    <h2 id="dependency-title">⚠ Pasif alerjen</h2>
+    <p id="dependency-text"></p>
+    <form method="dialog">
+      <button class="btn btn-quiet btn-small" value="ok">Tamam</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="reopen-dialog" aria-labelledby="reopen-title">
+    <h2 id="reopen-title">Bu adla pasif bir malzeme var. Geri açılsın mı?</h2>
+    <p id="reopen-name"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn btn-quiet btn-small" value="no">Vazgeç</button>
+      <button class="btn btn-primary btn-small" value="yes">Geri aç</button>
+    </form>
+  </dialog>
+</body>
+</html>
