@@ -83,13 +83,8 @@
     if (trace.length > 0) {
       box.append(el("span", "a-chip a-chip-trace", `Eser: ${trace.join(", ")}`));
     }
-    if (ingredient.allergens.length === 0) {
-      box.append(
-        ingredient.no_allergen_declared
-          ? el("span", "a-chip a-chip-none", "Alerjen içermez")
-          // BR-4 ihlali (eski/eksik veri): menüde gösterilmez (BR-3), burada uyarı
-          : el("span", "a-chip a-chip-missing", "⚠ Bilgi eksik")
-      );
+    if (ingredient.allergens.length === 0 && ingredient.no_allergen_declared) {
+      box.append(el("span", "a-chip a-chip-none", "Alerjen içermez"));
     }
     return box;
   }

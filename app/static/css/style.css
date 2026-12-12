@@ -1103,11 +1103,6 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   color: var(--safe);
 }
 
-.a-chip-missing {
-  background: var(--warning-bg);
-  color: #5c4400;
-}
-
 .data-table td.cell-name {
   font-weight: 600;
 }
