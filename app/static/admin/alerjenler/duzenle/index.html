@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Alerjen · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w6-form.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <a class="back-link" href="/admin/alerjenler/">← Alerjenler</a>
+      <h1 id="form-title">Yeni alerjen</h1>
+      <p class="type-line" id="type-line" hidden></p>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+
+      <form class="allergen-form" id="allergen-form" novalidate hidden>
+        <p class="notice notice-warning" id="regulated-note" hidden>
+          Yönetmelik alerjeninin adı değiştirilemez ve pasife alınamaz; yalnızca eş anlamlıları düzenlenir.
+        </p>
+        <p class="notice notice-warning" id="new-note" hidden>
+          Yeni alerjen ek alerjendir. Kaydettikten sonra mevcut malzemeleri bu alerjen için gözden geçirin; sistem hiçbir malzemeyi kendiliğinden "içerir" saymaz.
+        </p>
+
+        <div class="field">
+          <label for="name">Ad</label>
+          <input type="text" id="name" maxlength="60" autocomplete="off" required aria-describedby="name-error">
+          <p class="field-error" id="name-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="official-name" id="official-label">Resmî ad <span class="field-optional">(isteğe bağlı)</span></label>
+          <textarea id="official-name" rows="2" maxlength="300" aria-describedby="official-error"></textarea>
+          <p class="field-error" id="official-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="alias-input">Eş anlamlılar</label>
+          <p class="field-hint" id="alias-hint">Yazıp Enter'a basın. Arama kelime başında eşleşir; ı/i, ğ/g farkı yok sayılır.</p>
+          <div class="tag-input" id="tag-input">
+            <ul class="tag-list" id="tag-list" aria-label="Eklenen eş anlamlılar"></ul>
+            <input type="text" id="alias-input" maxlength="40" autocomplete="off" placeholder="Eş anlamlı ekle…" aria-describedby="alias-hint alias-error">
+          </div>
+          <p class="field-error" id="alias-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="save-btn">Kaydet</button>
+          <a class="btn btn-quiet" href="/admin/alerjenler/">İptal</a>
+          <button type="button" class="btn btn-danger-quiet" id="toggle-btn" hidden>Pasife al</button>
+        </div>
+        <p class="field-hint toggle-hint" id="toggle-hint" hidden>▲ Yönetmelik alerjeni pasife alınamaz.</p>
+      </form>
+    </main>
+  </div>
+
+  <dialog class="modal" id="blocked-dialog" aria-labelledby="blocked-title">
+    <h2 id="blocked-title">⚠ Pasife Alınamıyor</h2>
+    <p id="blocked-text"></p>
+    <form method="dialog">
+      <button class="btn btn-quiet btn-small" value="ok">Tamam</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="reopen-dialog" aria-labelledby="reopen-title">
+    <h2 id="reopen-title">Bu adla pasif bir alerjen var. Geri açılsın mı?</h2>
+    <p id="reopen-name"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn btn-quiet btn-small" value="no">Vazgeç</button>
+      <button class="btn btn-primary btn-small" value="yes">Geri aç</button>
+    </form>
+  </dialog>
+</body>
+</html>
