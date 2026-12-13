@@ -169,6 +169,26 @@
     return request("GET", "/api/admin/allergens");
   }
 
+  // body: {name, official_name, aliases[]}. Yeni alerjen her zaman ek alerjendir.
+  // 201; 422 (ad, aliases), 409 NAME_EXISTS
+  function adminCreateAllergen(body) {
+    return request("POST", "/api/admin/allergens", body);
+  }
+
+  // Yönetmelik alerjeninde ad ve resmî ad aynen geri gönderilir; farklıysa 409 REGULATED.
+  function adminUpdateAllergen(id, body) {
+    return request("PUT", `/api/admin/allergens/${encodeURIComponent(id)}`, body);
+  }
+
+  // 409 REGULATED (yönetmelik) ya da IN_USE (details: aktif malzemeler, BR-6)
+  function adminDeactivateAllergen(id) {
+    return request("POST", `/api/admin/allergens/${encodeURIComponent(id)}/deactivate`);
+  }
+
+  function adminActivateAllergen(id) {
+    return request("POST", `/api/admin/allergens/${encodeURIComponent(id)}/activate`);
+  }
+
   window.SafeMenuApi = {
     request, // yönetim ekranlarının kendi uç noktaları için
     getAllergens,
@@ -185,6 +205,10 @@
     adminDeactivateIngredient,
     adminActivateIngredient,
     adminListAllergens,
+    adminCreateAllergen,
+    adminUpdateAllergen,
+    adminDeactivateAllergen,
+    adminActivateAllergen,
     adminListCategories,
     adminCreateCategory,
     adminUpdateCategory,

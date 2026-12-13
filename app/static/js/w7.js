@@ -89,10 +89,7 @@
     els.error.hidden = !text;
   }
 
-  // Yalnızca arama kutusu için (istemcide alerjen hesabı değildir).
-  function fold(text) {
-    return text.toLocaleLowerCase("tr").trim();
-  }
+  const fold = admin.searchKey;
 
   /* ---------------- Doğrulama ---------------- */
 
