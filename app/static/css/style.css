@@ -1049,6 +1049,524 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   }
 }
 
+/* ---------- W5: malzeme listesi ve formu ----------
+ * Çipler yalnızca sunucunun döndüğü malzeme-alerjen satırlarıdır (renk +
+ * yazı, NFR-U2). "İçerir" koyu, "Eser" açık (SRS FR-2.8).
+ */
+.theme-admin a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--night-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.allergen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.a-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.a-chip-contains {
+  background: var(--night);
+  color: #ffffff;
+}
+
+.a-chip-trace {
+  background: #fde9d4;
+  color: #8a3f00;
+}
+
+.a-chip-none {
+  background: #dcf3e4;
+  color: var(--safe);
+}
+
+.data-table td.cell-name {
+  font-weight: 600;
+}
+
+/* Form */
+.ingredient-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.field-error {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.allergen-matrix {
+  margin: 0;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  transition: border-color 160ms ease;
+}
+
+.allergen-matrix.has-error {
+  border-color: var(--error);
+}
+
+.allergen-matrix legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.matrix-error {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: var(--error-bg);
+}
+
+.matrix-head {
+  display: none;
+}
+
+.matrix-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.matrix-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.matrix-row:last-child {
+  border-bottom: 0;
+}
+
+.matrix-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.tag-passive {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  color: var(--soldout);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Üçlü seçim: parçalı düğme. Gerçek radio'lar etiketin içinde (klavye ve
+ * ekran okuyucu için), görünüm parçalardan gelir. */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:focus-visible) {
+  outline: 3px solid var(--saffron);
+  outline-offset: 1px;
+}
+
+.segment:has(input:checked) {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(31 27 77 / 0.15);
+}
+
+.segment:has(input[value="contains"]:checked) {
+  background: var(--night);
+  color: #ffffff;
+}
+
+.segment:has(input[value="trace"]:checked) {
+  background: #fde9d4;
+  color: #8a3f00;
+}
+
+.segment:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.none-declared {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.none-declared input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--night);
+}
+
+.none-declared.is-disabled {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.usage-line {
+  color: var(--ink-soft);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-danger-quiet {
+  margin-left: auto;
+  background: var(--paper);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.btn-danger-quiet:hover {
+  background: var(--error-bg);
+}
+
+@media (min-width: 768px) {
+  .matrix-head,
+  .matrix-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(300px, 1.6fr);
+    align-items: center;
+    gap: 16px;
+  }
+
+  .matrix-head {
+    padding: 4px 0 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  /* Başlık: "Alerjen" + üç seçenek, parçalı düğmenin sütunlarıyla hizalı. */
+  .matrix-head span:not(:first-child) {
+    text-align: center;
+  }
+
+  .matrix-head {
+    grid-template-columns: minmax(140px, 1fr) repeat(3, minmax(100px, 0.533fr));
+  }
+
+  .matrix-row {
+    padding: 6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allergen-matrix,
+  .segment {
+    transition: none;
+  }
+}
+
+/* ---------- W6: alerjen listesi ve formu ----------
+ * Tür: "🔒 Yönetmelik" (14 alerjen, adı kilitli, pasife alınamaz) ya da "Ek".
+ * Eş anlamlılar etiket girişiyle düzenlenir; arama mantığı sunucudadır.
+ */
+.notice-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  border-left: 4px solid var(--saffron);
+  background: var(--warning-bg);
+  color: var(--ink);
+}
+
+.notice-warning .btn {
+  margin-top: 0;
+}
+
+.status-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.status-filter-label {
+  padding: 0 8px 0 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.status-filter .segment {
+  min-width: 72px;
+  padding: 0 12px;
+}
+
+.status-filter .segment:has(input:checked) {
+  background: var(--night);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.alias-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.alias-chip {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.alias-more {
+  border-style: dashed;
+  color: var(--ink-soft);
+  cursor: help;
+}
+
+.type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.type-regulated {
+  color: var(--night);
+}
+
+.type-extra {
+  color: var(--ink-soft);
+}
+
+.type-line {
+  margin-top: -8px;
+  font-weight: 600;
+}
+
+/* Form */
+.allergen-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.field textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field textarea:focus {
+  border-color: var(--night);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.field-optional {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* Kilitli alan (yönetmelik): okunur ama düzenlenemez görünür. */
+.field input.is-locked,
+.field textarea.is-locked {
+  border-style: dashed;
+  background: var(--mist);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+  resize: none;
+}
+
+.field input.is-locked:focus,
+.field textarea.is-locked:focus {
+  border-color: var(--night-soft);
+  box-shadow: none;
+}
+
+/* Etiket girişi: etiketler ve yazma alanı aynı kutuda. */
+.tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 6px 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  cursor: text;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tag-input:focus-within {
+  border-color: var(--night);
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.tag-list {
+  display: contents;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px 10px;
+  border-radius: var(--radius-pill);
+  background: #ecebf8;
+  color: var(--night);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tag.is-new {
+  animation: tag-pop 220ms ease-out;
+}
+
+@keyframes tag-pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+.tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tag-remove:hover,
+.tag-remove:focus-visible {
+  background: var(--night);
+  color: #ffffff;
+}
+
+.tag-input .field input,
+.tag-input input {
+  flex: 1 1 140px;
+  min-width: 120px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  box-shadow: none;
+}
+
+.tag-input input:focus {
+  box-shadow: none;
+}
+
+.btn-danger-quiet:disabled {
+  border-color: var(--line);
+  background: var(--mist);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.toggle-hint {
+  margin-top: -12px;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag.is-new {
+    animation: none;
+  }
+
+  .tag-input,
+  .field textarea {
+    transition: none;
+  }
+}
+
 /* ---------- Uyarılar ---------- */
 .notice {
   padding: 12px 14px;

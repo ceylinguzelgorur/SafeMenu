@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Malzemeler · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w5-liste.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <h1>Malzemeler</h1>
+
+      <div class="toolbar">
+        <a class="btn btn-primary btn-small" href="/admin/malzemeler/duzenle/">+ Yeni malzeme</a>
+        <form class="search" role="search" id="search-form">
+          <label for="search-input" class="visually-hidden">Malzemelerde ara</label>
+          <input type="search" id="search-input" placeholder="Malzeme ara…" autocomplete="off">
+        </form>
+      </div>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+
+      <table class="data-table" id="ingredient-table">
+        <thead>
+          <tr>
+            <th scope="col">Ad</th>
+            <th scope="col">Alerjenler</th>
+            <th scope="col" class="num">Aktif yemek</th>
+            <th scope="col">Durum</th>
+            <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+          </tr>
+        </thead>
+        <tbody id="ingredient-rows"></tbody>
+      </table>
+
+      <p class="table-empty" id="empty-state" hidden>Malzeme bulunamadı.</p>
+      <p class="caption">"Aktif yemek", malzemenin kullanıldığı aktif yemek sayısıdır.</p>
+    </main>
+  </div>
+</body>
+</html>

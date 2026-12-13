@@ -14,6 +14,8 @@ from app.db import get_db
 from app.schemas.errors import error_responses
 from app.schemas.meal import (
     MealAdmin,
+    MealAllergenPreviewIn,
+    MealAllergenPreviewOut,
     MealAvailabilityIn,
     MealFilterIn,
     MealIn,
@@ -68,6 +70,21 @@ def admin_list_meals(
 def admin_create_meal(data: MealIn, db: DB, admin: CurrentAdmin):
     """Kategori ve malzemeler aktif olmalı (409 INACTIVE_DEPENDENCY); en az 1 malzeme (BR-5)."""
     return admin_service.create(db, data, admin)
+
+
+@admin_router.post(
+    "/preview-allergens",
+    response_model=MealAllergenPreviewOut,
+    responses=error_responses(422),
+)
+def admin_preview_meal_allergens(
+    data: MealAllergenPreviewIn, db: DB, admin: CurrentAdmin
+):
+    """Yemek formu için salt okunur alerjen önizlemesi (BR-2). Kaydetmez, denetim yazmaz.
+
+    Bilinmeyen malzeme 422 unknown_reference; aynı malzeme iki kez 422 duplicate.
+    """
+    return admin_service.preview_allergens(db, data.ingredient_ids)
 
 
 @admin_router.put(

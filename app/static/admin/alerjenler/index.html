@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Alerjenler · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w6-liste.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <h1>Alerjenler</h1>
+
+      <div class="notice notice-warning" id="br17-notice" role="status" hidden>
+        <p><strong id="br17-name"></strong> eklendi. Mevcut malzemeleri bu alerjen için gözden geçirin.</p>
+        <a class="btn btn-quiet btn-small" href="/admin/malzemeler/">Malzemelere git</a>
+      </div>
+
+      <div class="toolbar">
+        <a class="btn btn-primary btn-small" href="/admin/alerjenler/duzenle/">+ Yeni alerjen</a>
+        <form class="search" role="search" id="search-form">
+          <label for="search-input" class="visually-hidden">Alerjenlerde ara</label>
+          <input type="search" id="search-input" placeholder="Alerjenlerde ara…" autocomplete="off">
+        </form>
+      </div>
+
+      <div class="status-filter" role="radiogroup" aria-label="Durum">
+        <span class="status-filter-label" aria-hidden="true">Durum:</span>
+        <label class="segment"><input type="radio" name="status" value="active"><span>Aktif</span></label>
+        <label class="segment"><input type="radio" name="status" value="inactive"><span>Pasif</span></label>
+        <label class="segment"><input type="radio" name="status" value="all" checked><span>Tümü</span></label>
+      </div>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+
+      <table class="data-table" id="allergen-table">
+        <thead>
+          <tr>
+            <th scope="col">Ad</th>
+            <th scope="col">Eş anlamlılar</th>
+            <th scope="col">Tür</th>
+            <th scope="col">Durum</th>
+            <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+          </tr>
+        </thead>
+        <tbody id="allergen-rows"></tbody>
+      </table>
+
+      <p class="table-empty" id="empty-state" hidden>Alerjen bulunamadı.</p>
+      <p class="caption">Sıra: önce 14 yönetmelik alerjeni, sonra ek alerjenler. Arama eş anlamlılarda da arar.</p>
+    </main>
+  </div>
+</body>
+</html>
