@@ -138,6 +138,7 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
     deactivate(db, meal_id, admin) MealAdmin
     activate(db, meal_id, admin) MealAdmin
     set_availability(db, meal_id, is_available, admin) MealAdmin
+    preview_allergens(db, ingredient_ids) MealAllergenPreviewOut
   }
   class categories {
     <<servis modülü>>
@@ -164,6 +165,10 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
     deactivate(db, allergen_id, admin) AllergenAdmin
     activate(db, allergen_id, admin) AllergenAdmin
   }
+  class audit_logs {
+    <<servis modülü>>
+    list_logs(db, entity_type, q, date_from, date_to) list~AuditLogOut~
+  }
   class auth {
     <<servis modülü>>
     authenticate(db, email, password) Admin | None
@@ -188,6 +193,7 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
   allergen_search ..> Allergen
   allergen_search ..> normalization
   meals ..> Meal
+  meals ..> IngredientAllergen : önizleme (BR-2)
   meals ..> audit
   meals ..> normalization
   categories ..> Category
@@ -202,6 +208,9 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
   allergens ..> Ingredient : BR-6
   allergens ..> audit
   allergens ..> normalization
+  audit_logs ..> AuditLog : salt okunur, son 100, Europe/Istanbul günü
+  audit_logs ..> Admin : admin_email
+  audit_logs ..> normalization : q
   auth ..> Admin
   auth ..> security : verify_password
   audit ..> AuditLog : aynı işlemde ekler (BR-13)

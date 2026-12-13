@@ -244,6 +244,178 @@
         "title": "AllergenSearchOut",
         "type": "object"
       },
+      "AuditAction": {
+        "enum": [
+          "create",
+          "update",
+          "deactivate",
+          "activate",
+          "availability"
+        ],
+        "title": "AuditAction",
+        "type": "string"
+      },
+      "AuditLogOut": {
+        "description": "Denetim kaydı (§7.3). admin_email seed ve CLI kayıtlarında null.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AuditAction",
+            "examples": [
+              "update"
+            ]
+          },
+          "admin_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "admin@safemenu.tr"
+            ],
+            "title": "Admin Email"
+          },
+          "affected_meal_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              [
+                3,
+                8
+              ]
+            ],
+            "title": "Affected Meal Ids"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              {
+                "allergens": [
+                  {
+                    "allergen_id": 7,
+                    "risk_level": "contains"
+                  }
+                ],
+                "id": 12,
+                "is_active": true,
+                "name": "Tereyağı",
+                "no_allergen_declared": false
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              {
+                "allergens": [
+                  {
+                    "allergen_id": 7,
+                    "risk_level": "trace"
+                  }
+                ],
+                "id": 12,
+                "is_active": true,
+                "name": "Tereyağı",
+                "no_allergen_declared": false
+              }
+            ],
+            "title": "Before"
+          },
+          "created_at": {
+            "examples": [
+              "2026-12-12T11:54:19Z"
+            ],
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "examples": [
+              12
+            ],
+            "title": "Entity Id",
+            "type": "integer"
+          },
+          "entity_name": {
+            "examples": [
+              "Tereyağı"
+            ],
+            "title": "Entity Name",
+            "type": "string"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/EntityType",
+            "examples": [
+              "ingredient"
+            ]
+          },
+          "id": {
+            "examples": [
+              42
+            ],
+            "title": "Id",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AuditSource",
+            "examples": [
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "source",
+          "admin_email",
+          "action",
+          "entity_type",
+          "entity_id",
+          "entity_name",
+          "before",
+          "after",
+          "affected_meal_ids"
+        ],
+        "title": "AuditLogOut",
+        "type": "object"
+      },
+      "AuditSource": {
+        "enum": [
+          "admin",
+          "seed",
+          "cli"
+        ],
+        "title": "AuditSource",
+        "type": "string"
+      },
       "CategoryAdmin": {
         "description": "Yönetim yanıtı; denetim kaydındaki before/after da bu biçimdedir (§7.5).",
         "properties": {
@@ -459,6 +631,16 @@
         ],
         "title": "ConflictResponse",
         "type": "object"
+      },
+      "EntityType": {
+        "enum": [
+          "meal",
+          "ingredient",
+          "allergen",
+          "category"
+        ],
+        "title": "EntityType",
+        "type": "string"
       },
       "ErrorResponse": {
         "properties": {
@@ -1552,6 +1734,137 @@
         "summary": "Admin Deactivate Allergen",
         "tags": [
           "yönetim: alerjenler"
+        ]
+      }
+    },
+    "/api/admin/audit-logs": {
+      "get": {
+        "description": "Yeniden eskiye en çok 100 kayıt. from/to Europe/Istanbul günü, uçlar dahil;\nfrom > to ise 422 invalid_range. q varlık adında normalize edilmiş alt metin arar.",
+        "operationId": "admin_list_audit_logs_api_admin_audit_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "entity_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EntityType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "ingredient"
+              ],
+              "title": "Entity Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "tereyağı"
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "2026-12-01"
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "2026-12-12"
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogOut"
+                  },
+                  "title": "Response Admin List Audit Logs Api Admin Audit Logs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin List Audit Logs",
+        "tags": [
+          "yönetim: denetim kayıtları"
         ]
       }
     },
