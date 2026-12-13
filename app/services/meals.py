@@ -17,15 +17,26 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessValidationError, ConflictError, NotFoundError
 from app.models import (
     Admin,
+    Allergen,
     AuditAction,
     AuditSource,
     Category,
     EntityType,
     Ingredient,
+    IngredientAllergen,
     Meal,
     MealIngredient,
+    RiskLevel,
 )
-from app.schemas.meal import MAX_DB_ID, CategoryRef, IngredientRef, MealAdmin, MealIn
+from app.schemas.allergen import AllergenRef
+from app.schemas.meal import (
+    MAX_DB_ID,
+    CategoryRef,
+    IngredientRef,
+    MealAdmin,
+    MealAllergenPreviewOut,
+    MealIn,
+)
 from app.services import audit
 from app.services.normalization import normalize
 
@@ -336,3 +347,42 @@ def _save_flag(
     _record(db, admin, action, meal, before, after)
     db.commit()
     return after
+
+
+# --- Alerjen önizlemesi (yemek formu, salt okunur) -------------------------------
+
+
+def preview_allergens(db: Session, ingredient_ids: list[int]) -> MealAllergenPreviewOut:
+    """Seçilen malzemelerin alerjenleri (BR-2): içerir ve eser birlikteyse içerir.
+
+    Pasif malzeme ve pasif alerjen de hesaba katılır: önizleme, formdaki malzemelerin
+    kayıtlı alerjen bilgisini olduğu gibi gösterir. Bilinmeyen malzeme 422
+    unknown_reference. Hiçbir şey yazılmaz.
+    """
+    if not ingredient_ids:
+        return MealAllergenPreviewOut(contains=[], trace=[])
+    found = set(
+        db.scalars(select(Ingredient.id).where(Ingredient.id.in_(ingredient_ids)))
+    )
+    if len(found) != len(ingredient_ids):
+        raise BusinessValidationError(
+            [{"field": "ingredient_ids", "rule": "unknown_reference"}]
+        )
+    rows = db.execute(
+        select(Allergen.id, Allergen.name, IngredientAllergen.risk_level)
+        .join(IngredientAllergen, IngredientAllergen.allergen_id == Allergen.id)
+        .where(IngredientAllergen.ingredient_id.in_(ingredient_ids))
+        .distinct()
+        .order_by(Allergen.id)
+    )
+    names: dict[int, str] = {}
+    contains: set[int] = set()
+    for allergen_id, name, risk_level in rows:
+        names[allergen_id] = name
+        if risk_level == RiskLevel.CONTAINS:
+            contains.add(allergen_id)
+    ordered = sorted(names)
+    return MealAllergenPreviewOut(
+        contains=[AllergenRef(id=i, name=names[i]) for i in ordered if i in contains],
+        trace=[AllergenRef(id=i, name=names[i]) for i in ordered if i not in contains],
+    )

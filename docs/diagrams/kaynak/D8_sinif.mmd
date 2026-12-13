@@ -138,6 +138,7 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
     deactivate(db, meal_id, admin) MealAdmin
     activate(db, meal_id, admin) MealAdmin
     set_availability(db, meal_id, is_available, admin) MealAdmin
+    preview_allergens(db, ingredient_ids) MealAllergenPreviewOut
   }
   class categories {
     <<servis modülü>>
@@ -188,6 +189,7 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
   allergen_search ..> Allergen
   allergen_search ..> normalization
   meals ..> Meal
+  meals ..> IngredientAllergen : önizleme (BR-2)
   meals ..> audit
   meals ..> normalization
   categories ..> Category
