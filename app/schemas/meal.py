@@ -128,6 +128,32 @@ class MealIn(BaseModel):
         return value
 
 
+class MealAllergenPreviewIn(BaseModel):
+    """POST /api/admin/meals/preview-allergens gövdesi. Boş dizi olabilir (KARARLAR §7.4)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ingredient_ids: list[DbId] = Field(examples=[[17, 18, 20]])
+
+    @field_validator("ingredient_ids")
+    @classmethod
+    def unique(cls, value: list[int]) -> list[int]:
+        if len(set(value)) != len(value):
+            raise PydanticCustomError("duplicate", "Aynı malzeme iki kez seçilemez.")
+        return value
+
+
+class MealAllergenPreviewOut(BaseModel):
+    """Seçilen malzemelerden türetilen alerjenler (BR-2), alerjen id sırası.
+
+    Aynı alerjen hem içerir hem eser olarak geliyorsa yalnızca contains'te yer alır.
+    Yalnızca önizlemedir; kaydedilmez, denetim kaydı yazılmaz.
+    """
+
+    contains: list[AllergenRef] = Field(examples=[[{"id": 7, "name": "Süt"}]])
+    trace: list[AllergenRef] = Field(examples=[[{"id": 1, "name": "Gluten"}]])
+
+
 class MealAvailabilityIn(BaseModel):
     """PATCH /api/admin/meals/{id}/availability gövdesi."""
 

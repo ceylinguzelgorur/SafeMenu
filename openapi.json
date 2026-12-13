@@ -822,6 +822,74 @@
         "title": "MealAdmin",
         "type": "object"
       },
+      "MealAllergenPreviewIn": {
+        "additionalProperties": false,
+        "description": "POST /api/admin/meals/preview-allergens gövdesi. Boş dizi olabilir (KARARLAR §7.4).",
+        "properties": {
+          "ingredient_ids": {
+            "examples": [
+              [
+                17,
+                18,
+                20
+              ]
+            ],
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Ingredient Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ingredient_ids"
+        ],
+        "title": "MealAllergenPreviewIn",
+        "type": "object"
+      },
+      "MealAllergenPreviewOut": {
+        "description": "Seçilen malzemelerden türetilen alerjenler (BR-2), alerjen id sırası.\n\nAynı alerjen hem içerir hem eser olarak geliyorsa yalnızca contains'te yer alır.\nYalnızca önizlemedir; kaydedilmez, denetim kaydı yazılmaz.",
+        "properties": {
+          "contains": {
+            "examples": [
+              [
+                {
+                  "id": 7,
+                  "name": "Süt"
+                }
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Contains",
+            "type": "array"
+          },
+          "trace": {
+            "examples": [
+              [
+                {
+                  "id": 1,
+                  "name": "Gluten"
+                }
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AllergenRef"
+            },
+            "title": "Trace",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contains",
+          "trace"
+        ],
+        "title": "MealAllergenPreviewOut",
+        "type": "object"
+      },
       "MealAvailabilityIn": {
         "additionalProperties": false,
         "description": "PATCH /api/admin/meals/{id}/availability gövdesi.",
@@ -2536,6 +2604,73 @@
           }
         ],
         "summary": "Admin Create Meal",
+        "tags": [
+          "yönetim: yemekler"
+        ]
+      }
+    },
+    "/api/admin/meals/preview-allergens": {
+      "post": {
+        "description": "Yemek formu için salt okunur alerjen önizlemesi (BR-2). Kaydetmez, denetim yazmaz.\n\nBilinmeyen malzeme 422 unknown_reference; aynı malzeme iki kez 422 duplicate.",
+        "operationId": "admin_preview_meal_allergens_api_admin_meals_preview_allergens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealAllergenPreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAllergenPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Admin Preview Meal Allergens",
         "tags": [
           "yönetim: yemekler"
         ]
