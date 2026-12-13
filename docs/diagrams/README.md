@@ -1,6 +1,6 @@
 # docs/diagrams
 
-SafeMenu diyagramları D1-D8 (SRS §6, SDD §2-§10). PNG'ler belgelere gömülür, `kaynak/` düzenlenebilir kaynaktır.
+SafeMenu diyagramları D1-D9 (SRS §6, SDD §2-§10). PNG'ler belgelere gömülür, `kaynak/` düzenlenebilir kaynaktır.
 
 | No | Diyagram | PNG | Kaynak | Belgedeki yer |
 |----|----------|-----|--------|---------------|
@@ -12,8 +12,7 @@ SafeMenu diyagramları D1-D8 (SRS §6, SDD §2-§10). PNG'ler belgelere gömül�
 | D6 | Katman / bileşen | D6_katman.png | D6_katman.dot | SDD §2.2 |
 | D7 | Activity: müşteri akışı | D7_activity_musteri.png | D7_activity_musteri.mmd | SDD §6.1 |
 | D8 | Sınıf: modeller, servisler, hatalar | D8_sinif.png | D8_sinif.mmd | SDD §2.2 |
-
-D9 (durum makinesi) henüz çizilmedi (Fatma).
+| D9 | Durum: yemek yayın durumu | D9_durum_yemek.png | D9_durum_yemek.mmd | - |
 
 ## Bakım kuralı (çelişkiyi önlemek için)
 1. Düzenlenebilir tek kaynak `kaynak/` klasörüdür. PNG'ye elle dokunulmaz; kaynak değişir, PNG yeniden üretilir.
@@ -32,8 +31,11 @@ D9 (durum makinesi) henüz çizilmedi (Fatma).
 | D6 | SDD §2.1, §2.2 |
 | D7 | SDD §6.1, §6.2 (W1, W2) |
 | D8 | SDD §2.2, §2.6, §3.1; `app/models`, `app/services`, `app/core/errors.py`. Yeni servis modülü ya da model alanı eklenince güncellenir. |
+| D9 | BR-8; `meals.is_active`, `meals.is_available` |
 
 ## Yeniden üretme
+Mermaid CLI sürümü **12.2.0** olmalıdır (`npm i -g @mermaid-js/mermaid-cli@12.2.0`, `mmdc --version` ile doğrulayın). 11.x `--size` seçeneğini tanımaz; D8 üst üste binen yazıyla çıkar.
+
 - `.dot`: `dot -Tpng -Gdpi=170 D1_usecase.dot -o D1_usecase.png` (Graphviz; D1 için `actor.png` aynı klasörde olmalı)
 - `.mmd`: `mmdc -i D2_er.mmd -o D2_er.png -c mermaid_config.json -s 2 -b white` (Mermaid CLI)
 - D8: `mmdc -i D8_sinif.mmd -o ../D8_sinif.png -c mermaid_config.json -s 2 --size 2600 -b white` (`--size` olmadan sınıf diyagramı 800 px'e sığdırılır, yazı okunmaz)
