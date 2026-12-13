@@ -134,6 +134,41 @@
     return request("POST", `/api/admin/categories/${encodeURIComponent(id)}/activate`);
   }
 
+  /* ---- Yönetim: malzemeler (KARARLAR §7, §7.3, §7.4) ---- */
+
+  // [admin malzeme] pasifler dahil, id sırası. Tek malzeme getiren uç yok;
+  // form da bu listeden bulur (sözleşme dışı uç eklenmez).
+  function adminListIngredients() {
+    return request("GET", "/api/admin/ingredients");
+  }
+
+  // body: {name, no_allergen_declared, allergens: [{allergen_id, risk_level}]}
+  // 201 admin malzeme; 422 (BR-4, unknown_reference, duplicate), 409 (NAME_EXISTS, INACTIVE_DEPENDENCY)
+  function adminCreateIngredient(body) {
+    return request("POST", "/api/admin/ingredients", body);
+  }
+
+  function adminUpdateIngredient(id, body) {
+    return request("PUT", `/api/admin/ingredients/${encodeURIComponent(id)}`, body);
+  }
+
+  // 409 IN_USE (details: aktif yemekler, BR-6)
+  function adminDeactivateIngredient(id) {
+    return request("POST", `/api/admin/ingredients/${encodeURIComponent(id)}/deactivate`);
+  }
+
+  // 409 INACTIVE_DEPENDENCY (details: pasif alerjenler)
+  function adminActivateIngredient(id) {
+    return request("POST", `/api/admin/ingredients/${encodeURIComponent(id)}/activate`);
+  }
+
+  /* ---- Yönetim: alerjenler ---- */
+
+  // [admin alerjen] pasifler dahil (malzeme formu ve W6)
+  function adminListAllergens() {
+    return request("GET", "/api/admin/allergens");
+  }
+
   window.SafeMenuApi = {
     request, // yönetim ekranlarının kendi uç noktaları için
     getAllergens,
@@ -144,6 +179,12 @@
     login,
     logout,
     me,
+    adminListIngredients,
+    adminCreateIngredient,
+    adminUpdateIngredient,
+    adminDeactivateIngredient,
+    adminActivateIngredient,
+    adminListAllergens,
     adminListCategories,
     adminCreateCategory,
     adminUpdateCategory,
