@@ -185,18 +185,25 @@ Zaman damgaları timestamptz (UTC), değeri veritabanı verir."
     <<core modülü>>
     hash_password(password) str
     verify_password(password, password_hash) bool
+    create_session_token(admin) str
+    set_session_cookie(response, token) None
+    clear_session_cookie(response) None
     get_current_admin(db, token) Admin
     require_origin(request) None
   }
 
   menu ..> Meal : yayındaki yemekler, alerjen türetme
+  menu ..> Allergen : unknown_reference
   allergen_search ..> Allergen
   allergen_search ..> normalization
   meals ..> Meal
+  meals ..> Category : BR-7, unknown_reference
+  meals ..> Ingredient : BR-7, unknown_reference
   meals ..> IngredientAllergen : önizleme (BR-2)
   meals ..> audit
   meals ..> normalization
   categories ..> Category
+  categories ..> Meal : BR-6, IN_USE
   categories ..> audit
   categories ..> normalization
   ingredients ..> Ingredient
