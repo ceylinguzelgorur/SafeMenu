@@ -1,6 +1,6 @@
 flowchart TD
   S(( )):::start --> A1["QR kodu okutulur<br/>W1 açılır (alerjen listesi: GET /api/allergens)"]
-  X["Seçimsiz /menu açılırsa<br/>W1'e yönlenir (FR-1.16)"]:::note -.-> A1
+  X["Seçimsiz /menu/ açılırsa<br/>W1'e yönlenir (FR-1.16)"]:::note -.-> A1
   A1 --> D1{"Alerjiniz veya<br/>intoleransınız var mı?"}
 
   D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim temizlenir)"]
