@@ -5,8 +5,8 @@
  * (q sunucuda normalize edilir). Yazarken istek kısa bir beklemeyle gider;
  * geç gelen eski yanıt yenisinin üstüne yazılmaz.
  * Stok anahtarı PATCH /{id}/availability ile hemen kaydedilir; hata olursa
- * anahtar eski konumuna döner. Pasife alma onay penceresiyle yapılır (FR-2.7),
- * aktifleştirme engeli (409 INACTIVE_DEPENDENCY, BR-7) pasif kayıtları listeler.
+ * anahtar eski konumuna döner. Pasife alma ve aktifleştirme yalnızca formda
+ * (W4b, wireframe notu); listede durum yalnızca etiket olarak görünür.
  * Telefonda tablo kart görünümüne geçer; Stok anahtarı her kartta görünür.
  */
 (function () {
@@ -21,14 +21,9 @@
   const MSG = {
     loadFailed: "Yemekler yüklenemedi. Sayfayı yenileyin.",
     stockFailed: "Stok değiştirilemedi. Tekrar deneyin.",
-    actionFailed: "İşlem yapılamadı. Tekrar deneyin.",
     stockOn: (name) => `${name}: stokta var.`,
     stockOff: (name) => `${name}: tükendi.`,
-    confirmDeactivate: (name) => `"${name}" menüden kalkar. Sonra yeniden aktifleştirebilirsiniz.`,
-    blocked: "Yemeğin kategorisi ya da malzemelerinden biri pasif. Önce bunları aktifleştirin:",
   };
-
-  const ENTITY = { category: "Kategori", ingredient: "Malzeme" };
 
   const els = {
     searchForm: document.getElementById("search-form"),
@@ -38,11 +33,6 @@
     live: document.getElementById("live"),
     rows: document.getElementById("meal-rows"),
     empty: document.getElementById("empty-state"),
-    confirm: document.getElementById("confirm-dialog"),
-    confirmText: document.getElementById("confirm-text"),
-    blocked: document.getElementById("blocked-dialog"),
-    blockedText: document.getElementById("blocked-text"),
-    blockedList: document.getElementById("blocked-list"),
   };
 
   const price = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
@@ -51,7 +41,7 @@
   let searchTimer = null;
 
   const params = new URLSearchParams(window.location.search);
-  let flashId = Number(params.get("kaydedildi")) || null;
+  const flashId = Number(params.get("kaydedildi")) || null;
   if (params.has("kaydedildi")) {
     window.history.replaceState(null, "", window.location.pathname);
   }
@@ -151,51 +141,6 @@
     return label;
   }
 
-  /* ---------------- Pasife alma / aktifleştirme ---------------- */
-
-  function askConfirm(meal) {
-    return new Promise((resolve) => {
-      els.confirmText.textContent = MSG.confirmDeactivate(meal.name);
-      els.confirm.returnValue = "";
-      els.confirm.addEventListener("close", () => resolve(els.confirm.returnValue === "yes"), { once: true });
-      els.confirm.showModal();
-    });
-  }
-
-  function showBlocked(err) {
-    els.blockedText.textContent = MSG.blocked;
-    els.blockedList.replaceChildren(
-      ...err.details.map((d) => el("li", null, `${ENTITY[d.entity_type] || "Kayıt"}: ${d.name}`))
-    );
-    els.blocked.showModal();
-  }
-
-  async function toggleActive(meal, button) {
-    showError("");
-    if (meal.is_active && !(await askConfirm(meal))) {
-      return;
-    }
-    button.disabled = true;
-    try {
-      const saved = meal.is_active
-        ? await api.adminDeactivateMeal(meal.id)
-        : await api.adminActivateMeal(meal.id);
-      flashId = saved.id;
-      announce(saved.is_active ? `${saved.name} aktifleştirildi.` : `${saved.name} pasife alındı.`);
-      await load();
-    } catch (err) {
-      button.disabled = false;
-      if (admin.handleAuthError(err)) {
-        return;
-      }
-      if (err.status === 409 && err.reason === "INACTIVE_DEPENDENCY") {
-        showBlocked(err);
-      } else {
-        showError(MSG.actionFailed);
-      }
-    }
-  }
-
   /* ---------------- Çizim ---------------- */
 
   function row(meal) {
@@ -211,13 +156,6 @@
     }
     const tr = el("tr", classes.join(" "));
 
-    const status = el("div", "status-cell");
-    const action = el("button", "btn btn-small btn-quiet", meal.is_active ? "Pasife al" : "Aktifleştir");
-    action.type = "button";
-    action.setAttribute("aria-label", `${meal.name}: ${action.textContent}`);
-    action.addEventListener("click", () => toggleActive(meal, action));
-    status.append(statusPill(meal.is_active), action);
-
     const edit = el("a", "btn btn-small btn-quiet", "Düzenle");
     edit.href = `${FORM_URL}?id=${encodeURIComponent(meal.id)}`;
     edit.setAttribute("aria-label", `${meal.name} yemeğini düzenle`);
@@ -227,7 +165,7 @@
       cell("Kategori", meal.category.name),
       cell("Fiyat", price.format(Number(meal.price)), "num"),
       cell("Stok", stockToggle(meal), "cell-stock"),
-      cell("Durum", status),
+      cell("Durum", statusPill(meal.is_active)),
       cell(null, edit, "row-actions")
     );
     return tr;
@@ -251,7 +189,6 @@
       const flashed = els.rows.querySelector(".is-flash");
       if (flashed) {
         flashed.scrollIntoView({ block: "center" });
-        flashId = null;
       }
     } catch (err) {
       if (seq !== requestSeq || admin.handleAuthError(err)) {

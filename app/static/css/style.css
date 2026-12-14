@@ -1598,16 +1598,8 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   color: var(--ink-soft);
 }
 
-.status-cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Pasif satır soluk; ama işlem düğmeleri ve stok anahtarı okunur kalsın. */
-.meal-table tr.is-inactive td.cell-stock,
-.meal-table tr.is-inactive td .status-cell .btn {
+/* Pasif satır soluk; ama stok anahtarı okunur kalsın. */
+.meal-table tr.is-inactive td.cell-stock {
   opacity: 1;
 }
 
