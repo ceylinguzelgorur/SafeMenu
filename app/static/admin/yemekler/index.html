@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Yemekler · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w4-liste.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <h1>Yemekler</h1>
+
+      <div class="toolbar">
+        <a class="btn btn-primary btn-small" href="/admin/yemekler/duzenle/">+ Yeni yemek</a>
+        <form class="search" role="search" id="search-form">
+          <label for="search-input" class="visually-hidden">Yemeklerde ara</label>
+          <input type="search" id="search-input" placeholder="Yemek ara…" autocomplete="off" maxlength="100">
+        </form>
+      </div>
+
+      <div class="status-filter" role="radiogroup" aria-label="Durum">
+        <span class="status-filter-label" aria-hidden="true">Durum:</span>
+        <label class="segment"><input type="radio" name="status" value="active"><span>Aktif</span></label>
+        <label class="segment"><input type="radio" name="status" value="inactive"><span>Pasif</span></label>
+        <label class="segment"><input type="radio" name="status" value="all" checked><span>Tümü</span></label>
+      </div>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+      <p class="visually-hidden" id="live" role="status" aria-live="polite"></p>
+
+      <table class="data-table meal-table" id="meal-table">
+        <thead>
+          <tr>
+            <th scope="col">Ad</th>
+            <th scope="col">Kategori</th>
+            <th scope="col" class="num">Fiyat</th>
+            <th scope="col">Stok</th>
+            <th scope="col">Durum</th>
+            <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+          </tr>
+        </thead>
+        <tbody id="meal-rows"></tbody>
+      </table>
+
+      <p class="table-empty" id="empty-state" hidden>Yemek bulunamadı.</p>
+      <p class="caption">Stok anahtarı hemen kaydedilir. Tükendi yemek menüde gri ve rozetsiz görünür.</p>
+    </main>
+  </div>
+
+  <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Yemek pasife alınsın mı?</h2>
+    <p id="confirm-text"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn btn-quiet btn-small" value="no">Vazgeç</button>
+      <button class="btn btn-danger btn-small" value="yes">Pasife al</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="blocked-dialog" aria-labelledby="blocked-title">
+    <h2 id="blocked-title">⚠ Aktifleştirilemiyor</h2>
+    <p id="blocked-text"></p>
+    <ul class="blocked-list" id="blocked-list"></ul>
+    <form method="dialog">
+      <button class="btn btn-quiet btn-small" value="ok">Tamam</button>
+    </form>
+  </dialog>
+</body>
+</html>
