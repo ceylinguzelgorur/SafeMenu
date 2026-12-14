@@ -29,7 +29,7 @@
   /* Anlam renkleri: yalnızca anlamları için kullanılır (W2) */
   --safe: #1d7a46;
   --trace: #b45309;
-  --soldout: #6b7280;
+  --soldout: #4b5563;      /* gri ama okunur: beyazda 7.5:1 (NFR-U2) */
   --warning-bg: #fff3c4;
   --error: #b42318;
   --error-bg: #fdecea;
@@ -1199,7 +1199,7 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px; /* dokunma hedefi (NFR-U2) */
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
   font-weight: 600;
@@ -1510,6 +1510,7 @@ a.admin-nav-link:not([aria-current="page"]):hover {
 }
 
 .tag-remove {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1524,6 +1525,13 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   cursor: pointer;
 }
 
+/* Görünen daire 28 px kalır; dokunma alanı her yönde 8 px büyür: 44 px (NFR-U2). */
+.tag-remove::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
 .tag-remove:hover,
 .tag-remove:focus-visible {
   background: var(--night);
@@ -1534,7 +1542,7 @@ a.admin-nav-link:not([aria-current="page"]):hover {
 .tag-input input {
   flex: 1 1 140px;
   min-width: 120px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 6px;
   border: 0;
   box-shadow: none;
@@ -1956,13 +1964,16 @@ a.btn {
   color: var(--soldout);
 }
 
-/* Tükendi: listelenir, gri, rozetsiz (BR-8). */
-.meal.is-soldout {
-  opacity: 0.6;
-}
-
+/* Tükendi: listelenir, gri, rozetsiz (BR-8). Kartın tamamı soluklaştırılmaz:
+ * yazılar okunur kalsın (NFR-U2), griliği fotoğraf ve yazı rengi verir. */
 .meal.is-soldout .meal-photo {
   filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.meal.is-soldout .meal-name,
+.meal.is-soldout .meal-price {
+  color: var(--ink-soft);
 }
 
 .empty {
@@ -2038,16 +2049,6 @@ a.btn {
 @keyframes card-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
-}
-
-/* Tükendi kartı yarı saydam kalır (BR-8); giriş animasyonu bunu ezmesin. */
-.meal.is-soldout {
-  animation-name: card-in-soldout;
-}
-
-@keyframes card-in-soldout {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 0.6; transform: none; }
 }
 
 .meal-photo img {
@@ -2138,10 +2139,6 @@ a.btn {
   #refresh-btn.is-busy::before,
   #menu-time.is-fresh {
     animation: none;
-  }
-
-  .meal.is-soldout {
-    opacity: 0.6;
   }
 
   .tab,
