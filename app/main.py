@@ -10,7 +10,7 @@ from starlette.types import Scope
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.headers import install_security_headers
-from app.routers import allergens, auth, categories, ingredients, meals
+from app.routers import allergens, audit_logs, auth, categories, ingredients, meals
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
     app.include_router(meals.public_router)
     app.include_router(meals.admin_router)
     app.include_router(ingredients.admin_router)
+    app.include_router(audit_logs.admin_router)
     # API yollarından sonra eklenir; eşleşmeyen GET istekleri ön yüze düşer.
     app.router.routes.append(
         FrontendMount("/", app=StaticFiles(directory=STATIC_DIR, html=True))
