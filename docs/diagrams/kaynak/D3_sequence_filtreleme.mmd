@@ -3,18 +3,19 @@ sequenceDiagram
   actor M as Müşteri
   participant B as Tarayıcı (W1, W2)
   participant R as Router
-  participant S as Filtre servisi
+  participant A as Arama servisi (allergen_search)
+  participant S as Menü servisi (menu)
   participant DB as PostgreSQL (SQLAlchemy)
 
   Note over M,DB: A. Alerjen arama (isteğe bağlı, FR-1.4, 1.5)
   M->>B: Arama kutusuna terim yazar (en az 2 karakter)
   B->>R: POST /api/allergens/search {query}
   R->>R: Şema: kırpılmış sorgu 2-60 karakter (değilse 422)
-  R->>S: Arama isteği iletilir (terim loglanmaz, BR-11)
-  S->>DB: Aktif alerjenler (ad, eş anlamlılar)
-  DB-->>S: Alerjen satırları
-  S->>S: Sorgu ve adlar normalize edilir, kelime başı eşleşmesi
-  S-->>R: eşleşmeler
+  R->>A: Arama isteği iletilir (terim loglanmaz, BR-11)
+  A->>DB: Aktif alerjenler (ad, eş anlamlılar)
+  DB-->>A: Alerjen satırları
+  A->>A: Sorgu ve adlar normalize edilir, kelime başı eşleşmesi
+  A-->>R: eşleşmeler
   R-->>B: 200 {matches}
   alt matches boş (tanımsız alerjen, BR-11)
     B->>B: Terim sm_unmatched_terms'e yazılır (sunucuda kaydedilmez)
@@ -44,7 +45,9 @@ sequenceDiagram
         B-->>M: "Alerjen listesi güncellendi, lütfen yeniden seçin" (W1'e dönülür)
       else kimlikler geçerli
         S->>DB: Yayın koşullarını sağlayan yemekler (BR-3)<br/>seçilen alerjeni İÇERENLER elenir<br/>switch açıksa ESER kayıtlılar da elenir<br/>(tek sorgu, NOT EXISTS)
-        DB-->>S: Kalan yemekler ve malzeme adları
+        DB-->>S: Kalan yemekler
+        S->>DB: Kalan yemeklerin malzeme adları
+        DB-->>S: Malzeme adları
         opt Switch kapalı (hide_trace = false)
           S->>DB: Kalan yemeklerde SEÇİLEN alerjenlerin eser kayıtları (BR-9)
           DB-->>S: trace_allergens
