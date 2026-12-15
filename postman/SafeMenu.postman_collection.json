@@ -1,0 +1,2375 @@
+{
+  "info": {
+    "_postman_id": "f085b4af-918b-5368-8183-16d37aa7709e",
+    "name": "SafeMenu API",
+    "description": "SafeMenu API koleksiyonu (KARARLAR §7, §12). Sırayla çalıştırın (Collection Runner ya da newman). Ortam: postman/SafeMenu.local.postman_environment.json; adminPassword boş gelir, .env'deki ADMIN_PASSWORD'ü Postman'de Current value olarak yazın (dosyaya kaydetmeyin). Beklenen sayılar demo seed verisi içindir. Ayrıntı: postman/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Herkese açık",
+      "description": "Çerez gerektirmeyen uç noktalar (W1, W2). Demo seed verisiyle beklenen sayılar Ek A.3 ile aynıdır.",
+      "item": [
+        {
+          "name": "Sağlık",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerjen listesi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergens"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test(\"en az 14 yönetmelik alerjeni\", () => pm.expect(list.length).to.be.at.least(14));",
+                  "const id = (n) => (list.find((a) => a.name === n) || {}).id;",
+                  "pm.collectionVariables.set(\"sutId\", id(\"Süt\"));",
+                  "pm.collectionVariables.set(\"fistikId\", id(\"Yer fıstığı\"));",
+                  "pm.collectionVariables.set(\"soyaId\", id(\"Soya\"));",
+                  "pm.test(\"Süt, Yer fıstığı, Soya bulundu\", () => pm.expect([id(\"Süt\"), id(\"Yer fıstığı\"), id(\"Soya\")]).to.not.include(undefined));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerjen arama: fıstık",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergens/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergens",
+                "search"
+              ]
+            },
+            "description": "Herkese açık arama Origin istemez (KARARLAR §7.4).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"fıstık\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Yer fıstığı eşleşti\", () => pm.expect(pm.response.json().matches.map((m) => m.name)).to.include(\"Yer fıstığı\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerjen arama: 1 harf → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergens/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergens",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"a\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"code = VALIDATION_ERROR\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"));",
+                  "pm.test(\"alan query\", () => pm.expect(pm.response.json().fields[0].field).to.eql(\"query\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kategoriler",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"dizi\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menü (filtresiz)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"generated_at ve meals var\", () => { pm.expect(body).to.have.property(\"generated_at\"); pm.expect(body.meals).to.be.an(\"array\"); });",
+                  "pm.test(\"fiyat metin, iki ondalık\", () => pm.expect(body.meals[0].price).to.match(/^\\d+\\.\\d{2}$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtre: Yer fıstığı + Soya",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/filter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "filter"
+              ]
+            },
+            "description": "Sayılar demo seed verisi içindir (python -m app.seed demo). Başka veriyle sayı testleri kırmızı olabilir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen_ids\": [{{fistikId}}, {{soyaId}}],\n  \"hide_trace\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json().meals;",
+                  "pm.test(\"demo veride 18 yemek (15 güvenli, 2 eser, 1 tükendi)\", () => {",
+                  "  pm.expect(m.length).to.eql(18);",
+                  "  pm.expect(m.filter((x) => x.is_safe).length).to.eql(15);",
+                  "  pm.expect(m.filter((x) => x.trace_allergens.length).length).to.eql(2);",
+                  "  pm.expect(m.filter((x) => !x.is_available).length).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtre: bilinmeyen alerjen → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/filter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "filter"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen_ids\": [\n    999999\n  ],\n  \"hide_trace\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 allergen_ids / unknown_reference\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"allergen_ids\", rule: \"unknown_reference\"}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Giriş",
+      "description": "Giriş 1 dakikada 5 denemeyle sınırlıdır (NFR-S4). Koleksiyonu art arda çalıştırırsanız 1 dakika bekleyin, yoksa 429 gelir.",
+      "item": [
+        {
+          "name": "Çıkış (temiz başlangıç)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Önceki çalıştırmadan kalan çerezi temizler."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me: çerezsiz → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"code = UNAUTHENTICATED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giriş: Origin yok → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"code = FORBIDDEN_ORIGIN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN_ORIGIN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giriş: yanlış şifre → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"yanlis-sifre-000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"code = UNAUTHENTICATED\", () => pm.expect(pm.response.json().code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giriş",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Bu istek koleksiyonun ürettiği kayıtlar için benzersiz bir etiket (tag) de belirler.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"oturum çerezi geldi\", () => pm.expect(pm.response.headers.get(\"Set-Cookie\") || \"\").to.include(\"HttpOnly\"));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"adminPassword\")) { throw new Error(\"Ortamda adminPassword boş: .env'deki ADMIN_PASSWORD değerini Postman ortamına (Current value) yazın.\"); }",
+                  "pm.collectionVariables.set(\"tag\", Date.now().toString().slice(-6));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"e-posta\", () => pm.expect(pm.response.json().email).to.eql(pm.environment.get(\"adminEmail\").toLowerCase()));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Kategoriler",
+      "description": "W7. Yeni kayıtlar \"PM …\" önekiyle oluşturulur ve sonda pasife alınır.",
+      "item": [
+        {
+          "name": "Liste (tümü)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories?status=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const main = pm.response.json().find((c) => c.active_meal_count > 0);",
+                  "pm.collectionVariables.set(\"doluKategoriId\", main && main.id);",
+                  "pm.test(\"aktif yemeği olan bir kategori var\", () => pm.expect(main).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: Origin yok → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Kategori {{tag}}\",\n  \"sort_order\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"code = FORBIDDEN_ORIGIN\", () => pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN_ORIGIN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Kategori {{tag}}\",\n  \"sort_order\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"catId\", pm.response.json().id);",
+                  "pm.test(\"aktif\", () => pm.expect(pm.response.json().is_active).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: aynı ad → 409 NAME_EXISTS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Ad normalize edilerek karşılaştırılır (büyük/küçük harf aynı).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"pm kategori {{tag}}\",\n  \"sort_order\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = NAME_EXISTS\", () => pm.expect(pm.response.json().reason).to.eql(\"NAME_EXISTS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: sıra 10000 → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Sıra {{tag}}\",\n  \"sort_order\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 sort_order / less_than_equal\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"sort_order\", rule: \"less_than_equal\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Güncelle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{catId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{catId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Kategori {{tag}}\",\n  \"sort_order\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"sıra 8\", () => pm.expect(pm.response.json().sort_order).to.eql(8));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pasife al: aktif yemekli kategori → 409 IN_USE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{doluKategoriId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{doluKategoriId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = IN_USE\", () => pm.expect(pm.response.json().reason).to.eql(\"IN_USE\"));",
+                  "pm.test(\"details yemekler\", () => pm.expect(pm.response.json().details[0].entity_type).to.eql(\"meal\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulunamadı → 404",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Yok\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"code = NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Alerjenler",
+      "description": "W6, #33. Yönetmelik alerjeninde yalnızca aliases değişebilir.",
+      "item": [
+        {
+          "name": "Liste",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Süt yönetmelik alerjeni\", () => pm.expect(pm.response.json().find((a) => a.name === \"Süt\").is_regulated).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Süt'ün adını değiştir → 409 REGULATED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens/{{sutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens",
+                "{{sutId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Süt ürünleri\",\n  \"aliases\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = REGULATED\", () => pm.expect(pm.response.json().reason).to.eql(\"REGULATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Süt'ü pasife al → 409 REGULATED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens/{{sutId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens",
+                "{{sutId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = REGULATED\", () => pm.expect(pm.response.json().reason).to.eql(\"REGULATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ek alerjen ekle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Alerjen {{tag}}\",\n  \"official_name\": \"   \",\n  \"aliases\": [\"pm deneme\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"algId\", pm.response.json().id);",
+                  "pm.test(\"ek alerjen\", () => pm.expect(pm.response.json().is_regulated).to.eql(false));",
+                  "pm.test(\"boş resmî ad null (KARARLAR v0.8)\", () => pm.expect(pm.response.json().official_name).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eş anlamlı tekrarı → 422 duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Tekrar {{tag}}\",\n  \"aliases\": [\"Kivi\", \"kivi\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 aliases / duplicate\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"aliases\", rule: \"duplicate\"}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Malzemeler",
+      "description": "W5, #31. BR-4: alerjen satırı ya da \"alerjen içermez\", ikisinden biri.",
+      "item": [
+        {
+          "name": "Liste",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json().find((i) => i.name === \"Tereyağı\");",
+                  "pm.collectionVariables.set(\"tereyagiId\", t && t.id);",
+                  "pm.test(\"Tereyağı var ve aktif yemekte\", () => pm.expect(t.active_meal_count).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: alerjen yok, beyan yok → 422 BR-4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM BR4 {{tag}}\",\n  \"no_allergen_declared\": false,\n  \"allergens\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 allergens / BR-4\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"allergens\", rule: \"BR-4\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: bilinmeyen alerjen → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Yok {{tag}}\",\n  \"allergens\": [{\"allergen_id\": 999999, \"risk_level\": \"contains\"}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 allergens / unknown_reference\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"allergens\", rule: \"unknown_reference\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: iç içe alan hatası → 422 allergens[0].risk_level",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients"
+              ]
+            },
+            "description": "KARARLAR §7.2 iç içe alan adı biçimi (#29).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Risk {{tag}}\",\n  \"allergens\": [{\"allergen_id\": {{algId}}, \"risk_level\": \"az\"}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 allergens[0].risk_level / enum\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"allergens[0].risk_level\", rule: \"enum\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Malzeme {{tag}}\",\n  \"no_allergen_declared\": false,\n  \"allergens\": [{\"allergen_id\": {{algId}}, \"risk_level\": \"contains\"}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"ingId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tereyağı'nı pasife al → 409 IN_USE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients/{{tereyagiId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients",
+                "{{tereyagiId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = IN_USE\", () => pm.expect(pm.response.json().reason).to.eql(\"IN_USE\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Yemekler",
+      "description": "W4, #18, #40. Önizleme salt okunurdur, hiçbir şey kaydetmez.",
+      "item": [
+        {
+          "name": "Liste (tümü)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals?status=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"dizi\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerjen önizlemesi (BR-2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/preview-allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "preview-allergens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredient_ids\": [{{ingId}}, {{tereyagiId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().contains.map((a) => a.id);",
+                  "pm.test(\"PM alerjeni ve Süt contains'te\", () => pm.expect(ids).to.include.members([Number(pm.collectionVariables.get(\"algId\")), Number(pm.collectionVariables.get(\"sutId\"))]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Önizleme: bilinmeyen malzeme → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/preview-allergens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "preview-allergens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredient_ids\": [\n    999999\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 ingredient_ids / unknown_reference\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"ingredient_ids\", rule: \"unknown_reference\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Yemek {{tag}}\",\n  \"description\": \"   \",\n  \"price\": \"99.90\",\n  \"category_id\": {{catId}},\n  \"ingredient_ids\": [{{ingId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"mealId\", b.id);",
+                  "pm.test(\"fiyat \\\"99.90\\\"\", () => pm.expect(b.price).to.eql(\"99.90\"));",
+                  "pm.test(\"boş açıklama null\", () => pm.expect(b.description).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: malzemesiz → 422 BR-5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Boş {{tag}}\",\n  \"price\": \"10\",\n  \"category_id\": {{catId}},\n  \"ingredient_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 ingredient_ids / BR-5\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"ingredient_ids\", rule: \"BR-5\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekle: http adresi → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PM Foto {{tag}}\",\n  \"price\": \"10\",\n  \"image_url\": \"http://ornek.com/a.jpg\",\n  \"category_id\": {{catId}},\n  \"ingredient_ids\": [{{ingId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 image_url / string_pattern_mismatch\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"image_url\", rule: \"string_pattern_mismatch\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stok: tükendi",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/{{mealId}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "{{mealId}}",
+                "availability"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_available\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is_available false\", () => pm.expect(pm.response.json().is_available).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pasife al",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/{{mealId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "{{mealId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kategoriyi pasife al (yemeği pasif)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{catId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{catId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aktifleştir: pasif kategori → 409 INACTIVE_DEPENDENCY",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/{{mealId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "{{mealId}}",
+                "activate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"reason = INACTIVE_DEPENDENCY\", () => pm.expect(pm.response.json().reason).to.eql(\"INACTIVE_DEPENDENCY\"));",
+                  "pm.test(\"details kategori\", () => pm.expect(pm.response.json().details[0].entity_type).to.eql(\"category\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kategoriyi aktifleştir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{catId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{catId}}",
+                "activate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Yemeği aktifleştir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/{{mealId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "{{mealId}}",
+                "activate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"aktif\", () => pm.expect(pm.response.json().is_active).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Denetim kaydı",
+      "description": "W8, #42. Tarihler Europe/Istanbul günüdür; en çok 100 kayıt, yeniden eskiye.",
+      "item": [
+        {
+          "name": "Yemek kayıtları",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit-logs?entity_type=meal&q=PM Yemek {{tag}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "entity_type",
+                  "value": "meal"
+                },
+                {
+                  "key": "q",
+                  "value": "PM Yemek {{tag}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test(\"en yeni kayıt aktifleştirme\", () => pm.expect(rows[0].action).to.eql(\"activate\"));",
+                  "pm.test(\"admin e-postası var\", () => pm.expect(rows[0].admin_email).to.eql(pm.environment.get(\"adminEmail\").toLowerCase()));",
+                  "pm.test(\"oluşturma, stok, pasife alma, aktifleştirme (4 kayıt)\", () => pm.expect(rows.map((r) => r.action)).to.eql([\"activate\", \"deactivate\", \"availability\", \"create\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malzeme kaydı (normalize arama)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit-logs?entity_type=ingredient&q=pm malzeme {{tag}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "entity_type",
+                  "value": "ingredient"
+                },
+                {
+                  "key": "q",
+                  "value": "pm malzeme {{tag}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 oluşturma kaydı\", () => { const r = pm.response.json(); pm.expect(r.length).to.eql(1); pm.expect(r[0].before).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "from > to → 422 invalid_range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit-logs?from=2026-12-12&to=2026-12-11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-12"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-11"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"422 to / invalid_range\", () => pm.expect(pm.response.json().fields).to.deep.include({field: \"to\", rule: \"invalid_range\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hatalı tarih → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit-logs?from=12.12.2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "12.12.2026"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"rule date_ ile başlar (KARARLAR v0.9)\", () => pm.expect(pm.response.json().fields[0].rule).to.match(/^date_/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Temizlik ve çıkış",
+      "description": "Koleksiyonun oluşturduğu kayıtlar pasife alınır (silme yolu yoktur, denetim kaydı kalır).",
+      "item": [
+        {
+          "name": "Yemeği pasife al",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/meals/{{mealId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "meals",
+                "{{mealId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malzemeyi pasife al",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ingredients/{{ingId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ingredients",
+                "{{ingId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerjeni pasife al",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/allergens/{{algId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "allergens",
+                "{{algId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kategoriyi pasife al",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{catId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "{{catId}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Çıkış",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me: çıkıştan sonra → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "tag",
+      "value": ""
+    },
+    {
+      "key": "sutId",
+      "value": ""
+    },
+    {
+      "key": "fistikId",
+      "value": ""
+    },
+    {
+      "key": "soyaId",
+      "value": ""
+    },
+    {
+      "key": "doluKategoriId",
+      "value": ""
+    },
+    {
+      "key": "catId",
+      "value": ""
+    },
+    {
+      "key": "algId",
+      "value": ""
+    },
+    {
+      "key": "tereyagiId",
+      "value": ""
+    },
+    {
+      "key": "ingId",
+      "value": ""
+    },
+    {
+      "key": "mealId",
+      "value": ""
+    }
+  ]
+}
