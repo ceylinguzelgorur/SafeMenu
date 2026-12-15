@@ -1575,6 +1575,340 @@ a.admin-nav-link:not([aria-current="page"]):hover {
   }
 }
 
+/* ---------- W4: yemek listesi ve formu ----------
+ * Liste: Stok anahtarı her satırda/kartta, dokunma alanı en az 48 px (--tap),
+ * durumu yalnızca renkle değil "Stokta"/"Tükendi" yazısıyla da söyler.
+ * Form: telefonda tek sütun; 1024 px'te alanlar solda, alerjen önizlemesi
+ * sağda yapışık. Önizleme salt okunurdur (sunucudan gelir).
+ */
+.stock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 0 6px 0 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stock-text {
+  min-width: 4.5em;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.stock-toggle.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.data-table tr.is-soldout .stock-text {
+  color: var(--ink-soft);
+}
+
+/* Pasif satır soluk; ama stok anahtarı okunur kalsın. */
+.meal-table tr.is-inactive td.cell-stock {
+  opacity: 1;
+}
+
+.btn-danger {
+  border: 0;
+  background: var(--error);
+  color: #ffffff;
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+  background: #8f1c13;
+}
+
+.blocked-list {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+}
+
+.blocked-list li + li {
+  margin-top: 4px;
+}
+
+/* Form */
+.meal-form {
+  display: grid;
+  gap: 24px;
+}
+
+.meal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.field-pair {
+  display: grid;
+  gap: 20px;
+}
+
+.field select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font: inherit;
+}
+
+.field select:focus {
+  border-color: var(--night);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea,
+.ingredient-picker.has-error .picker-search input {
+  border-color: var(--error);
+}
+
+.input-suffix {
+  position: relative;
+}
+
+.input-suffix input {
+  padding-right: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-suffix span {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.char-count {
+  margin-top: -2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.photo-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.photo-preview {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-small);
+}
+
+.photo-preview .meal-photo-icon {
+  font-size: 1.75rem;
+}
+
+/* Malzeme seçimi: çipler + arama kutusu + açılır liste */
+.ingredient-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ingredient-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.picked-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.picked-list .tag.is-inactive {
+  background: var(--mist);
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.picker-search {
+  position: relative;
+}
+
+.picker-search input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.picker-search input:focus {
+  border-color: var(--night);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(255 200 61 / 0.45);
+}
+
+.picker-options {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  box-shadow: 0 12px 28px rgb(31 27 74 / 0.16);
+}
+
+.picker-option,
+.picker-empty {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+
+.picker-option {
+  cursor: pointer;
+}
+
+.picker-option[aria-selected="true"],
+.picker-option:hover {
+  background: #ecebf8;
+  color: var(--night);
+}
+
+.picker-empty {
+  color: var(--ink-soft);
+}
+
+/* Alerjen önizlemesi (salt okunur) */
+.allergen-preview {
+  align-self: start;
+  padding: 18px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--mist);
+  transition: opacity 160ms ease;
+}
+
+.allergen-preview h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.preview-note {
+  margin: 4px 0 14px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.allergen-preview.is-loading {
+  opacity: 0.6;
+}
+
+.preview-group + .preview-group {
+  margin-top: 12px;
+}
+
+.preview-group h3 {
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+}
+
+.preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview-empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.preview-empty.is-error {
+  color: var(--error);
+}
+
+.meal-state {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.state-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.new-note {
+  margin: 0;
+}
+
+@media (min-width: 600px) {
+  .field-pair {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .meal-form {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+
+  .allergen-preview {
+    position: sticky;
+    top: 24px;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .meal-fields,
+  .meal-state,
+  .new-note,
+  .meal-form .form-actions {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allergen-preview {
+    transition: none;
+  }
+}
+
 /* ---------- Uyarılar ---------- */
 .notice {
   padding: 12px 14px;

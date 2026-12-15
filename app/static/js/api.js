@@ -104,6 +104,50 @@
     return request("GET", "/api/auth/me");
   }
 
+  /* ---- Yönetim: yemekler (KARARLAR §7, §7.3, §7.4: /api/admin/meals) ---- */
+
+  // {q, status} -> [admin yemeği]; q adda alt metin arar (sunucuda normalize),
+  // status = all | active | inactive. Kategori sort_order, sonra id sırası.
+  function adminListMeals({ q = "", status = "all" } = {}) {
+    const query = new URLSearchParams({ q, status });
+    return request("GET", `/api/admin/meals?${query}`);
+  }
+
+  // body: {name, description?, price, image_url?, category_id, ingredient_ids[]}
+  // 201; 422 (BR-5, unknown_reference, alanlar), 409 NAME_EXISTS ya da INACTIVE_DEPENDENCY
+  function adminCreateMeal(body) {
+    return request("POST", "/api/admin/meals", body);
+  }
+
+  // Oluşturmayla aynı gövde; is_available bu yoldan değişmez. 404 de olabilir.
+  function adminUpdateMeal(id, body) {
+    return request("PUT", `/api/admin/meals/${encodeURIComponent(id)}`, body);
+  }
+
+  function adminDeactivateMeal(id) {
+    return request("POST", `/api/admin/meals/${encodeURIComponent(id)}/deactivate`);
+  }
+
+  // 409 INACTIVE_DEPENDENCY: kategori ya da malzeme pasif (BR-7), details pasif kayıtlar
+  function adminActivateMeal(id) {
+    return request("POST", `/api/admin/meals/${encodeURIComponent(id)}/activate`);
+  }
+
+  // {is_available} -> 200 admin yemeği
+  function adminSetMealAvailability(id, isAvailable) {
+    return request("PATCH", `/api/admin/meals/${encodeURIComponent(id)}/availability`, {
+      is_available: isAvailable,
+    });
+  }
+
+  // {ingredient_ids} -> {contains: [{id, name}], trace: [{id, name}]}. Hiçbir şey
+  // kaydetmez; alerjenler sunucuda türetilir (BR-2), tarayıcı hesaplamaz.
+  function adminPreviewMealAllergens(ingredientIds) {
+    return request("POST", "/api/admin/meals/preview-allergens", {
+      ingredient_ids: ingredientIds,
+    });
+  }
+
   /* ---- Yönetim: kategori (KARARLAR §7: /api/admin/categories) ---- */
   // Yazma isteklerinde tarayıcı Origin başlığını kendisi ekler (403 FORBIDDEN_ORIGIN).
 
@@ -209,6 +253,13 @@
     adminUpdateAllergen,
     adminDeactivateAllergen,
     adminActivateAllergen,
+    adminListMeals,
+    adminCreateMeal,
+    adminUpdateMeal,
+    adminDeactivateMeal,
+    adminActivateMeal,
+    adminSetMealAvailability,
+    adminPreviewMealAllergens,
     adminListCategories,
     adminCreateCategory,
     adminUpdateCategory,
