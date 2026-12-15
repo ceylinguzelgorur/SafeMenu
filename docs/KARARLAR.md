@@ -1,6 +1,6 @@
 # SafeMenu: Karar Özeti (KARARLAR.md)
 
-**Sürüm:** v0.10 (§8 müşteri ekranları bilgisayarda tam genişlik, "Alerjim YOK" menüsünden alerjen seçimine dönüş; v0.9: §7.4 denetim kaydı hatalı tarih `rule` adı; v0.8: §7.1 isteğe bağlı boş metin `null`; v0.7: §8 ekran genişlikleri; v0.6: §7 API sözleşmesine ayrıntı kuralları, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-15 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
+**Sürüm:** v0.11 (§5 BR-11 ve §8: "Kapsanmıyor" teriminin silinmesi, rozet metni, boş kategori mesajı, kartta açıklama; v0.10: §8 müşteri ekranları bilgisayarda tam genişlik, "Alerjim YOK" menüsünden alerjen seçimine dönüş; v0.9: §7.4 denetim kaydı hatalı tarih `rule` adı; v0.8: §7.1 isteğe bağlı boş metin `null`; v0.7: §8 ekran genişlikleri; v0.6: §7 API sözleşmesine ayrıntı kuralları, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-15 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
 
 Bu dosya projedeki **tüm kararların tek kaynağıdır**. SRS, SDD, `CLAUDE.md`, API ve test senaryoları buradan türetilir.
 Bir karar değişecekse **önce bu dosya** güncellenir (değişiklik günlüğüne yazılır), sonra doküman ve kod.
@@ -84,7 +84,7 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 | **BR-8** | **Rozet:** `is_safe = true` yalnızca filtre aktifken, yemek elenmediyse, seçilen alerjenler için eser kaydı yoksa ve yemek stoktaysa. Tükendi yemek listelenir, gri, rozetsiz. |
 | **BR-9** | Eser etiketi ("Eser miktarda içerebilir: …") yalnızca **seçilen** alerjenleri gösterir ve yalnızca switch kapalıyken görünür. |
 | **BR-10** | Filtre için en az 1 alerjen seçilmelidir (422). Filtresiz görüntüleme ayrı yoldur ("Alerjim YOK"). |
-| **BR-11** | Aramada tanımlı olmayan terim: "Bu alerjen sistemde tanımlı değildir. Lütfen personele danışın." Terim **yalnızca tarayıcıda** "Kapsanmıyor" listesinde tutulur, menüde sarı uyarı olarak kalır. Terim arama isteğiyle (`POST /api/allergens/search`) sunucuya iletilir, ancak sunucuda **saklanmaz ve loglanmaz**. |
+| **BR-11** | Aramada tanımlı olmayan terim: "Bu alerjen sistemde tanımlı değildir. Lütfen personele danışın." Terim **yalnızca tarayıcıda** "Kapsanmıyor" listesinde tutulur, menüde sarı uyarı olarak kalır. Terim arama isteğiyle (`POST /api/allergens/search`) sunucuya iletilir, ancak sunucuda **saklanmaz ve loglanmaz**. **(v0.11)** Müşteri terimi W1'de silebilir; "Alerjim YOK" seçilince liste temizlenir. Listede terim varken menüdeki rozetin metni değişir (§8). |
 | **BR-12** | Fotoğraf adresi yalnızca `https://` ile başlar, boşsa varsayılan yemek ikonu. Fotoğraf yüklenemezse de ikon gösterilir. |
 | **BR-13** | Alerjen, malzeme, yemek ve kategori üzerindeki her ekleme/güncelleme/pasife alma/stok değişikliği, değişiklikle **aynı işlemde** denetim kaydına yazılır. |
 | **BR-14** | Müşterinin alerjen seçimi sunucuda saklanmaz ve loglanmaz. Seçim yalnızca tarayıcıda (`sessionStorage`) ve filtre isteğinin POST gövdesinde bulunur. |
@@ -316,6 +316,15 @@ Yemek kaydederken kategori ya da malzeme yoksa 422 `unknown_reference`. Yemek ak
 
 **Ekran kuralları (özet):** Menüde durum çubuğu her zaman görünür ("Filtre aktif: … · Eser miktar: gizli/gösteriliyor" ya da "Filtre yok, tüm menü gösteriliyor"). Boş sonuçta "Filtreyi değiştir" düğmesi. Durum çubuğunda W1'e dönen bağlantı her iki yolda da görünür: filtreli menüde "Filtreyi değiştir", "Alerjim YOK" menüsünde "Alerjen seç" (v0.10). Menüde sepet, sipariş, arama ve garson çağırma yoktur. Admin kabuğu: Yemekler, Malzemeler, Kategoriler, Alerjenler, Geçmiş, Çıkış. "Şifremi unuttum" ve kayıt yoktur. Giriş hız sınırında (429) önerilen mesaj: "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin." (SRS'e eklenecek). Yemek formunda malzeme seçimi aramalı çoklu seçimdir, alerjen önizlemesi salt okunurdur ve `preview-allergens` uç noktasından gelir (tarayıcı hesaplamaz).
 
+**Menü ve "Kapsanmıyor" kuralları (v0.11):**
+
+1. **Rozet metni:** "Kapsanmıyor" listesinde en az bir terim varken rozet "✓ Güvenli" yerine **"✓ Seçtiklerinize göre güvenli"** yazar. Yalnızca metin değişir: rozetin çizilip çizilmeyeceğine yine sunucudaki `is_safe` karar verir (BR-8), tarayıcı alerjen hesabı yapmaz ve terim filtre isteğine eklenmez.
+2. **Uyarı metni (W2):** "Kapsanmıyor: çilek, kivi. Bu menü bu terimlere göre filtrelenmedi. Lütfen personele danışın."
+3. **Terimi silme (W1):** Bulunamayan terimler W1'de, seçilen alerjen etiketlerinden farklı görünen "Kapsanmıyor: çilek ✕" gibi etiketler olarak listelenir ve ✕ ile silinir. "Filtreyi değiştir" ile dönünce de görünürler. Son terim silinince menüdeki uyarı kalkar, rozet metni "✓ Güvenli"ye döner.
+4. **"Alerjim YOK":** Bu düğme alerjen seçimiyle birlikte "Kapsanmıyor" listesini de temizler; filtresiz menüde bu uyarı çıkmaz.
+5. **Boş kategori:** Seçili sekmede yemek yoksa mesaj yola göre değişir. Filtreli menüde: "Seçimlerinize uygun yemek bulunamadı." ve "Filtreyi değiştir" düğmesi. "Alerjim YOK" menüsünde: "Bu kategoride şu an yemek yok." ve düğme yok. "Tümü" sekmesi de boşsa: "Menüde şu an yemek yok."
+6. **Yemek açıklaması:** Yemeğin `description` alanı doluysa kartta ad ile "İçerik: …" arasında gösterilir; `null` ise satır çizilmez. Alan API yanıtında zaten vardır (§7).
+
 **Ekran genişlikleri (v0.7):** Her ekran üç genişlikte düzgün görünür ve kullanılabilir: **375 px** (telefon), **768 px** (tablet), **1280 px** (masaüstü). Düzen tek ortak CSS dosyasındaki (`app/static/css/style.css`) genişlik kurallarıyla (media query) sağlanır; ekrana özel ayrı sayfa ya da ayrı "masaüstü sürümü" yapılmaz.
 
 | Ekranlar | Öncelik | Telefonda (375 px) | Masaüstünde (1280 px) |
@@ -493,6 +502,7 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | AM-9 | D5 (Deployment) diyagramında "port bilgisayara açılmaz" ifadesini "yalnızca 127.0.0.1'e açılır" yapmak (kaynak + PNG) | Elif |
 | AM-10 | ~~SRS kullanılabilirlik gereksinimlerine (NFR-U) ve SDD §6'ya §8 ekran genişliklerini işlemek~~ **Yapıldı (v0.7):** SDD §6 giriş ve W4; SRS kullanıcı özellikleri (admin), ekran cümlesi, NFR-U1 (üç genişlik, W4 telefonda tek dokunuşla stok), NFR-U2 dokunma hedefi 48 px | Ceylin |
 | AM-11 | SDD §6 ve SRS menü ekranı metnine v0.10'u işlemek (Word): "Alerjim YOK" yolunda "Alerjen seç" bağlantısı (Şekil D7 altındaki "bağlantısı yoktur" cümlesi dahil), müşteri ekranlarının bilgisayarda tam genişliği, yeni D7 görseli | Ceylin |
+| AM-12 | SRS (FR-1.5 "kalıcı görünür" ifadesi, menü kartı) ve SDD §6.2-6.3 (W1, W2, mesaj sözlüğü) metnine v0.11'i işlemek (Word) | Ceylin |
 
 ## 18. Değişiklik günlüğü
 
@@ -508,3 +518,4 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | 2026-12-12 | v0.8 | §7.1 Biçim: isteğe bağlı metin alanları (`description`, `image_url`, `official_name`) kırpıldıktan sonra boşsa `null` sayılır; önceden yalnızca `image_url` için yazılıydı (Elif'in #18 ve #33 bulguları). Alan sınırlarına `official_name` ≤ 300 eklendi (§4'teki uzunluk). Kod buna uyduruldu; sözleşmede alan ya da kod değişmedi. SDD §5 yansıması AM-8 ile. |
 | 2026-12-13 | v0.9 | §7.4 `GET /api/admin/audit-logs`: hatalı tarih için yazılan `invalid_format`, §7.2'deki kapalı `rule` listesinde yoktu. Liste genişletilmedi; Pydantic'in kendi tarih hata adı kullanılır (`date_` ile başlar). Elif'in #42 bulgusu. Kod ve sözleşme alanı değişmedi. SDD §5 yansıması AM-8 ile. |
 | 2026-12-15 | v0.10 | §8 müşteri ekranları (W1, W2), iki değişiklik. (1) Bilgisayarda ~960 px sınırı kalktı: sayfa ekranın tamamını kullanır, lacivert yalnızca üst bantta, alerjen kartları 5-6 sütun. Telefon düzeni değişmedi. (2) "Alerjim YOK" ile açılan menüde de W1'e dönen bağlantı vardır ("Alerjen seç"); önceden yalnızca filtreli menüde vardı. D7 güncellendi. Neden: demoda bilgisayarda yanlarda boş bant kalıyordu ve yanlışlıkla "Alerjim YOK" diyen müşteri alerjen seçimine dönemiyordu. Wireframe çizimleri (W1, W2) değişmedi, metin geçerlidir. Yalnızca ön yüz; API değişmedi. SDD §6 ve SRS yansıması AM-11 ile. |
+| 2026-12-15 | v0.11 | Çalışan uygulama incelemesinde bulunan dört eksik. BR-11 ve §8: (1) "Kapsanmıyor" terimi varken rozet "✓ Seçtiklerinize göre güvenli" yazar; önceden "çilek" aranıp bulunamadığında çilek içerebilecek yemekte "✓ Güvenli" yazıyordu. (2) Terim W1'de silinebilir, "Alerjim YOK" listeyi temizler; önceden yanlış yazılan terim sekme kapanana kadar menüde kalıyordu. (3) Filtresiz menüde boş kategori mesajı ayrıldı. (4) Yemek açıklaması menü kartında gösterilir. D7 güncellendi. Yalnızca ön yüz; API ve `is_safe` hesabı değişmedi. SRS/SDD yansıması AM-12 ile. |
