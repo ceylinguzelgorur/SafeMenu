@@ -355,6 +355,11 @@ SEARCH_CASES = [
     ("ejder meyvesi", []),
     ("kiwi", []),
     ("k", None),
+    ("un", ["Gluten"]),
+    ("ekmek", ["Gluten"]),
+    ("kuruyemiş", ["Yer fıstığı", "Sert kabuklu meyveler"]),
+    ("deniz", ["Kabuklular", "Yumuşakçalar"]),
+    ("termiye", ["Acı bakla"]),
 ]
 
 

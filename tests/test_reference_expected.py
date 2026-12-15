@@ -104,4 +104,4 @@ def test_arama_referansla_ayni(client, seeded):
         if not ok:
             failed.append(case["id"])
     assert failed == [], f"Referanstan farklı arama durumları: {failed}"
-    assert len(SEARCH) == 24
+    assert len(SEARCH) == 29

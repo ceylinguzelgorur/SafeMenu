@@ -171,6 +171,43 @@
       "id": "T-SRC-24",
       "query": "k",
       "expected": "INVALID"
+    },
+    {
+      "id": "T-SRC-25",
+      "query": "un",
+      "expected": [
+        "Gluten"
+      ]
+    },
+    {
+      "id": "T-SRC-26",
+      "query": "ekmek",
+      "expected": [
+        "Gluten"
+      ]
+    },
+    {
+      "id": "T-SRC-27",
+      "query": "kuruyemiş",
+      "expected": [
+        "Yer fıstığı",
+        "Sert kabuklu meyveler"
+      ]
+    },
+    {
+      "id": "T-SRC-28",
+      "query": "deniz",
+      "expected": [
+        "Kabuklular",
+        "Yumuşakçalar"
+      ]
+    },
+    {
+      "id": "T-SRC-29",
+      "query": "termiye",
+      "expected": [
+        "Acı bakla"
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@
     "regulation": "Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği, 26/1/2017 tarihli ve 29960 (Mükerrer) sayılı Resmî Gazete, Ek-1 (14 alerjen madde).",
     "verification": "Sıra numarası ve ifadesi Tarım ve Orman Bakanlığı 'Toplu Tüketim Yerlerinde Alerjen Bildirimi' sayfasında doğrulananlar: 1, 2, 3, 4, 13, 14. Diğer maddelerin (5-12) sırası ve ifadesi aynı listeye uygun olacak şekilde yazıldı, Resmî Gazete metniyle karşılaştırılarak doğrulanacak.",
     "verified_numbers": [1, 2, 3, 4, 13, 14],
-    "aliases_note": "aliases alanı müşterinin arama kutusuna yazabileceği terimlerdir. Arama normalize edilmiş (küçük harf, Türkçe karakter eşitlemeli) kelime başı eşleşmesiyle yapılır. k/g, t/d gibi ünsüz yumuşaması olan kelimelerin her iki biçimi ayrıca yazılmıştır (fıstık, fıstığı)."
+    "aliases_note": "aliases alanı müşterinin arama kutusuna yazabileceği terimlerdir. Arama normalize edilmiş (küçük harf, Türkçe karakter eşitlemeli) kelime başı eşleşmesiyle yapılır. k/g, t/d gibi ünsüz yumuşaması olan kelimelerin her iki biçimi ayrıca yazılmıştır (fıstık, fıstığı). W1 kartında ilk 4 eş anlamlı görünür; yalnızca arama için gereken biçimler (balığı, fıstığı, fındığı) 4. sıradan sonradır."
   },
   "admin": {
     "email": "admin@safemenu.tr",
@@ -15,85 +15,85 @@
     {
       "name": "Gluten",
       "official_name": "Gluten içeren tahıllar: buğday (ör. kılçıksız buğday ve kamut), çavdar, arpa, yulaf veya bunların hibrit türleri ve bunların ürünleri",
-      "aliases": ["buğday", "çavdar", "arpa", "yulaf", "kamut", "gluten", "çölyak"],
+      "aliases": ["buğday", "çavdar", "arpa", "yulaf", "un", "ekmek", "irmik", "bulgur", "makarna", "galeta unu", "kepek", "kamut", "gluten", "çölyak"],
       "is_regulated": true
     },
     {
       "name": "Kabuklular",
       "official_name": "Kabuklular (Crustacea) ve bunların ürünleri",
-      "aliases": ["karides", "yengeç", "ıstakoz", "kerevit", "kabuklu deniz ürünleri"],
+      "aliases": ["karides", "yengeç", "ıstakoz", "kerevit", "kabuklu deniz ürünleri", "deniz mahsulleri", "langust"],
       "is_regulated": true
     },
     {
       "name": "Yumurta",
       "official_name": "Yumurta ve yumurta ürünleri",
-      "aliases": ["yumurta akı", "yumurta sarısı", "yumurta ürünleri"],
+      "aliases": ["yumurta akı", "yumurta sarısı", "yumurta ürünleri", "mayonez", "albümin", "beze", "omlet"],
       "is_regulated": true
     },
     {
       "name": "Balık",
       "official_name": "Balık ve balık ürünleri",
-      "aliases": ["balığı", "somon", "ton balığı", "hamsi", "levrek", "çipura", "balık ürünleri"],
+      "aliases": ["somon", "ton balığı", "hamsi", "levrek", "balığı", "çipura", "balık ürünleri", "sardalya", "uskumru", "palamut", "alabalık", "balık yağı"],
       "is_regulated": true
     },
     {
       "name": "Yer fıstığı",
       "official_name": "Yer fıstığı ve yer fıstığı ürünleri",
-      "aliases": ["fıstık", "fıstığı", "yerfıstığı", "fıstık ezmesi"],
+      "aliases": ["fıstık", "fıstık ezmesi", "fıstık yağı", "kuruyemiş", "fıstığı", "yerfıstığı", "arachis"],
       "is_regulated": true
     },
     {
       "name": "Soya",
       "official_name": "Soya fasulyesi ve soya ürünleri",
-      "aliases": ["soya fasulyesi", "soya ürünleri", "soya sosu", "tofu"],
+      "aliases": ["soya fasulyesi", "soya ürünleri", "soya sosu", "tofu", "edamame", "miso", "soya proteini"],
       "is_regulated": true
     },
     {
       "name": "Süt",
       "official_name": "Süt ve süt ürünleri (laktoz dahil)",
-      "aliases": ["laktoz", "kazein", "süt ürünleri", "peynir", "yoğurt", "ayran", "tereyağı", "krema", "kaymak", "inek sütü"],
+      "aliases": ["laktoz", "kazein", "süt ürünleri", "peynir", "yoğurt", "ayran", "tereyağı", "krema", "kaymak", "inek sütü", "kefir", "lor", "peynir altı suyu", "süt tozu", "dondurma"],
       "is_regulated": true
     },
     {
       "name": "Sert kabuklu meyveler",
       "official_name": "Sert kabuklu meyveler (badem, fındık, ceviz, kaju, Antep fıstığı, pikan cevizi, brezilya fındığı, makadamya fındığı) ve ürünleri",
-      "aliases": ["fındık", "fındığı", "ceviz", "badem", "kaju", "antep fıstığı", "fıstık", "pikan cevizi", "brezilya fındığı", "makadamya", "macadamia"],
+      "aliases": ["fındık", "ceviz", "badem", "kaju", "kuruyemiş", "fındığı", "antep fıstığı", "fıstık", "pikan cevizi", "brezilya fındığı", "makadamya", "macadamia", "badem ezmesi", "fındık ezmesi", "pralin"],
       "is_regulated": true
     },
     {
       "name": "Kereviz",
       "official_name": "Kereviz ve kereviz ürünleri",
-      "aliases": ["kereviz kökü", "kereviz sapı", "kereviz ürünleri"],
+      "aliases": ["kereviz kökü", "kereviz sapı", "kereviz ürünleri", "kereviz tohumu", "kereviz tuzu"],
       "is_regulated": true
     },
     {
       "name": "Hardal",
       "official_name": "Hardal ve hardal ürünleri",
-      "aliases": ["hardal tohumu", "hardal ürünleri"],
+      "aliases": ["hardal tohumu", "hardal ürünleri", "hardal sosu", "hardal tozu"],
       "is_regulated": true
     },
     {
       "name": "Susam",
       "official_name": "Susam tohumu ve susam ürünleri",
-      "aliases": ["susam tohumu", "tahin", "susam ürünleri"],
+      "aliases": ["susam tohumu", "tahin", "susam ürünleri", "susam yağı", "tahin helvası"],
       "is_regulated": true
     },
     {
       "name": "Sülfitler",
       "official_name": "Kükürt dioksit ve sülfitler (belirli bir oranın üzerinde olanlar)",
-      "aliases": ["sülfit", "kükürt dioksit", "kükürt", "sülfür"],
+      "aliases": ["sülfit", "kükürt dioksit", "kükürt", "sülfür", "metabisülfit", "E220"],
       "is_regulated": true
     },
     {
       "name": "Acı bakla",
       "official_name": "Acı bakla ve acı bakla ürünleri",
-      "aliases": ["lupin", "lupine", "acı bakla ürünleri"],
+      "aliases": ["lupin", "lupine", "acı bakla ürünleri", "termiye"],
       "is_regulated": true
     },
     {
       "name": "Yumuşakçalar",
       "official_name": "Yumuşakçalar ve ürünleri",
-      "aliases": ["midye", "istiridye", "ahtapot", "kalamar", "yumuşakça", "salyangoz"],
+      "aliases": ["midye", "istiridye", "ahtapot", "kalamar", "yumuşakça", "salyangoz", "deniz mahsulleri", "tarak"],
       "is_regulated": true
     }
   ]
