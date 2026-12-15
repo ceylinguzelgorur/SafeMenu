@@ -6,7 +6,9 @@ flowchart TD
   D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim temizlenir)"]
   N1 --> N2["GET /api/meals"]
   N2 --> N3["W2: tüm menü, rozetsiz<br/>“Filtre yok, tüm menü gösteriliyor”"]
-  N3 --> E1((( ))):::fin
+  N3 --> D6{"Alerjen<br/>seç?"}
+  D6 -- "Evet" --> A1
+  D6 -- "Hayır" --> E1((( ))):::fin
 
   D1 -- "Evet" --> Y1["Alerjenleri onay kutusundan seçer<br/>ya da arama kutusuyla arar"]
   Y1 --> D2{"Arama yapıldı ve<br/>sonuç boş mu?"}
