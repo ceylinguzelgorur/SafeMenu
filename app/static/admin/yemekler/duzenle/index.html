@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Yemek · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w4-form.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <a class="back-link" href="/admin/yemekler/">← Yemekler</a>
+      <h1 id="form-title">Yeni yemek</h1>
+
+      <div class="notice notice-error" id="page-error" role="alert" hidden></div>
+
+      <form class="meal-form" id="meal-form" novalidate hidden>
+        <div class="meal-fields">
+          <div class="field">
+            <label for="name">Ad</label>
+            <input type="text" id="name" maxlength="100" autocomplete="off" required aria-describedby="name-error">
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="category">Kategori</label>
+              <select id="category" required aria-describedby="category-error">
+                <option value="">Kategori seçin</option>
+              </select>
+              <p class="field-error" id="category-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="price">Fiyat (TL)</label>
+              <div class="input-suffix">
+                <input type="text" id="price" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="price-error">
+                <span aria-hidden="true">₺</span>
+              </div>
+              <p class="field-error" id="price-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="description">Açıklama <span class="field-optional">(isteğe bağlı)</span></label>
+            <textarea id="description" rows="3" maxlength="500" aria-describedby="description-count description-error"></textarea>
+            <p class="field-hint char-count" id="description-count" aria-live="polite"></p>
+            <p class="field-error" id="description-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="image-url">Fotoğraf adresi <span class="field-optional">(isteğe bağlı)</span></label>
+            <div class="photo-field">
+              <div class="meal-photo photo-preview" id="photo-preview">
+                <span class="meal-photo-icon" aria-hidden="true">🍽️</span>
+              </div>
+              <input type="url" id="image-url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="image-hint image-error">
+            </div>
+            <p class="field-hint" id="image-hint">Yalnızca https:// ile başlayan adres. Boş bırakılırsa menüde yemek ikonu görünür.</p>
+            <p class="field-error" id="image-error" hidden></p>
+          </div>
+
+          <fieldset class="ingredient-picker" id="ingredient-picker" aria-describedby="ingredient-error">
+            <legend>Malzemeler</legend>
+            <ul class="tag-list picked-list" id="picked-list" aria-label="Seçilen malzemeler"></ul>
+            <div class="picker-search">
+              <label for="ingredient-search" class="visually-hidden">Malzeme ara</label>
+              <input type="search" id="ingredient-search" placeholder="Malzeme ara ve ekle…" autocomplete="off"
+                     role="combobox" aria-expanded="false" aria-controls="ingredient-options" aria-autocomplete="list">
+              <ul class="picker-options" id="ingredient-options" role="listbox" aria-label="Malzemeler" hidden></ul>
+            </div>
+            <p class="field-error" id="ingredient-error" hidden></p>
+          </fieldset>
+        </div>
+
+        <aside class="allergen-preview" id="allergen-preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">Alerjen önizlemesi</h2>
+          <p class="preview-note">Seçilen malzemelerden sunucuda türetilir. Buradan düzenlenmez, kaydedilmez.</p>
+          <div id="preview-body" aria-live="polite"></div>
+        </aside>
+
+        <section class="meal-state" id="meal-state" aria-labelledby="state-title" hidden>
+          <h2 id="state-title" class="visually-hidden">Stok ve durum</h2>
+          <label class="switch-row" for="stock-switch">
+            <span class="switch-text">
+              <span class="switch-title" id="stock-title">Stokta var</span>
+              <span class="switch-help">Hemen kaydedilir. Tükendi yemek menüde gri ve rozetsiz görünür.</span>
+            </span>
+            <input type="checkbox" class="switch" id="stock-switch" role="switch">
+          </label>
+          <div class="state-line">
+            <span>Durum:</span>
+            <span class="status-pill" id="status-pill"></span>
+          </div>
+        </section>
+
+        <p class="field-hint new-note" id="new-note" hidden>Yeni yemek stokta ve aktif olarak kaydedilir.</p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="save-btn">Kaydet</button>
+          <a class="btn btn-quiet" href="/admin/yemekler/">İptal</a>
+          <button type="button" class="btn btn-danger-quiet" id="toggle-btn" hidden>Pasife al</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Yemek pasife alınsın mı?</h2>
+    <p id="confirm-text"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn btn-quiet btn-small" value="no">Vazgeç</button>
+      <button class="btn btn-danger btn-small" value="yes">Pasife al</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="blocked-dialog" aria-labelledby="blocked-title">
+    <h2 id="blocked-title">⚠ Aktifleştirilemiyor</h2>
+    <p id="blocked-text"></p>
+    <ul class="blocked-list" id="blocked-list"></ul>
+    <form method="dialog">
+      <button class="btn btn-quiet btn-small" value="ok">Tamam</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="reopen-dialog" aria-labelledby="reopen-title">
+    <h2 id="reopen-title">Bu adla pasif bir yemek var. Geri açılsın mı?</h2>
+    <p id="reopen-name"></p>
+    <form method="dialog" class="modal-actions">
+      <button class="btn btn-quiet btn-small" value="no">Vazgeç</button>
+      <button class="btn btn-primary btn-small" value="yes">Geri aç</button>
+    </form>
+  </dialog>
+</body>
+</html>

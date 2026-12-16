@@ -22,7 +22,7 @@
   // Menü. ready: o ekran main'e girdiğinde true yapılır; hazır olmayan
   // bağlantı tıklanamaz (404 sayfasına gitmesin diye).
   const PAGES = [
-    { key: "yemekler", label: "Yemekler", href: "/admin/yemekler/", ready: false },
+    { key: "yemekler", label: "Yemekler", href: "/admin/yemekler/", ready: true },
     { key: "malzemeler", label: "Malzemeler", href: "/admin/malzemeler/", ready: true },
     { key: "kategoriler", label: "Kategoriler", href: "/admin/kategoriler/", ready: true },
     { key: "alerjenler", label: "Alerjenler", href: "/admin/alerjenler/", ready: true },

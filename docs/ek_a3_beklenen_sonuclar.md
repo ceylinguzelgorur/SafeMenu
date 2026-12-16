@@ -375,6 +375,11 @@ Normalizasyon: küçük harf, İ/I/ı düzeltmesi, ş/ğ/ü/ö/ç/â eşitlemesi
 | T-SRC-22 | 'ejder meyvesi' | yok (tanımlı değil) |
 | T-SRC-23 | 'kiwi' | yok (tanımlı değil) |
 | T-SRC-24 | 'k' | geçersiz (çok kısa), 422 |
+| T-SRC-25 | 'un' | Gluten |
+| T-SRC-26 | 'ekmek' | Gluten |
+| T-SRC-27 | 'kuruyemiş' | Yer fıstığı, Sert kabuklu meyveler |
+| T-SRC-28 | 'deniz' | Kabuklular, Yumuşakçalar |
+| T-SRC-29 | 'termiye' | Acı bakla |
 
 ## Notlar
 

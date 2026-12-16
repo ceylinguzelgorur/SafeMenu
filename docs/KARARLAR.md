@@ -408,7 +408,7 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 |---|---|---|---|
 | Birim | pytest | Normalizasyon, alerjen türetme, `contains`/`trace` önceliği, `evaluate` | 1-2 |
 | API | pytest + TestClient, Postman | Uç noktalar, yetki, hata kodları (ayrı test veritabanı) | 2-3 |
-| Filtre doğruluğu | pytest | `tests/expected/*.json` ile karşılaştırma (13 senaryo + 24 arama) | 2 |
+| Filtre doğruluğu | pytest | `tests/expected/*.json` ile karşılaştırma (13 senaryo + 29 arama) | 2 |
 | Güvenlik | pytest/Postman | Çerezsiz 401, SQLi/XSS metinleri, `javascript:` adresi, hız sınırı, `Origin` | 2-3 |
 | Denetim | pytest | Her değişiklik tam 1 satır, geri alınan işlem iz bırakmaz | 2-3 |
 | Entegrasyon / sistem | Elle + Postman | Frontend ↔ backend, admin veri girişi, sınır durumları | 3 |
