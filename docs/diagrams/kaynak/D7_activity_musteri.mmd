@@ -3,9 +3,9 @@ flowchart TD
   X["Seçimsiz /menu/ açılırsa<br/>W1'e yönlenir (FR-1.16)"]:::note -.-> A1
   A1 --> D1{"Alerjiniz veya<br/>intoleransınız var mı?"}
 
-  D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim ve<br/>“Kapsanmıyor” terimleri temizlenir)"]
+  D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim temizlenir,<br/>“Kapsanmıyor” terimleri kalır)"]
   N1 --> N2["GET /api/meals"]
-  N2 --> N3["W2: tüm menü, rozetsiz<br/>“Filtre yok, tüm menü gösteriliyor”"]
+  N2 --> N3["W2: tüm menü, rozetsiz<br/>“Filtre yok, tüm menü gösteriliyor”<br/>(Kapsanmıyor terimi varsa sarı uyarı)"]
   N3 --> D6{"Alerjen<br/>seç?"}
   D6 -- "Evet" --> A1
   D6 -- "Hayır" --> E1((( ))):::fin
@@ -18,6 +18,7 @@ flowchart TD
   Y2 --> D3{"En az bir alerjen<br/>seçili mi? (n ≥ 1)"}
   D3 -- "Hayır" --> P1["“Menüyü Filtrele” pasif<br/>“En az bir alerjen seçin”"]
   P1 --> Y1
+  P1 -. "Yalnızca tanımsız<br/>terimi varsa" .-> N1
   D3 -- "Evet" --> F1["“Menüyü Filtrele (n)”<br/>POST /api/meals/filter"]
   F1 --> D4{"Sonuç boş mu?"}
   D4 -- "Evet" --> F2["“Seçimlerinize uygun<br/>yemek bulunamadı.”"]
