@@ -6603,3 +6603,230 @@ body:not(.theme-admin) .action-bar {
     overflow-x: clip;
   }
 }
+
+/* ======================================================================
+ * W8: Değişiklik geçmişi (yalnızca okuma)
+ * ====================================================================== */
+
+body.theme-admin .admin-main:has(#audit-table)::before {
+  background:
+    url("../img/banner-malzeme.webp") right -30px center / 210px 210px no-repeat,
+    radial-gradient(120% 140% at 0% 0%, #56683e 0%, #465632 45%, #2f3b22 100%);
+}
+
+body.theme-admin .audit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+body.theme-admin .audit-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2, #5f5a53);
+}
+
+body.theme-admin .audit-field select,
+body.theme-admin .audit-field input {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d9d4c8;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1e1e1c;
+}
+
+body.theme-admin .audit-field select:focus-visible,
+body.theme-admin .audit-field input:focus-visible {
+  outline: 3px solid rgb(67 85 54 / 0.35);
+  outline-offset: 1px;
+  border-color: #435536;
+}
+
+body.theme-admin .audit-filters .search {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Satırın tamamı ayrıntıyı açar; düğme klavye ve ekran okuyucu için */
+body.theme-admin .audit-table tbody tr[data-index] {
+  cursor: pointer;
+}
+
+body.theme-admin .audit-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+body.theme-admin .audit-who {
+  overflow-wrap: anywhere;
+}
+
+body.theme-admin .audit-entity-type {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-2, #5f5a53);
+}
+
+body.theme-admin .pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #e8ede3;
+  color: #34452c;
+}
+
+body.theme-admin .pill-source-seed,
+body.theme-admin .pill-source-cli {
+  background: #f1ece0;
+  color: #7f6638;
+}
+
+body.theme-admin .pill-action-create { background: #e3eedb; color: #2f5a1f; }
+body.theme-admin .pill-action-update { background: #e6ecf2; color: #2d4a66; }
+body.theme-admin .pill-action-deactivate { background: #efe7e3; color: #7a3d22; }
+body.theme-admin .pill-action-activate { background: #e3eedb; color: #2f5a1f; }
+body.theme-admin .pill-action-availability { background: #f5ecd9; color: #7a5212; }
+
+/* Önce / Sonra paneli: bilgisayarda sağdan, telefonda tam ekran */
+body.theme-admin .audit-detail {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(460px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #1e1e1c;
+  box-shadow: -24px 0 60px rgb(30 30 28 / 0.18);
+  overflow-y: auto;
+}
+
+body.theme-admin .audit-detail::backdrop {
+  background: rgb(30 30 28 / 0.35);
+}
+
+body.theme-admin .audit-detail-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  background: #fff;
+  border-bottom: 1px solid #ece8df;
+}
+
+body.theme-admin .audit-detail-head h2 {
+  margin: 0;
+  font-family: "Gelasio", Georgia, serif;
+  font-size: 1.4rem;
+}
+
+body.theme-admin .audit-detail-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f1ea;
+  color: #1e1e1c;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+body.theme-admin .audit-detail-close:focus-visible {
+  outline: 3px solid rgb(67 85 54 / 0.45);
+  outline-offset: 2px;
+}
+
+body.theme-admin .audit-detail-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 14px 20px;
+  font-size: 0.9rem;
+}
+
+body.theme-admin .audit-detail-meta dt {
+  font-weight: 700;
+}
+
+body.theme-admin .audit-detail-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.theme-admin .audit-detail-body {
+  display: grid;
+  gap: 16px;
+  padding: 4px 20px 28px;
+}
+
+body.theme-admin .audit-change h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+body.theme-admin .audit-before,
+body.theme-admin .audit-after,
+body.theme-admin .audit-affected {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+body.theme-admin .audit-before,
+body.theme-admin .audit-affected {
+  background: #f1efe9;
+}
+
+body.theme-admin .audit-after {
+  background: #e3eedb;
+}
+
+body.theme-admin .audit-nochange {
+  margin: 0;
+  color: var(--ink-2, #5f5a53);
+}
+
+@media (max-width: 767px) {
+  body.theme-admin .audit-field {
+    flex: 1 1 calc(50% - 6px);
+  }
+
+  body.theme-admin .audit-field:first-child,
+  body.theme-admin .audit-filters .search {
+    flex-basis: 100%;
+  }
+
+  body.theme-admin .audit-field select,
+  body.theme-admin .audit-field input {
+    width: 100%;
+  }
+}
+
+/* Menüde Geçmiş simgesi (saat) */
+.admin-nav-link[href*="gecmis"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }

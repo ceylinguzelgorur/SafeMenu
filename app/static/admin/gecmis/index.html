@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Geçmiş · SafeMenu Yönetim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/admin-shell.js" defer></script>
+  <script src="/js/w8.js" defer></script>
+</head>
+<body class="theme-admin is-loading">
+  <div class="admin-layout">
+    <div id="admin-shell"></div>
+
+    <main class="admin-main">
+      <h1>Değişiklik Geçmişi</h1>
+
+      <div class="toolbar audit-toolbar">
+        <form class="audit-filters" id="filter-form">
+          <label class="audit-field">
+            <span>Varlık türü</span>
+            <select id="entity-type">
+              <option value="">Tümü</option>
+              <option value="meal">Yemek</option>
+              <option value="ingredient">Malzeme</option>
+              <option value="allergen">Alerjen</option>
+              <option value="category">Kategori</option>
+            </select>
+          </label>
+          <label class="audit-field">
+            <span>Başlangıç</span>
+            <input type="date" id="date-from">
+          </label>
+          <label class="audit-field">
+            <span>Bitiş</span>
+            <input type="date" id="date-to">
+          </label>
+          <div class="search" role="search">
+            <label for="search-input" class="visually-hidden">Varlık adında ara</label>
+            <input type="search" id="search-input" placeholder="Varlık adı ara…" autocomplete="off" maxlength="100">
+          </div>
+          <button type="button" class="btn btn-quiet btn-small" id="clear-btn" hidden>Filtreyi temizle</button>
+        </form>
+      </div>
+
+      <p class="notice notice-error" id="page-error" role="alert" hidden></p>
+
+      <table class="data-table audit-table" id="audit-table">
+        <thead>
+          <tr>
+            <th scope="col">Tarih</th>
+            <th scope="col">Kaynak</th>
+            <th scope="col">Kim</th>
+            <th scope="col">İşlem</th>
+            <th scope="col">Varlık</th>
+            <th scope="col"><span class="visually-hidden">Ayrıntı</span></th>
+          </tr>
+        </thead>
+        <tbody id="audit-rows"></tbody>
+      </table>
+
+      <p class="table-empty" id="empty-state" hidden>Bu filtreyle kayıt bulunamadı.</p>
+      <p class="caption">Son 100 kayıt gösterilir, yeniden eskiye. Kayıtlar yalnızca eklenir; değiştirilemez ve silinemez (BR-13).</p>
+    </main>
+  </div>
+
+  <dialog class="audit-detail" id="audit-detail" aria-labelledby="detail-title">
+    <div class="audit-detail-head">
+      <h2 id="detail-title">Önce / Sonra</h2>
+      <form method="dialog">
+        <button type="submit" class="audit-detail-close" aria-label="Kapat"><span aria-hidden="true">✕</span></button>
+      </form>
+    </div>
+    <dl class="audit-detail-meta" id="detail-meta"></dl>
+    <div class="audit-detail-body" id="detail-body"></div>
+  </dialog>
+</body>
+</html>

@@ -26,7 +26,7 @@
     { key: "malzemeler", label: "Malzemeler", href: "/admin/malzemeler/", ready: true },
     { key: "kategoriler", label: "Kategoriler", href: "/admin/kategoriler/", ready: true },
     { key: "alerjenler", label: "Alerjenler", href: "/admin/alerjenler/", ready: true },
-    { key: "gecmis", label: "Geçmiş", href: "/admin/gecmis/", ready: false },
+    { key: "gecmis", label: "Geçmiş", href: "/admin/gecmis/", ready: true },
   ];
 
   // Girişten sonra açılacak ilk hazır ekran.
