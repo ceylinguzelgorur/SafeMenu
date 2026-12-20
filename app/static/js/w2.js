@@ -24,7 +24,14 @@
   const MSG = {
     // SDD §6.3 mesaj sözlüğü
     noFilter: "Filtre yok, tüm menü gösteriliyor",
-    unmatched: (terms) => `Kapsanmıyor: ${terms}. Lütfen personele danışın.`,
+    // KARARLAR v0.11 §8 madde 2
+    unmatched: (terms) => `Kapsanmıyor: ${terms}. Bu menü bu terimlere göre filtrelenmedi. Lütfen personele danışın.`,
+    // KARARLAR v0.11 §8 madde 1 ve 5
+    safe: "Güvenli",
+    safeWithUnmatched: "Seçtiklerinize göre güvenli",
+    emptyFiltered: "Seçimlerinize uygun yemek bulunamadı.",
+    emptyCategory: "Bu kategoride şu an yemek yok.",
+    emptyMenu: "Menüde şu an yemek yok.",
     menuTime: (hhmm) => `Menü: ${hhmm} itibarıyla`,
     // SDD §5.9: filtrede bilinmeyen ya da pasif alerjen kimliği (422 unknown_reference)
     allergensChanged: "Alerjen listesi güncellendi, lütfen yeniden seçin",
@@ -45,6 +52,8 @@
     meals: document.getElementById("meals"),
     mealList: document.getElementById("meal-list"),
     empty: document.getElementById("empty-state"),
+    emptyText: document.getElementById("empty-text"),
+    emptyChange: document.getElementById("empty-change"),
     time: document.getElementById("menu-time"),
     refreshBtn: document.getElementById("refresh-btn"),
   };
@@ -52,6 +61,9 @@
   const selected = state.getSelected(); // null | [] | [id, ...]
   const hideTrace = state.getHideTrace();
   const filterActive = Array.isArray(selected) && selected.length > 0;
+  // v0.11: listede terim varken yalnızca rozet METNİ değişir; rozeti yine
+  // sunucudaki is_safe çizer, tarayıcı alerjen hesabı yapmaz.
+  const hasUnmatched = state.getUnmatched().length > 0;
 
   let categories = []; // [{id, name, sort_order}]
   let meals = []; // son yanıtın meals dizisi
@@ -100,7 +112,9 @@
   function renderStatus(allergenNames, allergenCount) {
     if (!filterActive) {
       els.statusText.textContent = MSG.noFilter;
-      els.changeLink.hidden = true; // D7: "Alerjim YOK" yolunda bağlantı yok
+      // KARARLAR v0.10 (D7): "Alerjim YOK" yolunda da W1'e dönüş bağlantısı var.
+      els.changeLink.textContent = "Alerjen seç";
+      els.changeLink.hidden = false;
       return;
     }
     const names = allergenCount > 0 && selected.length === allergenCount
@@ -111,6 +125,7 @@
     // gösterilemez; boş "Filtre aktif: ·" yerine adsız yazılır.
     const label = names ? `Filtre aktif: ${names}` : "Filtre aktif";
     els.statusText.textContent = `${label} · Eser miktar: ${trace}`;
+    els.changeLink.textContent = "Filtreyi değiştir";
     els.changeLink.hidden = false;
   }
 
@@ -202,7 +217,7 @@
       const badge = el("span", "badge badge-safe");
       const icon = el("span", "", "✓");
       icon.setAttribute("aria-hidden", "true");
-      badge.append(icon, document.createTextNode(" Güvenli"));
+      badge.append(icon, document.createTextNode(` ${hasUnmatched ? MSG.safeWithUnmatched : MSG.safe}`));
       return badge;
     }
     if (Array.isArray(meal.trace_allergens) && meal.trace_allergens.length > 0) {
@@ -215,6 +230,11 @@
   function mealCard(meal) {
     const body = el("div", "meal-body");
     body.append(el("h2", "meal-name", meal.name));
+
+    // v0.11 §8 madde 6: açıklama doluysa ad ile "İçerik" arasında.
+    if (typeof meal.description === "string" && meal.description.trim() !== "") {
+      body.append(el("p", "meal-description", meal.description));
+    }
 
     if (Array.isArray(meal.ingredients) && meal.ingredients.length > 0) {
       body.append(el("p", "meal-ingredients", `İçerik: ${meal.ingredients.join(", ")}`));
@@ -240,6 +260,16 @@
 
     els.mealList.replaceChildren(...visible.map(mealCard));
     els.empty.hidden = visible.length > 0;
+    if (visible.length === 0) {
+      // v0.11 §8 madde 5: mesaj yola göre değişir.
+      if (filterActive) {
+        els.emptyText.textContent = MSG.emptyFiltered;
+        els.emptyChange.hidden = false;
+      } else {
+        els.emptyText.textContent = meals.length === 0 ? MSG.emptyMenu : MSG.emptyCategory;
+        els.emptyChange.hidden = true;
+      }
+    }
     els.meals.setAttribute("aria-busy", "false");
   }
 

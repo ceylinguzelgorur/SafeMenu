@@ -1,0 +1,14 @@
+Görsel kaynakları
+=================
+
+Tüm fotoğraflar Unsplash'tan alınmıştır ve Unsplash Lisansı ile kullanılır
+(https://unsplash.com/license): ücretsiz, ticari kullanım dahil, atıf zorunlu değil.
+Fotoğraflar sitede küçültülüp WebP biçimine dönüştürülmüştür.
+
+hero.webp              https://images.unsplash.com/photo-1614627293113-e7e68163d958
+banner-malzeme.webp    https://images.unsplash.com/photo-1641642399576-487909d0ddbc
+banner-kategori.webp   https://images.unsplash.com/photo-1617806501553-d3a6a3a7b227
+banner-alerjen.webp    https://images.unsplash.com/photo-1659951226926-a75791782250
+alerjen/1-14.webp      Unsplash (yalnızca süs; alerjen kararı vermez)
+
+Yazı tipleri: ../fonts/ altında (SIL Open Font License 1.1, lisans metinleri yanında).

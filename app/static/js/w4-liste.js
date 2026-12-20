@@ -160,8 +160,24 @@
     edit.href = `${FORM_URL}?id=${encodeURIComponent(meal.id)}`;
     edit.setAttribute("aria-label", `${meal.name} yemeğini düzenle`);
 
+    // Ad hücresi: küçük fotoğraf (yalnızca https; yoksa ya da yüklenemezse
+    // tabak simgesi, BR-12) ve yemeğin adı.
+    const nameCell = cell("Ad", undefined, "cell-name");
+    const thumb = el("span", "meal-thumb");
+    thumb.setAttribute("aria-hidden", "true");
+    if (typeof meal.image_url === "string" && meal.image_url.startsWith("https://")) {
+      const img = el("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => img.remove(), { once: true });
+      img.src = meal.image_url;
+      thumb.append(img);
+    }
+    nameCell.append(thumb, el("span", "meal-thumb-name", meal.name));
+
     tr.append(
-      cell("Ad", meal.name, "cell-name"),
+      nameCell,
       cell("Kategori", meal.category.name),
       cell("Fiyat", price.format(Number(meal.price)), "num"),
       cell("Stok", stockToggle(meal), "cell-stock"),
