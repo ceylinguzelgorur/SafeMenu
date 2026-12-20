@@ -73,7 +73,7 @@
      "ingredients": ["Dana biftek", "Pirinç", "Zeytinyağı"]},
     {"name": "Midye Tava", "category": "Ana yemekler", "price": 290, "is_available": true,
      "description": "Unlanıp kızartılmış midye",
-     "image_url": "https://images.unsplash.com/photo-1710775694428-5f6e66ae6a4c?auto=format&fit=crop&w=800&h=600&q=75",
+     "image_url": "https://images.unsplash.com/photo-1600721009116-7fda99a1c5d4?auto=format&fit=crop&w=800&h=600&q=75",
      "ingredients": ["Midye", "Buğday unu", "Zeytinyağı"]},
     {"name": "Sütlaç", "category": "Tatlılar", "price": 140, "is_available": true,
      "description": "Geleneksel sütlaç",
