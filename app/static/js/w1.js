@@ -251,8 +251,19 @@
     renderUnmatchedChips();
   });
 
+  let liveTimer = 0;
+  let liveSeq = 0;
+
+  // Ara'ya basılınca ya da kutu boşalınca bekleyen veya yoldaki canlı arama
+  // durur; geç gelen sonucu "tanımlı değil" mesajını silmesin.
+  function stopLiveSearch() {
+    window.clearTimeout(liveTimer);
+    liveSeq += 1;
+  }
+
   els.searchForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    stopLiveSearch();
     const query = els.searchInput.value.trim();
     hideSearchMessage();
 
@@ -282,12 +293,11 @@
   // Yazarken arama: liste anında daralır (aynı uç nokta, eş anlamlılar dahil).
   // Terim burada asla "Kapsanmıyor" listesine yazılmaz; bu yalnızca Ara ile
   // (submit) olur, yarım yazılmış kelime kaydedilmesin diye.
-  let liveTimer = 0;
-  let liveSeq = 0;
   els.searchInput.addEventListener("input", () => {
     window.clearTimeout(liveTimer);
     const query = els.searchInput.value.trim();
     if (query === "") {
+      stopLiveSearch();
       visibleIds = null;
       hideSearchMessage();
       renderList();
