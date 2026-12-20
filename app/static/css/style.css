@@ -5164,9 +5164,8 @@ body:not(.theme-admin) .tab::after {
   background: var(--pm-gold);
 }
 
-/* Kart: tamamı tıklanır, ayrıntı açılır */
+/* Kart gölgesi */
 body:not(.theme-admin) .meal:not(.is-skeleton) {
-  cursor: pointer;
   box-shadow: var(--pm-shadow-sm);
 }
 
@@ -5174,20 +5173,6 @@ body:not(.theme-admin) .meal:not(.is-skeleton) {
   body:not(.theme-admin) .meal:not(.is-soldout):not(.is-skeleton):hover {
     box-shadow: var(--pm-shadow-md);
   }
-}
-
-body:not(.theme-admin) .meal-open {
-  all: unset;
-  display: block;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-body:not(.theme-admin) .meal-open:focus-visible {
-  outline: 2px solid var(--nv-green);
-  outline-offset: 4px;
-  border-radius: 4px;
 }
 
 body:not(.theme-admin) .meal-description {
@@ -5270,165 +5255,6 @@ body:not(.theme-admin) .empty-icon {
   font-size: 2rem;
 }
 
-/* ---------------- Yemek ayrıntısı ---------------- */
-body:not(.theme-admin) .meal-detail {
-  width: min(560px, 100vw);
-  max-width: 100vw;
-  max-height: min(92vh, 860px);
-  margin: auto auto 0;
-  padding: 0;
-  overflow: auto;
-  border: 0;
-  border-radius: 24px 24px 0 0;
-  background: #ffffff;
-  color: var(--nv-ink);
-  box-shadow: 0 -20px 60px rgb(30 30 28 / 0.25);
-}
-
-@media (min-width: 768px) {
-  body:not(.theme-admin) .meal-detail {
-    margin: auto;
-    border-radius: 24px;
-  }
-}
-
-body:not(.theme-admin) .meal-detail::backdrop {
-  background: rgb(26 32 20 / 0.55);
-  backdrop-filter: blur(4px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.theme-admin) .meal-detail[open] {
-    animation: pm-sheet 420ms var(--pm-ease);
-  }
-}
-
-@keyframes pm-sheet {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: none; }
-}
-
-body:not(.theme-admin) .detail-photo .meal-photo {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: 0;
-  background: var(--nv-cream);
-}
-
-body:not(.theme-admin) .detail-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 1;
-}
-
-body:not(.theme-admin) .detail-body {
-  display: grid;
-  gap: 10px;
-  padding: 22px 24px calc(28px + env(safe-area-inset-bottom));
-}
-
-body:not(.theme-admin) .detail-category {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pm-gold-text);
-}
-
-body:not(.theme-admin) .detail-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 6vw, 2.25rem);
-  font-weight: 600;
-  line-height: 1.12;
-  color: var(--nv-ink);
-}
-
-body:not(.theme-admin) .detail-price {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--nv-terra);
-}
-
-body:not(.theme-admin) .detail-badge {
-  display: flex;
-}
-
-body:not(.theme-admin) .detail-description {
-  margin: 4px 0 0;
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-body:not(.theme-admin) .detail-heading {
-  margin: 10px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--nv-line);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--nv-ink-2);
-}
-
-body:not(.theme-admin) .detail-ingredients {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-body:not(.theme-admin) .detail-ingredients li {
-  padding: 7px 12px;
-  border: 1px solid var(--nv-line);
-  border-radius: 999px;
-  background: var(--nv-bg);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-body:not(.theme-admin) .detail-note {
-  margin: 6px 0 0;
-  padding: 12px 14px;
-  border: 1px solid #e7cf86;
-  border-radius: 12px;
-  background: #fdf6dc;
-  font-size: 0.875rem;
-  color: #5c4500;
-}
-
-body:not(.theme-admin) .detail-close-form {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  margin: 0;
-}
-
-body:not(.theme-admin) .detail-close {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.92);
-  color: var(--nv-ink);
-  font-size: 1.125rem;
-  box-shadow: var(--pm-shadow-md);
-  cursor: pointer;
-}
-
-body:not(.theme-admin) .detail-close:focus-visible {
-  outline: 2px solid var(--nv-green);
-  outline-offset: 2px;
-}
-
 /* ---------------- Telefon (QR ile gelen müşteri) ---------------- */
 body:not(.theme-admin) .action-bar {
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
@@ -5484,29 +5310,6 @@ body:not(.theme-admin) .action-bar {
     transition: none;
   }
 }
-
-/* Ayrıntı fotoğrafı tam genişlik (taban küçük resim kuralı sıfırlandı) */
-body:not(.theme-admin) .detail-photo .meal-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
-}
-
-body:not(.theme-admin) .detail-photo .meal-photo img {
-  position: absolute;
-  inset: 0;
-}
-
-body:not(.theme-admin) .detail-photo .meal-photo-icon {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font-size: 3rem;
-}
-
 
 /* ======================================================================
  * Yönetim ekranları: Bistro tasarım sistemi (W3-W7)
@@ -6732,10 +6535,71 @@ body:not(.theme-admin) .meal-photo-icon {
     radial-gradient(circle at 50% 45%, #fbf8f1 0%, #efe9dc 100%);
 }
 
-body:not(.theme-admin) .detail-photo .meal-photo:has(.meal-photo-icon) {
-  aspect-ratio: 16 / 7;
+/* ======================================================================
+ * Müşteri ekranları: sakin hareketler (yalnızca süs, bilgi taşımaz)
+ * Hepsi "hareketi azalt" ayarında kapalıdır. Rozetler hareket etmez.
+ * ====================================================================== */
+
+/* Alt çubuk kartların üstünde kalır (kartların hareketi katman açıyordu) */
+body:not(.theme-admin) .action-bar {
+  z-index: 10;
 }
 
-body:not(.theme-admin) .detail-photo .meal-photo-icon {
-  background-size: 72px, auto;
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Tabak açılışta yerine oturur, sonra çok yavaş döner */
+  body:not(.theme-admin) .welcome::after {
+    animation:
+      pm-plate 1400ms var(--pm-ease) both,
+      pm-spin 120s linear 1400ms infinite;
+  }
+
+  /* 2. Seçilen alerjen kartı hafifçe yükselir, fotoğrafı biraz büyür */
+  body:not(.theme-admin) .allergen-list label:has(input:checked) {
+    transform: translateY(-4px);
+  }
+
+  body:not(.theme-admin) .allergen-list .allergen-icon.has-photo {
+    background-size: 100%;
+    transition: background-size 480ms var(--pm-ease), box-shadow 260ms ease;
+  }
+
+  body:not(.theme-admin) .allergen-list label:has(input:checked) .allergen-icon.has-photo {
+    background-size: 114%;
+  }
+
+  /* 3. Bilgisayarda üzerine gelince kart ve fotoğraf hafifçe canlanır */
+  @media (hover: hover) {
+    body:not(.theme-admin) .allergen-list label:hover {
+      box-shadow: var(--pm-shadow-md);
+    }
+
+    body:not(.theme-admin) .allergen-list label:hover .allergen-icon.has-photo {
+      background-size: 110%;
+    }
+  }
+
+  /* 4. Filtre düğmesi ilk seçimle etkinleşince bir kez yumuşak halka */
+  body:not(.theme-admin) #filter-btn:not(:disabled) {
+    animation: pm-ready 900ms var(--pm-ease);
+  }
+
+  body:not(.theme-admin) #filter-btn.is-bump {
+    animation: btn-bump 320ms ease;
+  }
+}
+
+@keyframes pm-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pm-ready {
+  0% { box-shadow: 0 0 0 0 rgb(67 85 54 / 0.45); }
+  100% { box-shadow: 0 0 0 14px rgb(67 85 54 / 0); }
+}
+
+/* Tabak sağ kenardan taşar ve döner; sayfa yana kaymasın */
+@media (min-width: 560px) {
+  body:not(.theme-admin) .welcome {
+    overflow-x: clip;
+  }
 }
