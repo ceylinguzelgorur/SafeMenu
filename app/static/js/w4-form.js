@@ -57,6 +57,8 @@
     notFound: "Yemek bulunamadı.",
     saveFailed: "Kaydedilemedi. Tekrar deneyin.",
     stockFailed: "Stok değiştirilemedi. Tekrar deneyin.",
+    // Sprint 3 B3-8: kaydedilmemiş değişiklik "Pasife al" ile kayboluyordu.
+    unsavedChanges: "Kaydedilmemiş değişiklikler var. Önce Kaydet'e basın ya da sayfayı yenileyip değişikliklerden vazgeçin.",
   };
 
   const ENTITY = { category: "Kategori", ingredient: "Malzeme", meal: "Yemek" };
@@ -514,8 +516,28 @@
     }
   }
 
+  // Formun açıldığı andaki hâli; "Pasife al" / "Aktifleştir" sayfadan çıkar,
+  // bu yüzden kaydedilmemiş değişiklik varken çalışmaz (B3-8).
+  let savedSnapshot = null;
+
+  function formSnapshot() {
+    return JSON.stringify([
+      els.name.value,
+      els.category.value,
+      els.price.value,
+      els.description.value,
+      els.imageUrl.value,
+      picked.map((p) => p.id),
+    ]);
+  }
+
   async function toggleActive() {
     showPageError("");
+    if (savedSnapshot !== null && formSnapshot() !== savedSnapshot) {
+      showPageError(MSG.unsavedChanges);
+      els.error.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (meal.is_active) {
       els.confirmText.textContent = MSG.confirmDeactivate(meal.name);
       if ((await dialogAnswer(els.confirm)) !== "yes") {
@@ -607,6 +629,7 @@
     renderPhoto();
     renderPicked();
     els.form.hidden = false;
+    savedSnapshot = formSnapshot();
     loadPreview();
     els.name.focus();
   }
