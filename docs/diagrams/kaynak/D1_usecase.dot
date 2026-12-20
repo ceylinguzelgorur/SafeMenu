@@ -21,7 +21,7 @@ digraph D1 {
     UI  [label="Malzemeleri yönet\n(UC-5)"];
     UA  [label="Alerjenleri yönet"];
     UK  [label="Kategorileri yönet"];
-    UH  [label="Değişiklik geçmişini\ngörüntüle\n(isteğe bağlı)"];
+    UH  [label="Değişiklik geçmişini\ngörüntüle\n(W8, FR-2.15)"];
   }
 
   C -> UQR [arrowhead=none];
