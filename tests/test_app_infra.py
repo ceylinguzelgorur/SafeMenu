@@ -187,6 +187,18 @@ def test_health_ve_guvenlik_basliklari(plain_client):
     assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
 
 
+@pytest.mark.parametrize("path", ["/", "/menu/", "/js/w2.js", "/css/style.css"])
+def test_on_yuz_dosyalari_her_acilista_sorulur(plain_client, path):
+    r = plain_client.get(path)
+    assert r.status_code == 200
+    assert r.headers["Cache-Control"] == "no-cache"
+
+    # Dosya değişmediyse gövdesiz 304 döner, yeniden indirilmez.
+    r = plain_client.get(path, headers={"If-None-Match": r.headers["ETag"]})
+    assert r.status_code == 304
+    assert r.headers["Cache-Control"] == "no-cache"
+
+
 @pytest.mark.parametrize("origin", [None, "http://kotu.example", "null"])
 def test_origin_yoksa_ya_da_izinsizse_403(probe, origin):
     headers = {} if origin is None else {"Origin": origin}

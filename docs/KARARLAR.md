@@ -1,6 +1,6 @@
 # SafeMenu: Karar Özeti (KARARLAR.md)
 
-**Sürüm:** v0.10 (§8 müşteri ekranları bilgisayarda tam genişlik, "Alerjim YOK" menüsünden alerjen seçimine dönüş; v0.9: §7.4 denetim kaydı hatalı tarih `rule` adı; v0.8: §7.1 isteğe bağlı boş metin `null`; v0.7: §8 ekran genişlikleri; v0.6: §7 API sözleşmesine ayrıntı kuralları, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-15 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
+**Sürüm:** v0.11 (§5 BR-11 ve §8: "Kapsanmıyor" teriminin silinmesi, rozet metni, boş kategori mesajı, kartta açıklama; görünüm serbest; §9 ön yüz önbelleği; W8 zorunlu; v0.10: §8 müşteri ekranları bilgisayarda tam genişlik, "Alerjim YOK" menüsünden alerjen seçimine dönüş; v0.9: §7.4 denetim kaydı hatalı tarih `rule` adı; v0.8: §7.1 isteğe bağlı boş metin `null`; v0.7: §8 ekran genişlikleri; v0.6: §7 API sözleşmesine ayrıntı kuralları, §7.1-7.5; §4 fiziksel adlar, §8 wireframe v2, §9 port, §14 Hafta 1 değişiklikleri) · **Tarih:** 2026-12-15 · **Ders:** Yazılım Tasarım ve Mimarisi · **Takım:** Trix (Ceylin, Fatma, Elif)
 
 Bu dosya projedeki **tüm kararların tek kaynağıdır**. SRS, SDD, `CLAUDE.md`, API ve test senaryoları buradan türetilir.
 Bir karar değişecekse **önce bu dosya** güncellenir (değişiklik günlüğüne yazılır), sonra doküman ve kod.
@@ -18,7 +18,7 @@ Müşteri alerjenlerini seçer, sistem seçilen alerjenleri içeren yemekleri el
 |---|---|
 | Müşteri menüsü ve alerjen filtresi (W1, W2) | Sipariş, sepet, ödeme |
 | Admin paneli: yemek, malzeme, alerjen, kategori yönetimi (W3-W7) | Mutfak ekranı (KDS), Şef, Garson, "Garson çağır" |
-| Denetim kaydı (değişiklik geçmişi), ekranı isteğe bağlı (W8) | Çok kullanıcılı admin, rol yönetimi |
+| Denetim kaydı (değişiklik geçmişi) ve ekranı (W8) | Çok kullanıcılı admin, rol yönetimi |
 | Giriş güvenliği, veri bütünlüğü kuralları | Canlıya alma, otomatik yedekleme |
 | Demo verisi, testler, dokümanlar | Çok dilli arayüz (yalnızca Türkçe, TL) |
 
@@ -84,7 +84,7 @@ Zaman damgaları `timestamptz` (UTC). Tüm yabancı anahtarlar `ON DELETE RESTRI
 | **BR-8** | **Rozet:** `is_safe = true` yalnızca filtre aktifken, yemek elenmediyse, seçilen alerjenler için eser kaydı yoksa ve yemek stoktaysa. Tükendi yemek listelenir, gri, rozetsiz. |
 | **BR-9** | Eser etiketi ("Eser miktarda içerebilir: …") yalnızca **seçilen** alerjenleri gösterir ve yalnızca switch kapalıyken görünür. |
 | **BR-10** | Filtre için en az 1 alerjen seçilmelidir (422). Filtresiz görüntüleme ayrı yoldur ("Alerjim YOK"). |
-| **BR-11** | Aramada tanımlı olmayan terim: "Bu alerjen sistemde tanımlı değildir. Lütfen personele danışın." Terim **yalnızca tarayıcıda** "Kapsanmıyor" listesinde tutulur, menüde sarı uyarı olarak kalır. Terim arama isteğiyle (`POST /api/allergens/search`) sunucuya iletilir, ancak sunucuda **saklanmaz ve loglanmaz**. |
+| **BR-11** | Aramada tanımlı olmayan terim: "Bu alerjen sistemde tanımlı değildir. Lütfen personele danışın." Terim **yalnızca tarayıcıda** "Kapsanmıyor" listesinde tutulur, menüde sarı uyarı olarak kalır. Terim arama isteğiyle (`POST /api/allergens/search`) sunucuya iletilir, ancak sunucuda **saklanmaz ve loglanmaz**. **(v0.11)** Müşteri terimi W1'de silebilir; "Alerjim YOK" listeyi silmez, uyarı filtresiz menüde de kalır. Listede terim varken menüdeki rozetin metni değişir (§8). |
 | **BR-12** | Fotoğraf adresi yalnızca `https://` ile başlar, boşsa varsayılan yemek ikonu. Fotoğraf yüklenemezse de ikon gösterilir. |
 | **BR-13** | Alerjen, malzeme, yemek ve kategori üzerindeki her ekleme/güncelleme/pasife alma/stok değişikliği, değişiklikle **aynı işlemde** denetim kaydına yazılır. |
 | **BR-14** | Müşterinin alerjen seçimi sunucuda saklanmaz ve loglanmaz. Seçim yalnızca tarayıcıda (`sessionStorage`) ve filtre isteğinin POST gövdesinde bulunur. |
@@ -310,18 +310,29 @@ Yemek kaydederken kategori ya da malzeme yoksa 422 `unknown_reference`. Yemek ak
 | W5 | Admin: Malzeme listesi ve formu | `W5_malzeme_v2.png` | Zorunlu |
 | W6 | Admin: Alerjen yönetimi | `W6_alerjen_v2.png` | Zorunlu |
 | W7 | Admin: Kategori yönetimi | `W7_kategori_v2.png` | Zorunlu |
-| W8 | Admin: Değişiklik geçmişi | `W8_gecmis_v2.png` | **İsteğe bağlı** (kayıt yazımı zorunlu) |
+| W8 | Admin: Değişiklik geçmişi | `W8_gecmis_v2.png` | Zorunlu (v0.11) |
 
 **Wireframe v2 (2026-11-21):** Çizimler `seed/demo.json` ve `reference.json`'dan üretilen veriyle, bu dosyadaki API ve iş kurallarına göre yeniden çizildi (`W1_karsilama_v2.png` … `W8_gecmis_v2.png`, `docs/wireframes/`). Başlıca farklar: W1 alerjen etiketi "ad + ilk 4 eş anlamlı" ve id sırası; W2 yalnızca demo yemekleri, Tükendi/boş sonuç ayrı durumlar; W3'e hız sınırı (429) durumu; W4 kategoriler demo'daki 3 kategori, Stok ve Durum ayrı; W5 matrisi 14 alerjen; W6 resmî ad alanı; W7 demo sayıları; W8 işlem türleri `action` enum'una uygun ve `affected_meal_ids`. Repoda yalnızca v2 dosyaları vardır.
 
 **Ekran kuralları (özet):** Menüde durum çubuğu her zaman görünür ("Filtre aktif: … · Eser miktar: gizli/gösteriliyor" ya da "Filtre yok, tüm menü gösteriliyor"). Boş sonuçta "Filtreyi değiştir" düğmesi. Durum çubuğunda W1'e dönen bağlantı her iki yolda da görünür: filtreli menüde "Filtreyi değiştir", "Alerjim YOK" menüsünde "Alerjen seç" (v0.10). Menüde sepet, sipariş, arama ve garson çağırma yoktur. Admin kabuğu: Yemekler, Malzemeler, Kategoriler, Alerjenler, Geçmiş, Çıkış. "Şifremi unuttum" ve kayıt yoktur. Giriş hız sınırında (429) önerilen mesaj: "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin." (SRS'e eklenecek). Yemek formunda malzeme seçimi aramalı çoklu seçimdir, alerjen önizlemesi salt okunurdur ve `preview-allergens` uç noktasından gelir (tarayıcı hesaplamaz).
 
+**Menü ve "Kapsanmıyor" kuralları (v0.11):**
+
+1. **Rozet metni:** "Kapsanmıyor" listesinde en az bir terim varken rozet "✓ Güvenli" yerine **"✓ Seçtiklerinize göre güvenli"** yazar. Yalnızca metin değişir: rozetin çizilip çizilmeyeceğine yine sunucudaki `is_safe` karar verir (BR-8), tarayıcı alerjen hesabı yapmaz ve terim filtre isteğine eklenmez.
+2. **Uyarı metni (W2):** "Kapsanmıyor: çilek, kivi. Bu menü bu terimlere göre filtrelenmedi. Lütfen personele danışın."
+3. **Terimi silme (W1):** Bulunamayan terimler W1'de, seçilen alerjen etiketlerinden farklı görünen "Kapsanmıyor: çilek ✕" gibi etiketler olarak listelenir ve ✕ ile silinir. "Filtreyi değiştir" ile dönünce de görünürler. Son terim silinince menüdeki uyarı kalkar, rozet metni "✓ Güvenli"ye döner.
+4. **"Alerjim YOK":** Bu düğme yalnızca alerjen seçimini temizler, "Kapsanmıyor" listesini **silmez**. Listede terim varsa 2. maddedeki uyarı filtresiz menüde de görünür; rozet yine çizilmez. Böylece yalnızca tanımsız bir terimi olan müşteri (ör. sadece "kivi"; seçili alerjen olmadığı için filtreleyemez) tüm menüyü uyarısız görmez. Uyarıyı istemeyen müşteri "Alerjen seç" ile W1'e dönüp terimi ✕ ile siler.
+5. **Boş kategori:** Seçili sekmede yemek yoksa mesaj yola göre değişir. Filtreli menüde: "Seçimlerinize uygun yemek bulunamadı." ve "Filtreyi değiştir" düğmesi. "Alerjim YOK" menüsünde: "Bu kategoride şu an yemek yok." ve düğme yok. "Tümü" sekmesi de boşsa: "Menüde şu an yemek yok."
+6. **Yemek açıklaması:** Yemeğin `description` alanı doluysa kartta ad ile "İçerik: …" arasında gösterilir; `null` ise satır çizilmez. Alan API yanıtında zaten vardır (§7).
+
 **Ekran genişlikleri (v0.7):** Her ekran üç genişlikte düzgün görünür ve kullanılabilir: **375 px** (telefon), **768 px** (tablet), **1280 px** (masaüstü). Düzen tek ortak CSS dosyasındaki (`app/static/css/style.css`) genişlik kurallarıyla (media query) sağlanır; ekrana özel ayrı sayfa ya da ayrı "masaüstü sürümü" yapılmaz.
 
 | Ekranlar | Öncelik | Telefonda (375 px) | Masaüstünde (1280 px) |
 |---|---|---|---|
-| Müşteri (W1, W2) | Telefon öncelikli | İki sütunlu alerjen kartları, alt düğme çubuğu sabit | Sayfa bilgisayar ekranının tamamını kullanır, yanlarda boş bant kalmaz (v0.10). Lacivert yalnızca üst banttadır; altındaki beyaz alan ekranın iki kenarına kadar uzanır, içerik kenara yapışmasın diye küçük bir iç boşluk kalır. Alerjen kartları 5-6 sütunlu ızgara; yemek kartları da tam genişliğe yayılır |
+| Müşteri (W1, W2) | Telefon öncelikli | İki sütunlu alerjen kartları, alt düğme çubuğu sabit | Sayfa bilgisayar ekranının tamamını kullanır, yanlarda boş bant kalmaz (v0.10) |
 | Admin (W3-W8) | Masaüstü öncelikli | Kullanılabilir: tablolar kart görünümüne geçer ya da yatay kayar, formlar tek sütun, menü daralır; yatay taşma (tüm sayfanın yana kayması) yoktur. **W4 yemek listesi telefonda karttır, yatay kaymaz:** Stok switch'i her kartta görünür ve tek dokunuşla değişir (personel bir yemeği bilgisayara geçmeden telefondan Tükendi yapar) | Tablo ve form tam genişlikte |
+
+**Görünüm serbesttir (v0.11):** Renk, yazı tipi, sütun sayısı, kart biçimi ve yerleşim Fatma'nın tasarımına bırakılır; wireframe'ler ve bu tablodaki sütun/yerleşim ifadeleri örnektir. Bağlayıcı olanlar: müşteri metinleri, rozet ve durum kuralları, üç genişlikte yatay taşma olmaması, W4'te telefonda tek dokunuşla stok, dokunma hedefi ve erişilebilirlik (NFR-U1..U3).
 
 Dokunma hedefleri en az 48 px'tir (`--tap`). Her ekran PR'ı üç genişliğin ekran görüntüsünü içerir; işlevsel test (Elif) üç genişlikte yapılır. Sprint 4'teki "mobil uyum" işi bu kurala göre yapılmış ekranların son kontrolüdür.
 
@@ -335,7 +346,7 @@ Dokunma hedefleri en az 48 px'tir (`--tap`). Her ekran PR'ı üç genişliğin e
 | Şifre | bcrypt (`bcrypt` kütüphanesi doğrudan, `passlib` kullanılmaz); en az 12 karakter |
 | CSRF | `SameSite=Strict` + `/api/auth/*` (giriş, çıkış dahil) ve `/api/admin/*` yazma isteklerinde `Origin` kontrolü (§7.1) + yalnızca `application/json` |
 | Giriş | Hız sınırı (`slowapi`, yalnızca giriş uç noktasında sıkı), artan gecikme, **hesap kilidi yok**, tek hata mesajı: "E-posta veya şifre hatalı." |
-| Başlıklar | CSP (`default-src 'self'`; `img-src 'self' https: data:`; `script-src 'self'`; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, API'de `Cache-Control: no-store` |
+| Başlıklar | CSP (`default-src 'self'`; `img-src 'self' https: data:`; `script-src 'self'`; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, API'de `Cache-Control: no-store`, ön yüz dosyalarında (HTML/CSS/JS) `Cache-Control: no-cache` (v0.11: tarayıcı dosyayı saklar ama her açılışta sunucuya sorar, değişmediyse 304 alır) |
 | İstemci kodu | Satır içi JS ve `onclick=` yok, `innerHTML` yok (`textContent`), CDN yok (font/CSS/JS yerelden), ham SQL yok (yalnızca ORM) |
 | Veri sızıntısı | Pydantic yanıt şemaları yalnızca gereken alanları döner, pasif kayıtlar müşteriye hiç gitmez |
 | Loglar | Şifre, token, çerez, istek gövdesi ve alerjen seçimi **asla** loglanmaz; başarısız girişler loglanır |
@@ -426,7 +437,7 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 |---|---|
 | **Ceylin** (Scrum, çekirdek backend) | Modeller + migration, Docker Compose + `requirements.txt` (v0.6'da Elif'ten devralındı), referans dilim (kategori CRUD + denetim yardımcısı), giriş ve güvenlik katmanı, filtre servisi, yemek CRUD ve kurallar, **D2 (ER), D3 (Sequence: filtreleme), D8 (Sınıf)**, kod incelemeleri, SDD/SRS onayı ve v2 |
 | **Elif** (altyapı, yönetim dilimi, kalite) | CI, seed + normalizasyon + bağımsız referans betik, malzeme ve alerjen API, `preview-allergens`, `audit-logs` API, Postman, `openapi.json` testi, **D1 (Use-Case), D4 (Sequence: giriş), D5 (Deployment)**, test raporları ve UAT koordinasyonu (test sorumlusu) |
-| **Fatma** (frontend) | Müşteri ekranları (W1, W2), admin kabuğu ve giriş (W3), admin sayfaları (W4-W7), W8 (kalırsa), **D6 (Katman), D7 (Activity), D9 (Durum makinesi)**, mobil uyum |
+| **Fatma** (frontend) | Müşteri ekranları (W1, W2), admin kabuğu ve giriş (W3), admin sayfaları (W4-W8), **D6 (Katman), D7 (Activity), D9 (Durum makinesi)**, mobil uyum |
 
 **Sıra kuralı (geçici kod yok):** Arka uç işi birleşmeden o ekranın bağlanması başlamaz. Fatma her sprintte önce API'si hazır olan ekrandan başlar; bekleyeceği boşluklarda diyagram ve mobil uyum işini yapar. Elif'in yönetim API'leri gerçek girişle yazılır (sahte `get_current_admin` yalnızca Hafta 1'deki kategori diliminde vardır ve giriş PR'ında tek satırla kalkar). Tüm `fetch` çağrıları tek dosyada (`api.js`) toplanır; Hafta 1'deki örnek veri (SDD §5'ten birebir kopya) bu dosyada gerçek uç noktayla değiştirilir, ekran kodu değişmez.
 
@@ -438,11 +449,11 @@ Mimari: **istemci-sunucu, katmanlı monolit.** Ön yüz (HTML/CSS/JS, yalnızca 
 | **1** | Modeller/migration, Docker (yalnızca `db` servisi)/CI, seed + normalizasyon, kategori referans dilimi, müşteri ekranları (SDD §5 örnek yanıtlarıyla, §8) | 3 bilgisayarda aynı komutla aynı veri. **Sprint 1 Test Raporu** |
 | **2** | Giriş/güvenlik (önce), filtre servisi, malzeme+alerjen API, referans betik; W7, admin kabuğu + W3, müşteri ekranları gerçek API'de; D3, D4, D9 | Filtre ve giriş çalışıyor, A.3 testleri geçiyor. **Sprint 2 Test Raporu** |
 | **3** | Yemek CRUD ve kurallar (önce), `preview-allergens`, `audit-logs`, W5, W6, W4 (en son), `openapi.json` testi, Postman; D8 | Admin menüyü uçtan uca yönetiyor. **Sprint 3 Test Raporu** |
-| **4** | UAT, W8 (kalırsa), mobil uyum, diyagramların kodla son karşılaştırması, SDD/SRS v2 | Her FR'nin kapanmış testi var. **Sprint 4 Test Raporu** |
+| **4** | UAT, W8, mobil uyum, diyagramların kodla son karşılaştırması, SDD/SRS v2 | Her FR'nin kapanmış testi var. **Sprint 4 Test Raporu** |
 
 Ayrıntılı iş listesi (branch, sahibi, inceleyen, test eden, sıra): `docs/SafeMenu_Sprint_Plani`.
 
-**Kesme sırası (geride kalırsak):** 1) W8 ekranı (API ve kayıt yazımı kalır), 2) Postman koleksiyonu (testler pytest'te kalır). Kesilmeyenler: filtre, güvenlik, yönetim paneli, veri bütünlüğü kuralları, denetim kaydı yazımı, testler.
+**Kesme sırası (geride kalırsak):** Postman koleksiyonu (testler pytest'te kalır). Kesilmeyenler: filtre, güvenlik, yönetim paneli (v0.11'den beri W8 dahil), veri bütünlüğü kuralları, denetim kaydı yazımı, testler.
 
 ## 15. Doküman seti ve repo yapısı
 
@@ -493,6 +504,7 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | AM-9 | D5 (Deployment) diyagramında "port bilgisayara açılmaz" ifadesini "yalnızca 127.0.0.1'e açılır" yapmak (kaynak + PNG) | Elif |
 | AM-10 | ~~SRS kullanılabilirlik gereksinimlerine (NFR-U) ve SDD §6'ya §8 ekran genişliklerini işlemek~~ **Yapıldı (v0.7):** SDD §6 giriş ve W4; SRS kullanıcı özellikleri (admin), ekran cümlesi, NFR-U1 (üç genişlik, W4 telefonda tek dokunuşla stok), NFR-U2 dokunma hedefi 48 px | Ceylin |
 | AM-11 | SDD §6 ve SRS menü ekranı metnine v0.10'u işlemek (Word): "Alerjim YOK" yolunda "Alerjen seç" bağlantısı (Şekil D7 altındaki "bağlantısı yoktur" cümlesi dahil), müşteri ekranlarının bilgisayarda tam genişliği, yeni D7 görseli | Ceylin |
+| AM-12 | SRS (FR-1.5 "kalıcı görünür" ifadesi, menü kartı) ve SDD §6.2-6.3 (W1, W2, mesaj sözlüğü) metnine v0.11'i işlemek; W8'in (FR-2.15, SRS §7.1) "isteğe bağlı" ve "kalırsa" ifadelerini kaldırmak (Word) | Ceylin |
 
 ## 18. Değişiklik günlüğü
 
@@ -508,3 +520,4 @@ docs/       KARARLAR.md  SRS.md  SDD.md  ek_a1..a3  wireframes/  evidence/
 | 2026-12-12 | v0.8 | §7.1 Biçim: isteğe bağlı metin alanları (`description`, `image_url`, `official_name`) kırpıldıktan sonra boşsa `null` sayılır; önceden yalnızca `image_url` için yazılıydı (Elif'in #18 ve #33 bulguları). Alan sınırlarına `official_name` ≤ 300 eklendi (§4'teki uzunluk). Kod buna uyduruldu; sözleşmede alan ya da kod değişmedi. SDD §5 yansıması AM-8 ile. |
 | 2026-12-13 | v0.9 | §7.4 `GET /api/admin/audit-logs`: hatalı tarih için yazılan `invalid_format`, §7.2'deki kapalı `rule` listesinde yoktu. Liste genişletilmedi; Pydantic'in kendi tarih hata adı kullanılır (`date_` ile başlar). Elif'in #42 bulgusu. Kod ve sözleşme alanı değişmedi. SDD §5 yansıması AM-8 ile. |
 | 2026-12-15 | v0.10 | §8 müşteri ekranları (W1, W2), iki değişiklik. (1) Bilgisayarda ~960 px sınırı kalktı: sayfa ekranın tamamını kullanır, lacivert yalnızca üst bantta, alerjen kartları 5-6 sütun. Telefon düzeni değişmedi. (2) "Alerjim YOK" ile açılan menüde de W1'e dönen bağlantı vardır ("Alerjen seç"); önceden yalnızca filtreli menüde vardı. D7 güncellendi. Neden: demoda bilgisayarda yanlarda boş bant kalıyordu ve yanlışlıkla "Alerjim YOK" diyen müşteri alerjen seçimine dönemiyordu. Wireframe çizimleri (W1, W2) değişmedi, metin geçerlidir. Yalnızca ön yüz; API değişmedi. SDD §6 ve SRS yansıması AM-11 ile. |
+| 2026-12-15 | v0.11 | Çalışan uygulama incelemesinde bulunan dört eksik. BR-11 ve §8: (1) "Kapsanmıyor" terimi varken rozet "✓ Seçtiklerinize göre güvenli" yazar; önceden "çilek" aranıp bulunamadığında çilek içerebilecek yemekte "✓ Güvenli" yazıyordu. (2) Terim W1'de silinebilir; "Alerjim YOK" listeyi silmez, uyarı filtresiz menüde de kalır (Elif'in #54 bulgusu); önceden yanlış yazılan terim sekme kapanana kadar menüde kalıyordu. (3) Filtresiz menüde boş kategori mesajı ayrıldı. (4) Yemek açıklaması menü kartında gösterilir. D7 güncellendi. Ayrıca W8 (değişiklik geçmişi ekranı) isteğe bağlı olmaktan çıktı: Sprint 4'te zorunlu, kesme sırasından kaldırıldı (§1, §8, §14); API'si hazır. §8: görünüm (renk, sütun sayısı, yerleşim) tasarıma bırakıldı; v0.10'daki "lacivert yalnızca üst bantta" ve "5-6 sütun" ifadeleri kural olmaktan çıktı, sayfanın bilgisayar ekranını doldurması kaldı. §9: ön yüz dosyaları `Cache-Control: no-cache` taşır; güncellemeden sonra tarayıcı eski ekranı gösteriyordu (Sprint 3 raporu B3-5). API ve `is_safe` hesabı değişmedi. SRS/SDD yansıması AM-12 ile. |
