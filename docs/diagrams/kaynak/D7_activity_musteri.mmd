@@ -3,25 +3,26 @@ flowchart TD
   X["Seçimsiz /menu/ açılırsa<br/>W1'e yönlenir (FR-1.16)"]:::note -.-> A1
   A1 --> D1{"Alerjiniz veya<br/>intoleransınız var mı?"}
 
-  D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim temizlenir)"]
+  D1 -- "Hayır" --> N1["“Alerjim YOK” düğmesi<br/>(önceki seçim temizlenir,<br/>“Kapsanmıyor” terimleri kalır)"]
   N1 --> N2["GET /api/meals"]
-  N2 --> N3["W2: tüm menü, rozetsiz<br/>“Filtre yok, tüm menü gösteriliyor”"]
+  N2 --> N3["W2: tüm menü, rozetsiz<br/>“Filtre yok, tüm menü gösteriliyor”<br/>(Kapsanmıyor terimi varsa sarı uyarı)"]
   N3 --> D6{"Alerjen<br/>seç?"}
   D6 -- "Evet" --> A1
   D6 -- "Hayır" --> E1((( ))):::fin
 
   D1 -- "Evet" --> Y1["Alerjenleri onay kutusundan seçer<br/>ya da arama kutusuyla arar"]
   Y1 --> D2{"Arama yapıldı ve<br/>sonuç boş mu?"}
-  D2 -- "Evet" --> W1["“Bu alerjen sistemde tanımlı değildir.<br/>Lütfen personele danışın.”<br/>Terim tarayıcıda saklanır"]
+  D2 -- "Evet" --> W1["“Bu alerjen sistemde tanımlı değildir.<br/>Lütfen personele danışın.”<br/>Terim tarayıcıda saklanır,<br/>W1'de ✕ ile silinebilir"]
   D2 -- "Hayır" --> Y2
   W1 --> Y2["Eser miktar switch'ini ayarlar<br/>(varsayılan açık)"]
   Y2 --> D3{"En az bir alerjen<br/>seçili mi? (n ≥ 1)"}
   D3 -- "Hayır" --> P1["“Menüyü Filtrele” pasif<br/>“En az bir alerjen seçin”"]
   P1 --> Y1
+  P1 -. "Yalnızca tanımsız<br/>terimi varsa" .-> N1
   D3 -- "Evet" --> F1["“Menüyü Filtrele (n)”<br/>POST /api/meals/filter"]
   F1 --> D4{"Sonuç boş mu?"}
   D4 -- "Evet" --> F2["“Seçimlerinize uygun<br/>yemek bulunamadı.”"]
-  D4 -- "Hayır" --> F3["W2: filtreli menü<br/>✓ Güvenli · eser etiketi · Tükendi (gri)"]
+  D4 -- "Hayır" --> F3["W2: filtreli menü<br/>✓ Güvenli (Kapsanmıyor terimi varsa<br/>“Seçtiklerinize göre güvenli”) · eser etiketi · Tükendi (gri)"]
   F2 --> D5{"Filtreyi<br/>değiştir?"}
   F3 --> D5
   D5 -- "Evet" --> A1
