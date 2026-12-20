@@ -160,6 +160,43 @@ def test_demo_is_idempotent(db):
     assert summary.created == {}
 
 
+def test_demo_fills_missing_meal_photo_once(db):
+    _reference(db)
+    _demo(db)
+    first = DEMO["meals"][0]
+    meal = db.scalar(select(Meal).where(Meal.name == first["name"]))
+    meal.image_url = None
+    db.commit()
+    audits = _audit_count(db)
+
+    summary = _demo(db)
+    db.refresh(meal)
+    assert meal.image_url == first["image_url"]
+    assert summary.created == {"yemek fotoğrafı": 1}
+    assert _audit_count(db) == audits + 1
+    log = db.scalar(select(AuditLog).order_by(AuditLog.id.desc()).limit(1))
+    assert log.source is AuditSource.SEED
+    assert log.action is AuditAction.UPDATE
+    assert log.before["image_url"] is None
+    assert log.after["image_url"] == first["image_url"]
+
+    assert _demo(db).created == {}
+    assert _audit_count(db) == audits + 1
+
+
+def test_demo_keeps_photo_set_by_admin(db):
+    _reference(db)
+    _demo(db)
+    meal = db.scalar(select(Meal).where(Meal.name == DEMO["meals"][0]["name"]))
+    meal.image_url = "https://ornek.test/yonetici.jpg"
+    db.commit()
+    audits = _audit_count(db)
+    _demo(db)
+    db.refresh(meal)
+    assert meal.image_url == "https://ornek.test/yonetici.jpg"
+    assert _audit_count(db) == audits
+
+
 def test_demo_refused_in_production(db):
     _reference(db)
     with pytest.raises(SeedError):
