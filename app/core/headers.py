@@ -26,4 +26,8 @@ def install_security_headers(app: FastAPI) -> None:
             response.headers["Content-Security-Policy"] = CSP
         if path.startswith(NO_STORE_PREFIXES):
             response.headers["Cache-Control"] = "no-store"
+        else:
+            # Ön yüz dosyaları: tarayıcı saklar ama her açılışta sorar (ETag, 304).
+            # Başlık yokken güncellemeden sonra eski ekran görünüyordu (B3-5).
+            response.headers["Cache-Control"] = "no-cache"
         return response
