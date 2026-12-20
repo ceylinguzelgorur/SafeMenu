@@ -6,7 +6,8 @@ Kullanım:
 
 Kurallar:
 - İdempotent: kayıt adı (normalize edilmiş) zaten varsa dokunulmaz; ikinci çalıştırma
-  hiçbir şey eklemez ve denetim kaydı yazmaz.
+  hiçbir şey eklemez ve denetim kaydı yazmaz. Tek istisna: var olan demo yemeğinin
+  fotoğrafı (image_url) boşsa dosyadaki fotoğraf eklenir (source=seed, update).
 - Adlar app.services.normalization.normalize ile normalize edilir.
 - Her yeni kayıt için source=seed denetim kaydı aynı işlemde yazılır (BR-13).
 - ADMIN_PASSWORD en az 12 karakter olmalı, yoksa seed başlamaz; bcrypt ile saklanır
@@ -140,6 +141,39 @@ def _record_create(
 
 def _find(db: Session, model, name: str):
     return db.scalar(select(model).where(model.normalized_name == normalize(name)))
+
+
+def _fill_missing_photo(
+    db: Session, meal: Meal, image_url: str | None, summary: "SeedSummary"
+) -> None:
+    """Var olan demo yemeğinin fotoğrafı yoksa dosyadakini ekler (source=seed, update).
+
+    Yalnızca image_url boşsa yazılır; yöneticinin girdiği fotoğrafa dokunulmaz. Dolu
+    olduğu için ikinci çalıştırma hiçbir şey yazmaz (idempotent kalır).
+    """
+    if not image_url or meal.image_url is not None:
+        return
+    ingredient_ids = list(
+        db.scalars(
+            select(MealIngredient.ingredient_id)
+            .where(MealIngredient.meal_id == meal.id)
+            .order_by(MealIngredient.ingredient_id)
+        )
+    )
+    before = _meal_snapshot(meal, ingredient_ids)
+    meal.image_url = image_url
+    db.flush()
+    audit.record(
+        db,
+        source=AuditSource.SEED,
+        action=AuditAction.UPDATE,
+        entity_type=EntityType.MEAL,
+        entity_id=meal.id,
+        entity_name=meal.name,
+        before=before,
+        after=_meal_snapshot(meal, ingredient_ids),
+    )
+    summary.count("yemek fotoğrafı", created=True)
 
 
 # --- Referans seed ----------------------------------------------------------------------
@@ -291,7 +325,9 @@ def load_demo(db: Session, data: dict, *, app_env: str) -> SeedSummary:
             ingredients[item["name"]] = ingredient
 
         for item in data["meals"]:
-            if _find(db, Meal, item["name"]) is not None:
+            existing = _find(db, Meal, item["name"])
+            if existing is not None:
+                _fill_missing_photo(db, existing, item.get("image_url"), summary)
                 summary.count("yemek", created=False)
                 continue
             if not item["ingredients"]:  # BR-5
