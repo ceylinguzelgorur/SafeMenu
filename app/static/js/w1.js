@@ -32,6 +32,7 @@
     searchInput: document.getElementById("search-input"),
     searchMessage: document.getElementById("search-message"),
     chips: document.getElementById("chips"),
+    unmatchedChips: document.getElementById("unmatched-chips"),
     loadError: document.getElementById("load-error"),
     loadErrorText: document.getElementById("load-error-text"),
     retryBtn: document.getElementById("retry-btn"),
@@ -62,6 +63,12 @@
     icon.className = "allergen-icon";
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = ICONS[allergen.id] || DEFAULT_ICON;
+    // Düzenlemeye tabi 14 alerjenin fotoğrafı var (static/img/alerjen/<id>.webp);
+    // CSS bu durumda emojiyi gizleyip fotoğrafı gösterir. Ek alerjende emoji kalır.
+    if (ICONS[allergen.id]) {
+      icon.classList.add("has-photo");
+      icon.dataset.allergenId = String(allergen.id);
+    }
     return icon;
   }
 
@@ -142,6 +149,30 @@
     shownChipIds = new Set(chosen.map((a) => a.id));
   }
 
+  // KARARLAR v0.11 §8 madde 3: bulunamayan terimler seçili alerjenlerden farklı
+  // görünen "Kapsanmıyor: çilek ✕" etiketleridir ve ✕ ile silinir.
+  function renderUnmatchedChips() {
+    const terms = state.getUnmatched();
+    const chips = terms.map((term) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip chip-unmatched";
+      btn.dataset.term = term;
+      btn.setAttribute("aria-label", `${term} terimini sil`);
+      const text = document.createElement("span");
+      text.textContent = `Kapsanmıyor: ${term}`;
+      const cross = document.createElement("span");
+      cross.textContent = "✕";
+      cross.setAttribute("aria-hidden", "true");
+      btn.append(text, cross);
+      const li = document.createElement("li");
+      li.append(btn);
+      return li;
+    });
+    els.unmatchedChips.replaceChildren(...chips);
+    els.unmatchedChips.hidden = chips.length === 0;
+  }
+
   let lastCount = null;
 
   function renderFilterButton() {
@@ -174,6 +205,7 @@
   function renderAll() {
     renderList();
     renderChips();
+    renderUnmatchedChips();
     renderFilterButton();
   }
 
@@ -210,6 +242,15 @@
     }
   });
 
+  els.unmatchedChips.addEventListener("click", (event) => {
+    const chip = event.target instanceof Element ? event.target.closest(".chip-unmatched") : null;
+    if (!chip) {
+      return;
+    }
+    state.removeUnmatched(chip.dataset.term);
+    renderUnmatchedChips();
+  });
+
   els.searchForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const query = els.searchInput.value.trim();
@@ -229,6 +270,7 @@
         // BR-11: terim yalnızca tarayıcıda tutulur, menüde "Kapsanmıyor" olur.
         showSearchMessage(MSG.unknownAllergen);
         state.addUnmatched(query);
+        renderUnmatchedChips();
       }
     } catch (err) {
       visibleIds = null;
@@ -237,13 +279,37 @@
     renderList();
   });
 
-  // Arama kutusu temizlenince tüm liste geri gelir.
+  // Yazarken arama: liste anında daralır (aynı uç nokta, eş anlamlılar dahil).
+  // Terim burada asla "Kapsanmıyor" listesine yazılmaz; bu yalnızca Ara ile
+  // (submit) olur, yarım yazılmış kelime kaydedilmesin diye.
+  let liveTimer = 0;
+  let liveSeq = 0;
   els.searchInput.addEventListener("input", () => {
-    if (els.searchInput.value.trim() === "") {
+    window.clearTimeout(liveTimer);
+    const query = els.searchInput.value.trim();
+    if (query === "") {
       visibleIds = null;
       hideSearchMessage();
       renderList();
+      return;
     }
+    if (query.length < 2) {
+      return;
+    }
+    liveTimer = window.setTimeout(async () => {
+      const seq = ++liveSeq;
+      try {
+        const result = await api.searchAllergens(query);
+        if (seq !== liveSeq) {
+          return; // daha yeni bir arama var
+        }
+        visibleIds = result.matches.map((m) => m.id);
+        hideSearchMessage();
+        renderList();
+      } catch (err) {
+        // Sessiz: Ara düğmesi hatayı gösterir.
+      }
+    }, 300);
   });
 
   els.hideTrace.addEventListener("change", renderHideTraceHelp);

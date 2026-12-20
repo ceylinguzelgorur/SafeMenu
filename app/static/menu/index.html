@@ -36,10 +36,27 @@
       <ul class="meal-list" id="meal-list"></ul>
       <div class="empty" id="empty-state" hidden>
         <p class="empty-icon" aria-hidden="true">🍽️</p>
-        <p>Seçimlerinize uygun yemek bulunamadı.</p>
+        <p id="empty-text">Seçimlerinize uygun yemek bulunamadı.</p>
         <a href="/" class="btn btn-quiet btn-small" id="empty-change">Filtreyi değiştir</a>
       </div>
     </section>
+
+    <dialog class="meal-detail" id="meal-detail" aria-labelledby="detail-name">
+      <div class="detail-photo" id="detail-photo"></div>
+      <div class="detail-body">
+        <p class="detail-category" id="detail-category"></p>
+        <h2 class="detail-name" id="detail-name"></h2>
+        <p class="detail-price" id="detail-price"></p>
+        <div class="detail-badge" id="detail-badge"></div>
+        <p class="detail-description" id="detail-description"></p>
+        <h3 class="detail-heading" id="detail-ingredients-title">İçerik</h3>
+        <ul class="detail-ingredients" id="detail-ingredients" aria-labelledby="detail-ingredients-title"></ul>
+        <p class="detail-note" id="detail-note"></p>
+      </div>
+      <form method="dialog" class="detail-close-form">
+        <button type="submit" class="detail-close" aria-label="Kapat"><span aria-hidden="true">✕</span></button>
+      </form>
+    </dialog>
 
     <div class="action-bar menu-bar">
       <div class="menu-time">

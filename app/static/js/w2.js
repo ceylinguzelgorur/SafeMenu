@@ -24,7 +24,14 @@
   const MSG = {
     // SDD §6.3 mesaj sözlüğü
     noFilter: "Filtre yok, tüm menü gösteriliyor",
-    unmatched: (terms) => `Kapsanmıyor: ${terms}. Lütfen personele danışın.`,
+    // KARARLAR v0.11 §8 madde 2
+    unmatched: (terms) => `Kapsanmıyor: ${terms}. Bu menü bu terimlere göre filtrelenmedi. Lütfen personele danışın.`,
+    // KARARLAR v0.11 §8 madde 1 ve 5
+    safe: "Güvenli",
+    safeWithUnmatched: "Seçtiklerinize göre güvenli",
+    emptyFiltered: "Seçimlerinize uygun yemek bulunamadı.",
+    emptyCategory: "Bu kategoride şu an yemek yok.",
+    emptyMenu: "Menüde şu an yemek yok.",
     menuTime: (hhmm) => `Menü: ${hhmm} itibarıyla`,
     // SDD §5.9: filtrede bilinmeyen ya da pasif alerjen kimliği (422 unknown_reference)
     allergensChanged: "Alerjen listesi güncellendi, lütfen yeniden seçin",
@@ -45,6 +52,9 @@
     meals: document.getElementById("meals"),
     mealList: document.getElementById("meal-list"),
     empty: document.getElementById("empty-state"),
+    emptyText: document.getElementById("empty-text"),
+    emptyChange: document.getElementById("empty-change"),
+    detail: document.getElementById("meal-detail"),
     time: document.getElementById("menu-time"),
     refreshBtn: document.getElementById("refresh-btn"),
   };
@@ -52,6 +62,9 @@
   const selected = state.getSelected(); // null | [] | [id, ...]
   const hideTrace = state.getHideTrace();
   const filterActive = Array.isArray(selected) && selected.length > 0;
+  // v0.11: listede terim varken yalnızca rozet METNİ değişir; rozeti yine
+  // sunucudaki is_safe çizer, tarayıcı alerjen hesabı yapmaz.
+  const hasUnmatched = state.getUnmatched().length > 0;
 
   let categories = []; // [{id, name, sort_order}]
   let meals = []; // son yanıtın meals dizisi
@@ -100,7 +113,9 @@
   function renderStatus(allergenNames, allergenCount) {
     if (!filterActive) {
       els.statusText.textContent = MSG.noFilter;
-      els.changeLink.hidden = true; // D7: "Alerjim YOK" yolunda bağlantı yok
+      // KARARLAR v0.10 (D7): "Alerjim YOK" yolunda da W1'e dönüş bağlantısı var.
+      els.changeLink.textContent = "Alerjen seç";
+      els.changeLink.hidden = false;
       return;
     }
     const names = allergenCount > 0 && selected.length === allergenCount
@@ -111,6 +126,7 @@
     // gösterilemez; boş "Filtre aktif: ·" yerine adsız yazılır.
     const label = names ? `Filtre aktif: ${names}` : "Filtre aktif";
     els.statusText.textContent = `${label} · Eser miktar: ${trace}`;
+    els.changeLink.textContent = "Filtreyi değiştir";
     els.changeLink.hidden = false;
   }
 
@@ -202,7 +218,7 @@
       const badge = el("span", "badge badge-safe");
       const icon = el("span", "", "✓");
       icon.setAttribute("aria-hidden", "true");
-      badge.append(icon, document.createTextNode(" Güvenli"));
+      badge.append(icon, document.createTextNode(` ${hasUnmatched ? MSG.safeWithUnmatched : MSG.safe}`));
       return badge;
     }
     if (Array.isArray(meal.trace_allergens) && meal.trace_allergens.length > 0) {
@@ -214,7 +230,19 @@
 
   function mealCard(meal) {
     const body = el("div", "meal-body");
-    body.append(el("h2", "meal-name", meal.name));
+    // Kartın tamamı ayrıntıyı açar; başlıktaki düğme klavye ve ekran okuyucu içindir.
+    const title = el("h2", "meal-name");
+    const open = el("button", "meal-open", meal.name);
+    open.type = "button";
+    open.dataset.mealId = String(meal.id);
+    open.setAttribute("aria-haspopup", "dialog");
+    title.append(open);
+    body.append(title);
+
+    // v0.11 §8 madde 6: açıklama doluysa ad ile "İçerik" arasında.
+    if (typeof meal.description === "string" && meal.description.trim() !== "") {
+      body.append(el("p", "meal-description", meal.description));
+    }
 
     if (Array.isArray(meal.ingredients) && meal.ingredients.length > 0) {
       body.append(el("p", "meal-ingredients", `İçerik: ${meal.ingredients.join(", ")}`));
@@ -240,6 +268,16 @@
 
     els.mealList.replaceChildren(...visible.map(mealCard));
     els.empty.hidden = visible.length > 0;
+    if (visible.length === 0) {
+      // v0.11 §8 madde 5: mesaj yola göre değişir.
+      if (filterActive) {
+        els.emptyText.textContent = MSG.emptyFiltered;
+        els.emptyChange.hidden = false;
+      } else {
+        els.emptyText.textContent = meals.length === 0 ? MSG.emptyMenu : MSG.emptyCategory;
+        els.emptyChange.hidden = true;
+      }
+    }
     els.meals.setAttribute("aria-busy", "false");
   }
 
@@ -252,6 +290,85 @@
       body.append(el("span", "skeleton-bar"), el("span", "skeleton-bar is-short"));
       li.append(el("div", "meal-photo"), body);
       return li;
+    });
+  }
+
+  /* ---------------- Yemek ayrıntısı ---------------- */
+  // Yalnızca API'nin zaten verdiği alanlar gösterilir (ad, kategori, fiyat,
+  // açıklama, malzemeler, rozet). Tarayıcı alerjen ya da güvenlik hesabı yapmaz.
+
+  const detail = {
+    photo: document.getElementById("detail-photo"),
+    category: document.getElementById("detail-category"),
+    name: document.getElementById("detail-name"),
+    price: document.getElementById("detail-price"),
+    badge: document.getElementById("detail-badge"),
+    description: document.getElementById("detail-description"),
+    ingredientsTitle: document.getElementById("detail-ingredients-title"),
+    ingredients: document.getElementById("detail-ingredients"),
+    note: document.getElementById("detail-note"),
+  };
+
+  let lastOpener = null;
+
+  function openDetail(meal, opener) {
+    if (!els.detail || typeof els.detail.showModal !== "function") {
+      return;
+    }
+    lastOpener = opener;
+    detail.photo.replaceChildren(photoFor(meal));
+    detail.category.textContent = meal.category && meal.category.name ? meal.category.name : "";
+    detail.category.hidden = detail.category.textContent === "";
+    detail.name.textContent = meal.name;
+    detail.price.textContent = formatPrice(meal.price);
+
+    const badge = badgeFor(meal);
+    detail.badge.replaceChildren(...(badge ? [badge] : []));
+    detail.badge.hidden = !badge;
+
+    const hasDescription = typeof meal.description === "string" && meal.description.trim() !== "";
+    detail.description.textContent = hasDescription ? meal.description : "";
+    detail.description.hidden = !hasDescription;
+
+    const items = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+    detail.ingredients.replaceChildren(...items.map((name) => el("li", "", name)));
+    detail.ingredients.hidden = items.length === 0;
+    detail.ingredientsTitle.hidden = items.length === 0;
+
+    // Kapsanmayan terim varsa ayrıntıda da aynı uyarı (v0.11 §8 madde 2).
+    const terms = state.getUnmatched();
+    detail.note.textContent = terms.length ? `⚠ ${MSG.unmatched(terms.join(", "))}` : "";
+    detail.note.hidden = terms.length === 0;
+
+    els.detail.showModal();
+    els.detail.scrollTop = 0;
+  }
+
+  if (els.detail) {
+    els.mealList.addEventListener("click", (event) => {
+      const card = event.target instanceof Element ? event.target.closest(".meal:not(.is-skeleton)") : null;
+      if (!card) {
+        return;
+      }
+      const opener = card.querySelector(".meal-open");
+      const meal = meals.find((m) => String(m.id) === opener.dataset.mealId);
+      if (meal) {
+        openDetail(meal, opener);
+      }
+    });
+
+    // Arka plana dokununca kapanır.
+    els.detail.addEventListener("click", (event) => {
+      if (event.target === els.detail) {
+        els.detail.close();
+      }
+    });
+
+    // Kapanınca odak açan karta döner.
+    els.detail.addEventListener("close", () => {
+      if (lastOpener && document.contains(lastOpener)) {
+        lastOpener.focus();
+      }
     });
   }
 

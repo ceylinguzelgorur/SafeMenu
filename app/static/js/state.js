@@ -75,6 +75,12 @@
     write(KEYS.unmatched, terms.slice(-MAX_UNMATCHED_TERMS));
   }
 
+  // KARARLAR v0.11 (BR-11): müşteri bulunamayan terimi W1'de ✕ ile siler.
+  function removeUnmatched(term) {
+    const key = term.toLocaleLowerCase("tr");
+    write(KEYS.unmatched, getUnmatched().filter((t) => t.toLocaleLowerCase("tr") !== key));
+  }
+
   window.SafeMenuState = {
     getSelected,
     setSelected,
@@ -82,5 +88,6 @@
     setHideTrace,
     getUnmatched,
     addUnmatched,
+    removeUnmatched,
   };
 })();
